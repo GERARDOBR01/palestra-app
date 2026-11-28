@@ -1,0 +1,193 @@
+import type { GymLog } from '@palestra/catalog';
+import { describe, expect, it } from 'vitest';
+
+import { nudge, setUnit, stepFor } from './confirm';
+import {
+  draftAddExercise,
+  draftAddSet,
+  draftApplyHint,
+  draftFromRoutine,
+  draftFromSession,
+  draftRemoveExercise,
+  draftRemoveSet,
+  draftReplaceExercise,
+  draftToLog,
+  markAllDone,
+  elapsedMinutes,
+  emptyDraft,
+  nextPending,
+  progressOf,
+  toggleDone,
+} from './guided';
+import { buildRoutine } from './routine';
+import { at, gym, NOW, PUSH_DAY, sets, TODAY } from './test-helpers';
+
+const START = at(TODAY, 16);
+const routine = buildRoutine({ focus: 'push', intensity: 'train', history: [PUSH_DAY(3)], pains: [], today: TODAY });
+
+describe('rutina guiada', () => {
+  it('empieza con todo sin marcar y con lo de la última vez', () => {
+    const d = draftFromRoutine(routine, 's1', START);
+    expect(d.source).toBe('guided');
+    expect(progressOf(d)).toEqual({ done: 0, total: routine.exercises.flatMap((e) => e.sets).length });
+    expect(d.last[0]).toBe('4 de 8 con 80 kg, el lunes');
+    expect(nextPending(d)).toBe(0);
+  });
+
+  it('solo se guarda lo que marcaste, y la duración sale del tiempo que pasó', () => {
+    let d = draftFromRoutine(routine, 's1', START);
+    d = toggleDone(toggleDone(d, 0, 0), 0, 1);
+    d = toggleDone(d, 1, 0);
+    const r = draftToLog(d, NOW);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.log.exercises.map((e) => [e.exercise_id, e.sets.length])).toEqual([
+      ['bench_press', 2],
+      ['overhead_press', 1],
+    ]);
+    expect(r.log.duration_min).toBe(60);
+  });
+
+  it('guardado a los pocos minutos de abrir (anotarlo después), la duración queda sin decir, no «1 minuto»', () => {
+    const d = markAllDone(draftFromRoutine(routine, 's1', new Date(NOW - 2 * 60_000).toISOString()));
+    const r = draftToLog(d, NOW);
+    expect(r.ok && r.log.duration_min).toBeUndefined();
+    const long = draftToLog(markAllDone(draftFromRoutine(routine, 's1', new Date(NOW - 45 * 60_000).toISOString())), NOW);
+    expect(long.ok && long.log.duration_min).toBe(45);
+  });
+
+  it('marcar dos veces desmarca, y el siguiente pendiente avanza', () => {
+    let d = draftFromRoutine(routine, 's1', START);
+    for (let j = 0; j < d.done[0]!.length; j++) d = toggleDone(d, 0, j);
+    expect(nextPending(d)).toBe(1);
+    d = toggleDone(d, 0, 0);
+    expect(nextPending(d)).toBe(0);
+  });
+
+  it('sin nada marcado no se guarda y dice qué hacer', () => {
+    const r = draftToLog(draftFromRoutine(routine, 's1', START), NOW);
+    expect(r).toEqual({ ok: false, problems: ['Marca al menos una serie hecha.'] });
+  });
+
+  it('agregar y quitar mantiene las marcas en su lugar', () => {
+    let d = draftFromRoutine(routine, 's1', START);
+    d = toggleDone(d, 1, 0);
+    d = draftRemoveExercise(d, 0);
+    expect(d.done[0]![0]).toBe(true);
+    d = draftAddSet(d, 0);
+    expect(d.done[0]!.at(-1)).toBe(false);
+    expect(d.log.exercises[0]!.sets.at(-1)).toEqual(d.log.exercises[0]!.sets.at(-2));
+    d = draftRemoveSet(d, 0, 0);
+    expect(d.done[0]![0]).toBe(false);
+    d = draftAddExercise(d, 'dips');
+    expect(d.log.exercises.at(-1)).toEqual({ exercise_id: 'dips', sets: [{}] });
+    expect(d.done.at(-1)).toEqual([false]);
+    expect(d.last.at(-1)).toBeNull();
+  });
+});
+
+describe('escrita a mano', () => {
+  it('todo lo escrito cuenta; las series vacías no', () => {
+    let d = emptyDraft('s2', START);
+    d = draftAddExercise(d, 'back_squat');
+    expect(d.done).toEqual([[true]]);
+    expect(draftToLog(d, NOW)).toEqual({ ok: false, problems: ['Agrega al menos un ejercicio con una serie.'] });
+    d = { ...d, log: { ...d.log, exercises: [{ exercise_id: 'back_squat', sets: [{ reps: 5, weight: 100, unit: 'kg' }] }] } };
+    const r = draftToLog(d, NOW);
+    expect(r.ok && r.log.exercises[0]!.sets).toEqual([{ reps: 5, weight: 100, unit: 'kg' }]);
+  });
+
+  it('sin nada no se guarda', () => {
+    expect(draftToLog(emptyDraft('s2', START), NOW)).toEqual({ ok: false, problems: ['Agrega al menos un ejercicio con una serie.'] });
+  });
+
+  it('corregir una sesión guardada no le cambia la duración', () => {
+    const log: GymLog = { exercises: [{ exercise_id: 'bench_press', sets: [{ reps: 8 }] }], unknown: [] };
+    const d = draftFromSession({ id: 's3', performed_at: at('2026-11-09'), source: 'guided', log });
+    const r = draftToLog(d, NOW);
+    expect(r.ok && r.log.duration_min).toBeUndefined();
+    expect(d.editing).toBe(true);
+  });
+});
+
+describe('± y unidades', () => {
+  it('un toque: una rep, 2.5 kg, 5 lb, 5 s', () => {
+    expect(stepFor('reps')).toBe(1);
+    expect(stepFor('weight', 'kg')).toBe(2.5);
+    expect(stepFor('weight', 'lb')).toBe(5);
+    expect(stepFor('duration_s')).toBe(5);
+    expect(nudge(80, 1, 2.5)).toBe(82.5);
+    expect(nudge(undefined, 1, 1)).toBe(1);
+    expect(nudge(1, -1, 1)).toBeUndefined();
+    expect(nudge(0.1, 1, 0.2)).toBe(0.3);
+  });
+
+  it('cambiar la unidad toca solo las series con peso', () => {
+    const log: GymLog = { exercises: [{ exercise_id: 'dips', sets: [{ reps: 10 }, { reps: 8, weight: 10, unit: 'kg' }] }], unknown: [] };
+    expect(setUnit(log, 0, 'lb').exercises[0]!.sets).toEqual([{ reps: 10 }, { reps: 8, weight: 10, unit: 'lb' }]);
+  });
+
+  it('elapsedMinutes queda entre 1 y 240', () => {
+    expect(elapsedMinutes(START, Date.parse(START))).toBe(1);
+    expect(elapsedMinutes(START, Date.parse(START) + 10 * 3_600_000)).toBe(240);
+  });
+});
+
+describe('subir el peso en la rutina', () => {
+  const strong = buildRoutine({
+    focus: 'push',
+    intensity: 'train',
+    history: [gym(3, [['bench_press', sets(3, 8, 80)], ['lateral_raise', [{ reps: 12, weight: 10, unit: 'kg' }, { reps: 10, weight: 10, unit: 'kg' }]]])],
+    pains: [],
+    today: TODAY,
+  });
+
+  it('la rutina sugiere subir donde llegaste a lo alto en todas', () => {
+    const bench = strong.exercises.find((e) => e.exercise_id === 'bench_press')!;
+    expect(bench.progression?.sets[0]).toEqual({ reps: 6, weight: 82.5, unit: 'kg' });
+    expect(strong.exercises.find((e) => e.exercise_id === 'lateral_raise')!.progression).toBeNull();
+  });
+
+  it('en un día suave o con molestia en lo que carga, no sugiere subir', () => {
+    const light = buildRoutine({ focus: 'push', intensity: 'light', history: [gym(3, [['bench_press', sets(3, 8, 80)]])], pains: [], today: TODAY });
+    expect(light.exercises.find((e) => e.exercise_id === 'bench_press')!.progression).toBeNull();
+    const sore = buildRoutine({
+      focus: 'push',
+      intensity: 'train',
+      history: [gym(3, [['bench_press', sets(3, 8, 80)]])],
+      pains: [{ joint: 'wrist', level: 1, since: TODAY }],
+      today: TODAY,
+    });
+    expect(sore.exercises.find((e) => e.exercise_id === 'bench_press')!.progression).toBeNull();
+  });
+
+  it('aceptarla cambia solo las series que faltan y se quita', () => {
+    let d = draftFromRoutine(strong, 's1', START);
+    const i = d.log.exercises.findIndex((e) => e.exercise_id === 'bench_press');
+    d = toggleDone(d, i, 0);
+    d = draftApplyHint(d, i);
+    expect(d.log.exercises[i]!.sets).toEqual([
+      { reps: 8, weight: 80, unit: 'kg' },
+      { reps: 6, weight: 82.5, unit: 'kg' },
+      // La que iba al fallo sigue al fallo.
+      { reps: 6, weight: 82.5, unit: 'kg', to_failure: true },
+    ]);
+    expect(d.hints![i]).toBeNull();
+  });
+
+  it('las sugerencias siguen a su ejercicio al quitar, cambiar o agregar', () => {
+    let d = draftFromRoutine(strong, 's1', START);
+    const i = d.log.exercises.findIndex((e) => e.exercise_id === 'bench_press');
+    const hint = d.hints![i]!;
+    d = draftRemoveExercise(d, i === 0 ? 1 : 0);
+    expect(d.hints!).toContain(hint);
+    d = draftAddExercise(d, 'dips');
+    expect(d.hints!).toHaveLength(d.log.exercises.length);
+    expect(d.hints![d.hints!.length - 1]).toBeNull();
+    const j = d.hints!.indexOf(hint);
+    d = draftReplaceExercise(d, j, 'dumbbell_bench_press');
+    expect(d.hints![j]).toBeNull();
+    expect(d.done).toHaveLength(d.log.exercises.length);
+    expect(d.last).toHaveLength(d.log.exercises.length);
+  });
+});

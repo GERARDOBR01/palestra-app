@@ -1,0 +1,114 @@
+import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } from '@expo-google-fonts/inter';
+import { useFonts } from 'expo-font';
+import * as Notifications from 'expo-notifications';
+import { router, Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import * as SystemUI from 'expo-system-ui';
+import { useEffect } from 'react';
+import { Platform } from 'react-native';
+
+import { ErrorScreen } from '@/components/ErrorScreen';
+import { hasConsent } from '@/lib/consent';
+import { OutboxProvider } from '@/lib/outbox';
+import { useRoutinesSync } from '@/lib/templates';
+import { UploadsProvider } from '@/lib/uploads';
+import { SessionProvider, useSession } from '@/lib/session';
+import { nativeBackground, type, useTheme } from '@/theme';
+
+// La pantalla de inicio se queda hasta que estén las fuentes y se sepa si hay sesión: así no parpadea nada.
+SplashScreen.preventAutoHideAsync();
+
+// Si algo falla al pintarse, se ve qué pasó y un botón para seguir, no una pantalla en blanco.
+export { ErrorScreen as ErrorBoundary };
+
+export default function RootLayout() {
+  // Con useFonts funcionan también en Expo Go. Si una fuente falla, la app sigue con la del sistema.
+  const [fontsLoaded, fontError] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold });
+  const { scheme } = useTheme();
+  // Lo que se ve detrás de las pantallas mientras cambian: sin esto, en oscuro parpadea blanco.
+  useEffect(() => {
+    SystemUI.setBackgroundColorAsync(nativeBackground[scheme]).catch(() => {});
+  }, [scheme]);
+  if (!fontsLoaded && !fontError) return null;
+  return (
+    <SessionProvider>
+      <StatusBar style="auto" />
+      <Gate />
+    </SessionProvider>
+  );
+}
+
+// Sin sesión solo existe «entrar»; con sesión, el resto. Las colas (audios y buzón) solo corren con sesión.
+// Con sesión pero sin el permiso de datos de salud (lib/consent.ts), primero «permiso».
+function Gate() {
+  const { session, loading } = useSession();
+  const { color } = useTheme();
+  useEffect(() => {
+    if (!loading) SplashScreen.hideAsync();
+  }, [loading]);
+  // Tocar una notificación (el entreno en curso, o la carta de una versión anterior) abre su pantalla.
+  useEffect(() => {
+    if (Platform.OS === 'web' || !session) return;
+    const sub = Notifications.addNotificationResponseReceivedListener((r) => {
+      const url = r.notification.request.content.data?.url;
+      if (url === '/entreno') router.push('/entreno');
+      else if (url === '/progreso') router.push('/diario');
+    });
+    return () => sub.remove();
+  }, [session]);
+  if (loading) return null;
+  const consented = hasConsent(session?.user);
+  // Las pantallas que no son lista van sobre el fondo, con su encabezado del mismo color.
+  const white = { headerStyle: { backgroundColor: color.bg }, contentStyle: { backgroundColor: color.bg } };
+  return (
+    <UploadsProvider key={session?.user.id ?? 'sin-sesion'} userId={session?.user.id ?? null}>
+      <OutboxProvider key={session?.user.id ?? 'sin-sesion'} userId={session?.user.id ?? null}>
+        <RoutinesSync />
+        <Stack
+          screenOptions={{
+            headerStyle: { backgroundColor: color.grouped },
+            headerTintColor: color.text,
+            headerTitleStyle: { fontFamily: type.headline.fontFamily, fontSize: type.headline.fontSize, color: color.text },
+            headerTitleAlign: 'center',
+            headerShadowVisible: false,
+            headerBackButtonDisplayMode: 'minimal',
+            contentStyle: { backgroundColor: color.grouped },
+          }}
+        >
+          <Stack.Protected guard={!!session && consented}>
+            <Stack.Screen name="(tabs)" options={{ headerShown: false, contentStyle: { backgroundColor: color.bg } }} />
+            <Stack.Screen name="grabar" options={{ title: '', presentation: 'modal', ...white }} />
+            <Stack.Screen name="confirmar/[id]" options={{ title: 'Revisar' }} />
+            <Stack.Screen name="entreno" options={{ headerShown: false, presentation: 'card', animation: 'slide_from_bottom' }} />
+            <Stack.Screen name="hecho" options={{ headerShown: false, animation: 'fade', contentStyle: { backgroundColor: color.bg } }} />
+            <Stack.Screen name="tu-ano" options={{ title: 'Tu año' }} />
+            <Stack.Screen name="jiu-jitsu" options={{ title: 'Jiu jitsu', presentation: 'modal' }} />
+            <Stack.Screen name="entrenador" options={{ title: 'Hoy es distinto', presentation: 'modal', ...white }} />
+            <Stack.Screen name="dolores" options={{ title: 'Qué te duele', presentation: 'modal' }} />
+            <Stack.Screen name="ejercicio/[id]" options={{ title: '' }} />
+            <Stack.Screen name="bienvenida" options={{ title: '', headerShown: false }} />
+            <Stack.Screen name="rutinas/index" options={{ title: 'Tus rutinas' }} />
+            <Stack.Screen name="rutinas/[id]" options={{ title: '' }} />
+            <Stack.Screen name="rutinas/pegar" options={{ title: 'La de tu entrenador' }} />
+            <Stack.Screen name="rutinas/libro" options={{ title: 'Programas del libro' }} />
+          </Stack.Protected>
+          <Stack.Protected guard={!!session && !consented}>
+            <Stack.Screen name="permiso" options={{ headerShown: false, contentStyle: { backgroundColor: color.bg } }} />
+          </Stack.Protected>
+          {/* Con o sin sesión: el enlace del correo abre la app aquí antes de que haya sesión. */}
+          <Stack.Screen name="nueva-clave" options={{ title: 'Contraseña' }} />
+          <Stack.Protected guard={!session}>
+            <Stack.Screen name="entrar" options={{ headerShown: false }} />
+          </Stack.Protected>
+        </Stack>
+      </OutboxProvider>
+    </UploadsProvider>
+  );
+}
+
+// Tus rutinas con la nube (lib/templates.ts): va dentro del buzón, que es por donde suben.
+function RoutinesSync() {
+  useRoutinesSync();
+  return null;
+}

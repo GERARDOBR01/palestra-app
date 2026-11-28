@@ -1,0 +1,184 @@
+import { describe, expect, it } from 'vitest';
+
+import { catalogItem } from './body';
+import { buildRoutine, candidates, lighter, remainingShare, similarExercises } from './routine';
+import { gym, PUSH_DAY, sets, TODAY } from './test-helpers';
+
+const muscles = (ids: string[]) => ids.map((id) => catalogItem(id)!.muscle);
+
+describe('buildRoutine', () => {
+  it('sin historia: cinco ejercicios del día, básicos primero, con series de partida', () => {
+    const r = buildRoutine({ focus: 'push', intensity: 'train', history: [], pains: [], today: TODAY });
+    const ids = r.exercises.map((e) => e.exercise_id);
+    expect(ids).toHaveLength(5);
+    expect(ids[0]).toBe('bench_press');
+    expect(new Set(muscles(ids))).toEqual(new Set(['chest', 'shoulders', 'triceps']));
+    // En un día fuerte, la última va al fallo.
+    expect(r.exercises[0]!.sets).toEqual([{ reps: 8 }, { reps: 8 }, { reps: 8, to_failure: true }]);
+    expect(ids).toEqual(['bench_press', 'overhead_press', 'incline_dumbbell_press', 'lateral_raise', 'triceps_pushdown']);
+    expect(r.exercises.find((e) => e.exercise_id === 'lateral_raise')!.sets[0]).toEqual({ reps: 12 });
+    expect(r.exercises.every((e) => e.last === null)).toBe(true);
+  });
+
+  it('la intensidad de cada serie: aproximación ligera, pesadas y la última al fallo; nunca en la espalda baja ni en un día suave', () => {
+    const mine = gym(1, [['bench_press', [{ reps: 10, weight: 40, unit: 'kg', set_type: 'warmup' }, ...sets(2, 8, 80)]]]);
+    const r = buildRoutine({ focus: 'push', intensity: 'train', history: [mine], pains: [], today: TODAY });
+    expect(r.exercises.find((e) => e.exercise_id === 'bench_press')!.sets).toEqual([
+      { set_type: 'warmup', reps: 10, weight: 40, unit: 'kg' },
+      { reps: 8, weight: 80, unit: 'kg' },
+      { reps: 8, weight: 80, unit: 'kg', to_failure: true },
+    ]);
+    const legs = buildRoutine({ focus: 'legs', intensity: 'train', history: [], pains: [], today: TODAY });
+    expect(legs.exercises.find((e) => e.exercise_id === 'back_squat')!.sets.some((s) => s.to_failure)).toBe(false);
+    const light = buildRoutine({ focus: 'push', intensity: 'light', history: [mine], pains: [], today: TODAY });
+    expect(light.exercises.flatMap((e) => e.sets).some((s) => s.to_failure)).toBe(false);
+  });
+
+  it('el tiempo y el estilo: más tiempo, más ejercicios; el atleta, básicos primero y sin fallo', () => {
+    expect(buildRoutine({ focus: 'push', intensity: 'train', history: [], pains: [], today: TODAY, size: 6 }).exercises).toHaveLength(6);
+    expect(buildRoutine({ focus: 'push', intensity: 'light', history: [], pains: [], today: TODAY, size: 6 }).exercises).toHaveLength(4);
+    const athlete = buildRoutine({ focus: 'push', intensity: 'train', history: [], pains: [], today: TODAY, style: 'athlete' });
+    expect(athlete.exercises).toHaveLength(4);
+    expect(athlete.exercises.flatMap((e) => e.sets).some((s) => s.to_failure)).toBe(false);
+    expect(athlete.exercises.every((e) => (catalogItem(e.exercise_id)?.joints?.length ?? 0) >= 2)).toBe(true);
+    expect(buildRoutine({ focus: 'pull', intensity: 'train', history: [], pains: [], today: TODAY, style: 'bjj_only' }).exercises).toHaveLength(3);
+  });
+
+  it('primero lo que tú haces (lo más reciente gana), con las series de la última vez', () => {
+    const mine = gym(1, [['dumbbell_bench_press', sets(4, 10, 30)], ['cable_crossover', sets(3, 15, 20)]]);
+    const r = buildRoutine({ focus: 'push', intensity: 'train', history: [mine, PUSH_DAY(8)], pains: [], today: TODAY });
+    const ids = r.exercises.map((e) => e.exercise_id);
+    expect(ids).toContain('dumbbell_bench_press');
+    expect(ids).toContain('cable_crossover');
+    const db = r.exercises.find((e) => e.exercise_id === 'dumbbell_bench_press')!;
+    expect(db.sets).toEqual([...sets(3, 10, 30), { ...sets(1, 10, 30)[0]!, to_failure: true }]);
+    expect(db.last).toBe('4 de 10 con 30 kg por mano, ayer');
+  });
+
+  it('no repite de más un mismo grupo (espalda aguanta tres)', () => {
+    const r = buildRoutine({ focus: 'pull', intensity: 'train', history: [], pains: [], today: TODAY });
+    const count = (m: string) => muscles(r.exercises.map((e) => e.exercise_id)).filter((x) => x === m).length;
+    expect(count('back')).toBeLessThanOrEqual(3);
+    expect(count('biceps')).toBeLessThanOrEqual(2);
+    expect(count('back')).toBeGreaterThanOrEqual(2);
+  });
+
+  it('día suave: cuatro ejercicios y la mitad de las series (mínimo dos)', () => {
+    const r = buildRoutine({ focus: 'push', intensity: 'light', history: [PUSH_DAY(3)], pains: [], today: TODAY });
+    expect(r.exercises).toHaveLength(4);
+    expect(r.exercises.find((e) => e.exercise_id === 'bench_press')!.sets).toHaveLength(2);
+    expect(r.exercises.every((e) => e.sets.length >= 2)).toBe(true);
+  });
+
+  it('una molestia no aparta nada; si duele, sí', () => {
+    const knee = (level: 1 | 2) => [{ joint: 'knee' as const, level, since: TODAY }];
+    const mild = buildRoutine({ focus: 'legs', intensity: 'train', history: [], pains: knee(1), today: TODAY });
+    expect(mild.exercises[0]!.exercise_id).toBe('back_squat');
+    const hurt = buildRoutine({ focus: 'legs', intensity: 'train', history: [], pains: knee(2), today: TODAY });
+    expect(hurt.exercises.every((e) => !catalogItem(e.exercise_id)!.joints!.includes('knee'))).toBe(true);
+  });
+});
+
+describe('candidates y remainingShare', () => {
+  it('solo los grupos del día', () => {
+    expect(candidates('legs', new Set()).every((e) => ['quads', 'hamstrings', 'glutes', 'calves', 'adductors', 'lower_back'].includes(e.muscle!))).toBe(true);
+    expect(candidates('pull', new Set()).some((e) => e.id === 'neck_bridge')).toBe(true);
+  });
+
+  it('con el hombro lastimado, de empuje queda poco', () => {
+    expect(remainingShare('push', new Set())).toBe(1);
+    expect(remainingShare('push', new Set(['shoulder']))).toBeLessThan(0.3);
+    // Casi toda la pierna sigue: solo salen el thruster, la cargada y lo que se apoya en los brazos.
+    expect(remainingShare('legs', new Set(['shoulder']))).toBeGreaterThan(0.85);
+  });
+});
+
+describe('ejercicios parecidos', () => {
+  it('da otros del mismo músculo, sin el propio', () => {
+    const out = similarExercises('bench_press');
+    expect(out.length).toBeGreaterThan(0);
+    expect(out.every((e) => e.id !== 'bench_press' && e.muscle === catalogItem('bench_press')!.muscle)).toBe(true);
+  });
+  it('aparta lo que carga una articulación que duele y no inventa para los propios', () => {
+    expect(similarExercises('back_squat', new Set(['knee'])).every((e) => !(e.joints ?? []).includes('knee'))).toBe(true);
+    expect(similarExercises('u_remo_raro')).toEqual([]);
+  });
+  it('primero lo que hace el mismo movimiento: un press por otro press, no por unas aperturas', () => {
+    const top = similarExercises('bench_press', new Set(), 3);
+    expect(top.every((e) => e.pattern === 'push_horizontal')).toBe(true);
+    // Del jalón, los dos jalones fáciles; las dominadas piden más técnica y van después.
+    expect(similarExercises('lat_pulldown', new Set(), 2).map((e) => e.pattern)).toEqual(['pull_vertical', 'pull_vertical']);
+  });
+  it('un reemplazo no es más difícil que el original', () => {
+    const easy = similarExercises('goblet_squat', new Set(), 4);
+    expect(easy.every((e) => e.level === 'beginner')).toBe(true);
+  });
+  it('lo de potencia no entra solo a la rutina, pero sí si ya es de los tuyos', () => {
+    const fresh = buildRoutine({ focus: 'legs', intensity: 'train', history: [], pains: [], today: TODAY, size: 6 });
+    expect(fresh.exercises.some((e) => catalogItem(e.exercise_id)?.pattern === 'power')).toBe(false);
+    const mine = buildRoutine({ focus: 'legs', intensity: 'train', history: [gym(2, [['box_jump', sets(3, 5)]])], pains: [], today: TODAY, size: 6 });
+    expect(mine.exercises.map((e) => e.exercise_id)).toContain('box_jump');
+  });
+});
+
+describe('la rutina con lo que contestaste', () => {
+  it('quien va empezando y entrena sin equipo solo recibe ejercicios fáciles y con su peso', () => {
+    for (const focus of ['push', 'pull', 'legs'] as const) {
+      const r = buildRoutine({ focus, intensity: 'train', history: [], pains: [], today: TODAY, fit: { level: 'beginner', equipment: ['bodyweight', 'band'] } });
+      expect(r.exercises.length, focus).toBeGreaterThan(0);
+      for (const e of r.exercises) {
+        const item = catalogItem(e.exercise_id)!;
+        expect(item.level, e.exercise_id).toBe('beginner');
+        expect(['bodyweight', 'band'], e.exercise_id).toContain(item.equipment);
+      }
+    }
+  });
+
+  it('lo que ya haces se queda aunque no quepa: si lo haces, lo puedes hacer', () => {
+    const r = buildRoutine({ focus: 'push', intensity: 'train', history: [PUSH_DAY(3)], pains: [], today: TODAY, fit: { equipment: ['bodyweight'] } });
+    expect(r.exercises.map((e) => e.exercise_id)).toContain('bench_press');
+  });
+
+  it('las repeticiones de partida salen de tu meta, y lo que va por tiempo empieza en segundos', () => {
+    const strength = buildRoutine({ focus: 'legs', intensity: 'train', history: [], pains: [], today: TODAY, goal: 'strength' });
+    const squat = strength.exercises.find((e) => e.exercise_id === 'back_squat')!;
+    expect(squat.sets.every((s) => s.reps === 5)).toBe(true);
+    const muscle = buildRoutine({ focus: 'legs', intensity: 'train', history: [], pains: [], today: TODAY });
+    expect(muscle.exercises.find((e) => e.exercise_id === 'back_squat')!.sets[0]!.reps).toBe(8);
+  });
+});
+
+describe('básico o aislado lo dice el libro', () => {
+  it('las repeticiones de partida siguen a `mechanic`, no a cuántas articulaciones carga', () => {
+    // La patada de glúteo carga cadera y espalda baja, pero es un aislado.
+    expect(catalogItem('cable_kickback')!.mechanic).toBe('isolation');
+    for (const focus of ['push', 'pull', 'legs'] as const) {
+      const r = buildRoutine({ focus, intensity: 'train', history: [], pains: [], today: TODAY, goal: 'mat', size: 6 });
+      for (const e of r.exercises) {
+        const item = catalogItem(e.exercise_id)!;
+        if (item.tracking === 'time') continue;
+        expect(e.sets[0]!.reps, e.exercise_id).toBe(item.mechanic === 'compound' ? 6 : 12);
+      }
+    }
+  });
+});
+
+describe('el día suave', () => {
+  const work = (n: number) => sets(n, 8, 80);
+  it('la mitad de las series de trabajo, al menos dos, y los calentamientos', () => {
+    expect(lighter(work(4))).toHaveLength(2);
+    expect(lighter(work(5))).toHaveLength(3);
+    expect(lighter(work(3))).toHaveLength(2);
+    expect(lighter(work(2))).toHaveLength(2);
+    const warm = [{ reps: 10, weight: 40, unit: 'kg' as const, set_type: 'warmup' as const }, ...work(4)];
+    expect(lighter(warm).map((s) => s.set_type ?? 'working')).toEqual(['warmup', 'working', 'working']);
+  });
+
+  it('una rutina de cinco ejercicios de cuatro series baja a la mitad o menos', () => {
+    const mine = gym(1, ['bench_press', 'overhead_press', 'dips', 'lateral_raise', 'triceps_pushdown'].map((id) => [id, work(4)] as [string, ReturnType<typeof work>]));
+    const count = (intensity: 'train' | 'light') =>
+      buildRoutine({ focus: 'push', intensity, history: [mine], pains: [], today: TODAY, size: 5 }).exercises.flatMap((e) => e.sets).length;
+    expect(count('light') / count('train')).toBeLessThanOrEqual(0.5);
+    expect(count('light') / count('train')).toBeGreaterThanOrEqual(0.3);
+  });
+});

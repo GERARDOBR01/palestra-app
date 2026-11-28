@@ -1,0 +1,84 @@
+// El buzón de salida: lo que se anota sin audio (una sesión guiada o escrita, el jiu jitsu, cómo llegas) se guarda
+// primero en el teléfono y se manda cuando hay señal. Sin React Native: se prueba con Vitest (outbox-steps.test.ts).
+// Cada envío se puede repetir sin daño: el id lo pone el teléfono y la nube reemplaza en vez de duplicar.
+import { isOffline, OFFLINE_RETRY_MS, PermanentError, withTimeout } from './retry';
+import { backoffMs, MAX_ATTEMPTS } from './upload-steps';
+
+export type OutboxKind = 'gym_session' | 'bjj_session' | 'checkin' | 'pain' | 'next_bjj' | 'delete' | 'user_exercise' | 'routines' | 'tournament';
+
+export interface OutboxItem {
+  /**
+   * También es la llave para no duplicar: guardar otra vez con la misma llave reemplaza lo pendiente
+   * (`checkin:2026-11-12` se manda una vez con lo último que dijiste ese día).
+   */
+  id: string;
+  user_id: string;
+  kind: OutboxKind;
+  /** Lo que se manda, en JSON. */
+  payload: string;
+  /** Sube cada vez que se reemplaza: así la respuesta de un envío viejo no borra un cambio nuevo. */
+  version: number;
+  attempts: number;
+  last_error: string | null;
+  next_try_at: number;
+  /** Cuándo se dejó de intentar (error sin arreglo o demasiados intentos). Null mientras se sigue intentando. */
+  failed_at: number | null;
+  created_at: number;
+}
+
+export interface OutboxDeps {
+  send(kind: OutboxKind, payload: unknown): Promise<void>;
+}
+
+export const SEND_TIMEOUT_MS = 30_000;
+
+export const isDueItem = (i: OutboxItem, now: number) => i.failed_at === null && i.next_try_at <= now;
+
+/** Lo nuevo que se guarda con una llave: si ya había algo pendiente con ella, lo reemplaza y empieza de cero. */
+export function replaceItem(
+  prev: OutboxItem | null,
+  next: { id: string; user_id: string; kind: OutboxKind; payload: unknown },
+  now: number,
+): OutboxItem {
+  return {
+    id: next.id,
+    user_id: next.user_id,
+    kind: next.kind,
+    payload: JSON.stringify(next.payload),
+    version: (prev?.version ?? 0) + 1,
+    attempts: 0,
+    last_error: null,
+    next_try_at: 0,
+    failed_at: null,
+    created_at: prev?.created_at ?? now,
+  };
+}
+
+const errText = (e: unknown) => (e instanceof Error ? e.message : String(e));
+
+/**
+ * Manda una cosa del buzón. `sent: true` si la nube ya la tiene; si no, cómo quedó para el siguiente intento.
+ * `transient` dice si vale la pena seguir con lo demás ahora: si falló por la red, lo demás también fallaría.
+ */
+export async function deliver(
+  item: OutboxItem,
+  deps: OutboxDeps,
+  now: () => number = Date.now,
+): Promise<{ sent: true } | { sent: false; item: OutboxItem; transient: boolean }> {
+  try {
+    await withTimeout(deps.send(item.kind, JSON.parse(item.payload)), SEND_TIMEOUT_MS, 'Mandar a la nube');
+    return { sent: true };
+  } catch (e) {
+    const attempts = item.attempts + 1;
+    const permanent = e instanceof PermanentError;
+    // Sin señal no se rinde nunca y reintenta a lo más cada minuto; otros errores, hasta MAX_ATTEMPTS.
+    const offline = !permanent && isOffline(e);
+    const giveUp = permanent || (!offline && attempts >= MAX_ATTEMPTS);
+    const wait = offline ? Math.min(backoffMs(attempts), OFFLINE_RETRY_MS) : backoffMs(attempts);
+    return {
+      sent: false,
+      transient: !permanent,
+      item: { ...item, attempts, last_error: errText(e), next_try_at: now() + wait, failed_at: giveUp ? now() : null },
+    };
+  }
+}

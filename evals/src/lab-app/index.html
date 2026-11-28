@@ -1,0 +1,1053 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratorio de voz</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f6feb">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root {
+    --bg: #f6f6f4; --card: #ffffff; --text: #1d1d1b; --muted: #6b6b66; --line: #e2e2dd;
+    --accent: #1f6feb; --accent-bg: #ddeaff; --ok: #1a7f37; --bad: #cf222e; --warn: #9a6700;
+    --ok-bg: #dafbe1; --bad-bg: #ffebe9; --warn-bg: #fff8c5;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121211; --card: #1c1c1a; --text: #ecece8; --muted: #9a9a93; --line: #2e2e2b;
+      --accent: #4c8dff; --accent-bg: #16284a; --ok: #3fb950; --bad: #f85149; --warn: #d29922;
+      --ok-bg: #12301b; --bad-bg: #3d1716; --warn-bg: #352a0c;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 12px 16px 64px; }
+  h1 { font-size: 1.15rem; margin: 4px 0 12px; }
+  h2 { font-size: 1rem; margin: 0 0 10px; }
+  h3 { font-size: .95rem; margin: 14px 0 4px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 12px; }
+  label { display: block; font-size: .85rem; color: var(--muted); margin: 10px 0 4px; }
+  select, textarea, input[type=text], input[type=search], input[type=password], input[type=number] {
+    width: 100%; min-width: 0; font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px;
+  }
+  textarea { min-height: 72px; resize: vertical; }
+  button { font: inherit; border: 1px solid var(--line); background: var(--bg); color: inherit; border-radius: 10px; padding: 10px 14px; cursor: pointer; min-height: 44px; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  button:disabled { opacity: .5; cursor: default; }
+  button.small { min-height: 40px; padding: 8px 12px; font-size: .9rem; }
+  button.icon { min-height: 40px; width: 40px; padding: 0; color: var(--muted); }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .hint { font-size: .85rem; color: var(--muted); margin: 6px 0 0; }
+  .meta { font-size: .82rem; color: var(--muted); }
+  .status { font-size: .95rem; color: var(--muted); min-height: 1.4em; margin-top: 10px; }
+  .status.err { color: var(--bad); }
+  .status.busy::before { content: ''; display: inline-block; width: .8em; height: .8em; margin-right: 8px; border: 2px solid var(--accent); border-right-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; vertical-align: -1px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  audio { width: 100%; margin-top: 10px; height: 40px; }
+
+  /* Progreso */
+  .progress { width: 100%; display: block; text-align: left; background: none; border: 0; padding: 0; min-height: 0; }
+  .progress-top { display: flex; justify-content: space-between; align-items: baseline; font-size: .9rem; }
+  .progress-top b { font-size: 1rem; }
+  .bar { display: block; height: 8px; border-radius: 99px; background: var(--line); margin-top: 6px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--ok); border-radius: 99px; transition: width .3s; }
+  .targets { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+  .chip { font-size: .85rem; min-height: 36px; padding: 6px 10px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); background: var(--bg); }
+  .chip.done { color: var(--ok); border-color: var(--ok); }
+  .chip.now { color: var(--accent); border-color: var(--accent); background: var(--accent-bg); font-weight: 600; }
+
+  /* Qué decir */
+  .eyebrow { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin-top: 16px; }
+  .say { font-size: 1.25rem; line-height: 1.45; margin: 6px 0 0; }
+  .rec { width: 100%; margin-top: 16px; padding: 18px; font-size: 1.15rem; border-radius: 14px; }
+  .rec.on { background: var(--bad); border-color: var(--bad); }
+
+  /* Resultado */
+  .heard { margin: 4px 0 0; font-size: 1.02rem; }
+  .log { margin-top: 10px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+  .log h3 { font-size: .82rem; font-weight: 600; color: var(--muted); margin: 8px 0 4px; }
+  .ex { display: flex; gap: 8px; justify-content: space-between; padding: 8px 0; border-top: 1px solid var(--line); }
+  .ex:first-of-type { border-top: 0; }
+  .ex .sets { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); font-size: .92rem; }
+  .tag { font-size: .75rem; padding: 1px 6px; border-radius: 99px; background: var(--warn-bg); color: var(--warn); white-space: nowrap; }
+  .verdict { margin-top: 10px; padding: 8px 10px; border-radius: 8px; font-size: .92rem; }
+  .verdict.ok { background: var(--ok-bg); color: var(--ok); }
+  .verdict.bad { background: var(--bad-bg); color: var(--bad); }
+  .verdict.ask { background: var(--warn-bg); color: var(--warn); }
+  .daily { width: 100%; margin-top: 10px; }
+  .verdict ul { margin: 4px 0 0; padding-left: 18px; font-size: .85rem; overflow-wrap: anywhere; }
+  details { margin-top: 10px; font-size: .9rem; }
+  summary { cursor: pointer; color: var(--muted); min-height: 32px; }
+  .diff { line-height: 2; }
+  .w { padding: 1px 4px; border-radius: 4px; }
+  .sub-w { background: var(--warn-bg); color: var(--warn); }
+  .del-w { background: var(--bad-bg); color: var(--bad); text-decoration: line-through; }
+  .ins-w { background: var(--ok-bg); color: var(--ok); }
+  .legend { font-size: .8rem; color: var(--muted); margin-top: 4px; }
+
+  /* Editor del registro */
+  .ed-ex { border-top: 1px solid var(--line); padding: 12px 0; }
+  .ed-ex:first-child { border-top: 0; padding-top: 4px; }
+  .ed-head { display: flex; gap: 6px; align-items: flex-start; }
+  .picker { flex: 1; min-width: 0; position: relative; }
+  .picker input.missing { border-color: var(--bad); }
+  .sugg { margin-top: 4px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .sug { display: block; width: 100%; text-align: left; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: var(--card); }
+  .sug:first-child { border-top: 0; }
+  .sug small { color: var(--muted); }
+  .ed-grid { display: grid; grid-template-columns: 3.4rem 1fr 1fr 3.2rem 40px; gap: 6px; align-items: center; margin-top: 6px; }
+  .ed-grid.head { font-size: .75rem; color: var(--muted); margin-top: 10px; }
+  .ed-grid input { padding: 9px 6px; text-align: center; }
+  .ed-grid .unit { min-height: 40px; padding: 0; }
+  .ed-extra { grid-column: 1 / -1; font-size: .78rem; color: var(--muted); margin-top: -2px; }
+  .ed-row { display: flex; gap: 6px; align-items: center; margin-top: 8px; }
+  .ed-row input { flex: 1; }
+  .ed-session { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .ed-session label { margin-top: 0; }
+
+  /* Avanzado */
+  details.adv { margin: 4px 0 12px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 4px 16px; }
+  details.adv[open] { padding-bottom: 16px; }
+  details.adv > summary { padding: 12px 0; font-size: .95rem; }
+  .adv-part { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+  th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--line); }
+  td.n { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .card { border-top: 1px solid var(--line); padding: 12px 0; }
+  .card:first-child { border-top: 0; }
+  .nums { display: flex; gap: 14px; flex-wrap: wrap; font-size: .9rem; margin: 6px 0; }
+  .nums b { font-variant-numeric: tabular-nums; }
+  .done-title { font-size: 1.15rem; margin: 0 0 6px; color: var(--ok); }
+  code { font: .9em ui-monospace, monospace; background: var(--bg); padding: 1px 5px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Laboratorio de voz</h1>
+
+  <section id="keyBox" hidden>
+    <h2>Clave</h2>
+    <p class="hint">Escribe la clave del laboratorio. Se recuerda en este navegador.</p>
+    <div class="row" style="margin-top:10px"><input id="key" type="password" autocomplete="current-password" style="flex:1"><button id="keySave" class="primary">Entrar</button></div>
+    <div id="keyStatus" class="status"></div>
+  </section>
+
+  <div id="app" hidden>
+    <!-- 1. Qué toca grabar -->
+    <section id="guide">
+      <button id="progressBtn" class="progress" aria-expanded="false" aria-controls="targetList">
+        <span class="progress-top"><b id="progressText"></b><span class="meta" id="progressMore">Ver todos ▾</span></span>
+        <span class="bar"><i id="progressBar"></i></span>
+      </button>
+      <div id="targetList" class="targets" hidden></div>
+      <button id="dailyBtn" class="daily">＋ Registrar mi entrenamiento de hoy</button>
+
+      <div id="promptBox">
+        <div class="eyebrow" id="promptTitle"></div>
+        <p class="say" id="promptText"></p>
+        <p class="hint" id="promptHint"></p>
+        <button id="rec" class="rec primary">● Grabar</button>
+        <div id="flowStatus" class="status"></div>
+        <audio id="player" controls hidden></audio>
+      </div>
+
+      <div id="doneBox" hidden>
+        <p class="done-title">✓ Listo: ya están los 15</p>
+        <p class="hint">Ahora lo que más ayuda es usarlo de verdad: cada vez que entrenes, toca «Registrar mi entrenamiento de hoy». Lo que corrijas se vuelve un caso de prueba real.</p>
+        <p class="hint">En la PC, <code>npm run lab:pull</code> baja todo al repo. Si quieres repetir alguno, tócalo en la lista de arriba.</p>
+      </div>
+    </section>
+
+    <!-- 2. Qué entendió -->
+    <section id="resultBox" hidden>
+      <h2 id="resultTitle">Esto entendí</h2>
+      <div id="heard"></div>
+      <div id="refBox" hidden>
+        <label for="reference" id="refLabel">Lo que dijiste</label>
+        <textarea id="reference"></textarea>
+        <p class="hint" id="refHint"></p>
+      </div>
+      <div id="understood"></div>
+      <div id="editorBox" hidden>
+        <h3>Lo que hiciste</h3>
+        <p class="hint">Corrige lo que entendió mal. Así queda guardado como caso real.</p>
+        <div id="editor"></div>
+        <div id="edStatus" class="status"></div>
+      </div>
+    </section>
+
+    <!-- 3. Guardar -->
+    <section id="saveBox" hidden>
+      <button id="save" class="primary rec" style="margin-top:0">Guardar y seguir</button>
+      <div id="saveStatus" class="status"></div>
+    </section>
+
+    <!-- Lo técnico, para comparar -->
+    <details id="adv" class="adv">
+      <summary>Avanzado: comparar oídos, vocabularios y cerebros</summary>
+
+      <label for="target">Grabación</label>
+      <select id="target"></select>
+      <p class="hint">«Sin nombre» sirve para probar sin guardar.</p>
+
+      <label for="file">Subir un audio grabado en otra app</label>
+      <input id="file" type="file" accept="audio/*">
+
+      <label for="ear">Oído</label>
+      <select id="ear"></select>
+      <label for="variant">Vocabulario (initial_prompt)</label>
+      <select id="variant"></select>
+      <textarea id="prompt" readonly></textarea>
+      <p class="hint">Whisper solo usa los <b>últimos</b> ~223 tokens del vocabulario. D es la candidata para producción.</p>
+      <label for="brain">Cerebro (de lo que oyó al registro)</label>
+      <select id="brain"></select>
+      <p class="hint">Lo que elijas aquí es también lo que usa la grabación de arriba.</p>
+
+      <div class="row" style="margin-top:12px">
+        <button id="run" class="small" disabled>Transcribir otra vez</button>
+        <button id="runAll" class="small" disabled>Comparar vocabularios</button>
+        <button id="runEars" class="small" disabled>Comparar oídos</button>
+      </div>
+      <div id="runStatus" class="status"></div>
+
+      <div id="compareBox" class="adv-part" hidden>
+        <h2>Comparación</h2>
+        <table><thead><tr><th>Oído</th><th>Vocab.</th><th>WER</th><th>Términos</th><th>Tiempo</th></tr></thead><tbody id="compare"></tbody></table>
+        <p class="hint">Las comparaciones no interpretan, para no gastar cuota: usa «Interpretar» en el intento que te interese.</p>
+      </div>
+
+      <div class="adv-part">
+        <h2>Todos los intentos</h2>
+        <div id="results"><p class="hint">Aún no hay intentos.</p></div>
+        <p class="legend"><span class="w sub-w">cambiada</span> · <span class="w del-w">faltó</span> · <span class="w ins-w">sobró</span></p>
+      </div>
+
+      <div id="advEditor" class="adv-part" hidden>
+        <h2>Registro correcto como JSON</h2>
+        <p class="hint">Para lo que el editor no muestra: RIR, al fallo, superseries, tempo…</p>
+        <textarea id="edJson" spellcheck="false" style="min-height:160px;font:12px/1.4 ui-monospace,monospace"></textarea>
+        <div class="row" style="margin-top:6px">
+          <button id="edJsonApply" class="small">Aplicar JSON</button>
+          <button id="edRescore" class="small">Volver a comparar los intentos</button>
+        </div>
+        <div id="advEdStatus" class="status"></div>
+      </div>
+    </details>
+  </div>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const pct = (x) => `${(x * 100).toFixed(1)} %`;
+const norm = (s) => String(s).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
+
+let config = null;
+let current = null; // lo que se está grabando: gym-XXX, libre-XXX, '' (probar sin guardar) o null (ya no queda nada)
+let audioId = null;
+let recorder = null;
+let busy = false;
+const attempts = []; // intentos sobre el audio actual, el más nuevo primero
+let draft = null; // el registro correcto de un audio libre, con las series agrupadas en filas
+let draftTouched = false; // si la persona ya lo editó, una nueva interpretación no lo pisa
+let refTouched = false;
+const refParses = new Map(); // cerebro + texto correcto -> registro, para no pedirlo dos veces
+
+function status(el, msg, kind = '') {
+  el.textContent = msg;
+  el.classList.toggle('err', kind === 'err');
+  el.classList.toggle('busy', kind === 'busy');
+}
+const flow = (msg, kind) => status($('flowStatus'), msg, kind);
+
+function storedKey() { try { return localStorage.getItem('labKey') || ''; } catch { return ''; } }
+
+async function api(path, opts = {}) {
+  const headers = { ...(opts.headers || {}), 'x-lab-key': storedKey() };
+  const res = await fetch(path, { ...opts, headers });
+  if (res.status === 401) { $('keyBox').hidden = false; }
+  const data = await res.json().catch(() => ({ error: `Respuesta inválida (${res.status})` }));
+  if (!res.ok) { const err = new Error(data.error || `Error ${res.status}`); err.status = res.status; throw err; }
+  return data;
+}
+const post = (path, body) => api(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+
+const caseOf = (id) => config.cases.find((c) => c.id === id);
+const isCase = (id) => !!caseOf(id);
+const isLibre = (id) => typeof id === 'string' && id.startsWith('libre-');
+const targetOf = (id) => config.targets.find((t) => t.id === id);
+
+/** El siguiente que falta grabar, empezando después de `after` y dando la vuelta. */
+function nextPending(after) {
+  const t = config.targets;
+  const start = after ? t.findIndex((x) => x.id === after) + 1 : 0;
+  const found = [...t.slice(start), ...t.slice(0, start)].find((x) => !x.saved);
+  return found ? found.id : null;
+}
+
+// ---------- Configuración ----------
+
+async function loadConfig() {
+  const first = !config;
+  config = await api('/api/config');
+  const keep = { ear: $('ear').value, variant: $('variant').value, brain: $('brain').value };
+  $('ear').innerHTML = config.ears.map((e) => `<option value="${esc(e.id)}">${esc(e.label)}</option>`).join('');
+  // En la PC arranca con small (rápido); en la nube solo hay un oído.
+  $('ear').value = config.ears.some((e) => e.id === keep.ear) ? keep.ear : config.ears.some((e) => e.id === 'local:small') ? 'local:small' : config.ears[0].id;
+  $('runEars').hidden = config.ears.length < 2;
+  $('variant').innerHTML = config.variants.map((v) => `<option value="${v.id}">${esc(v.label)}</option>`).join('')
+    + '<option value="custom">Personalizado (lo escribes tú)</option>';
+  $('variant').value = keep.variant || (config.variants.some((v) => v.id === 'D') ? 'D' : config.variants[config.variants.length - 1].id);
+  $('brain').innerHTML = config.brains.map((b) => `<option value="${esc(b.id)}">${esc(b.label)}</option>`).join('')
+    + `<option value="">${config.brains.length ? '— no interpretar —' : '— no hay cerebros configurados —'}</option>`;
+  if (keep.brain !== '' && config.brains.some((b) => b.id === keep.brain)) $('brain').value = keep.brain;
+  else if (first) $('brain').value = config.brains.length ? config.brains[0].id : '';
+  onVariant();
+  if (first) setTarget(nextPending(null));
+  else renderAll();
+  $('app').hidden = false;
+}
+
+function renderTargetSelect() {
+  const t = config.targets;
+  const others = config.cases.filter((c) => !t.some((x) => x.id === c.id));
+  $('target').innerHTML = '<option value="">— sin nombre (solo probar) —</option>'
+    + '<optgroup label="Para grabar">'
+    + t.map((x) => `<option value="${x.id}">${x.saved ? '✓ ' : ''}${x.id}${x.reference ? ' · ' + esc(x.reference.slice(0, 50)) : ''}</option>`).join('')
+    + '</optgroup><optgroup label="Otros casos">'
+    + others.map((c) => `<option value="${c.id}">${c.id} · ${esc(c.transcript.slice(0, 50))}</option>`).join('')
+    + '</optgroup>';
+  $('target').value = current ?? '';
+}
+
+/** Cambia lo que se está grabando. Empieza de cero: audio, intentos y registro. */
+function setTarget(id) {
+  current = id;
+  audioId = null;
+  attempts.length = 0;
+  draft = null;
+  draftTouched = false;
+  refTouched = false;
+  $('reference').value = isCase(id) ? caseOf(id).transcript : '';
+  $('player').hidden = true;
+  $('player').removeAttribute('src');
+  $('compareBox').hidden = true;
+  $('rec').textContent = '● Grabar';
+  flow('');
+  status($('saveStatus'), '');
+  status($('edStatus'), '');
+  renderAll();
+}
+
+function onVariant() {
+  const v = config.variants.find((x) => x.id === $('variant').value);
+  $('prompt').readOnly = !!v;
+  if (v) $('prompt').value = v.prompt || '(vacío: Whisper no recibe vocabulario)';
+  else if ($('prompt').value.startsWith('(vacío')) $('prompt').value = '';
+}
+
+// ---------- Pintar ----------
+
+function renderAll() {
+  renderProgress();
+  renderPrompt();
+  renderResult();
+  renderEditor();
+  renderResults();
+  renderTargetSelect();
+  updateButtons();
+}
+
+function renderProgress() {
+  const t = config.targets;
+  const base = t.filter((x) => x.base);
+  const done = base.filter((x) => x.saved).length;
+  const daily = t.filter((x) => !x.base).length;
+  $('progressText').textContent = `${done} de ${base.length} grabados${daily ? ` · ${daily} del día a día` : ''}`;
+  $('progressBar').style.width = `${(done / base.length) * 100}%`;
+  $('dailyBtn').hidden = current === config.nextDaily;
+  const open = !$('targetList').hidden;
+  $('progressMore').textContent = open ? 'Ocultar ▴' : 'Ver todos ▾';
+  $('progressBtn').setAttribute('aria-expanded', String(open));
+  $('targetList').innerHTML = t.map((x) => `<button class="chip ${x.saved ? 'done' : ''} ${x.id === current ? 'now' : ''}" data-id="${x.id}">${x.saved ? '✓ ' : ''}${x.id}</button>`).join('');
+}
+
+function renderPrompt() {
+  const allDone = current === null;
+  $('promptBox').hidden = allDone;
+  $('doneBox').hidden = !allDone;
+  if (allDone) return;
+  const saved = current && targetOf(current) && targetOf(current).saved;
+  const again = saved ? ' Ya lo grabaste: si guardas otro, reemplaza al anterior.' : '';
+  if (isCase(current)) {
+    $('promptTitle').textContent = `${current} · Lee esto en voz alta`;
+    $('promptText').textContent = caseOf(current).transcript;
+    $('promptHint').textContent = 'Léelo tal cual, con tu forma de hablar.' + again;
+  } else if (isLibre(current)) {
+    const daily = !targetOf(current) || !targetOf(current).base;
+    $('promptTitle').textContent = daily ? `${current} · Tu entrenamiento de hoy` : `${current} · Cuéntalo con tus palabras`;
+    // Esto no se lee en voz alta: la tarjeta lo dice primero, para que no pase como con libre-001.
+    $('promptText').textContent = 'No leas esto: cuenta con tus palabras lo que entrenaste.';
+    $('promptHint').textContent = (daily
+      ? 'Lo que hiciste hoy de verdad: ejercicios, series, repeticiones y peso. Lo que corrijas se vuelve un caso de prueba real.'
+      : 'Como se lo contarías a un amigo al salir del gym: ejercicios, series, repeticiones y peso. Después corriges lo que haya entendido mal.') + again;
+  } else {
+    $('promptTitle').textContent = 'Prueba · no se guarda';
+    $('promptText').textContent = 'Di lo que quieras para ver qué entiende.';
+    $('promptHint').textContent = 'Para volver a los 15, elige uno en la lista de arriba.';
+  }
+}
+
+function accuracy(score) { return Math.max(0, 1 - score.wer); }
+
+function renderResult() {
+  const r = attempts[0];
+  const libre = isLibre(current);
+  $('resultBox').hidden = !r;
+  if (!r) return;
+
+  $('heard').innerHTML = `<div class="eyebrow" style="margin-top:0">Oí</div>
+    <p class="heard">${r.text ? esc(r.text) : '<i>(no entendí nada: prueba hablando más cerca del micrófono)</i>'}</p>
+    ${r.score ? `<div class="meta">Acertó ${pct(accuracy(r.score))} de las palabras</div>
+      <details><summary>Ver palabra por palabra</summary><div class="diff">${diffHtml(r.score.align)}</div>
+      <p class="legend"><span class="w sub-w">cambiada</span> · <span class="w del-w">faltó</span> · <span class="w ins-w">sobró</span></p></details>` : ''}`;
+
+  // El texto correcto: en los casos ya está; en los libres se corrige lo que oyó; al probar es opcional.
+  $('refBox').hidden = isCase(current);
+  $('refLabel').textContent = libre ? 'Lo que dijiste' : 'Texto correcto (opcional, para medir)';
+  $('refHint').textContent = libre ? 'Viene de lo que oí: corrige solo las palabras que oí mal.' : 'Si lo escribes, «Transcribir otra vez» mide cuánto acertó.';
+
+  const p = r.parse;
+  let html = '';
+  if (r.parsing) html = '<div class="status busy">Entendiendo…</div>';
+  else if (p && !libre) {
+    html = `<div class="eyebrow">Registro</div>${p.log ? `<div class="log">${logHtml(p.log)}</div>` : ''}${verdictHtml(p)}`;
+  } else if (p && libre && !p.log) {
+    html = `<div class="verdict bad">No pude convertirlo en registro. Puedes escribirlo tú abajo.<ul>${p.errors.map((d) => `<li>${esc(d)}</li>`).join('')}</ul></div>`;
+  } else if (p && libre) {
+    html = questionsHtml(p);
+  }
+  $('understood').innerHTML = html;
+  $('editorBox').hidden = !libre || r.parsing;
+}
+
+/** Lo dudoso y lo que se quitó por no haberse dicho, como preguntas; y si hubo que usar el cerebro de respaldo. */
+function questionsHtml(p) {
+  let out = '';
+  const doubtful = p.log ? p.log.exercises.filter((e) => e.confidence === 'doubtful') : [];
+  const asks = doubtful.map((e) => `¿Es ${exName(e.exercise_id)}?`);
+  for (const u of p.log ? p.log.unknown : []) asks.push(`«${u.text}» no está en el catálogo: ¿qué es?`);
+  if (asks.length || (p.notes && p.notes.length)) {
+    out += `<div class="verdict ask">Para preguntarte:<ul>${asks.map((a) => `<li>${esc(a)}</li>`).join('')}</ul>`
+      + (p.notes && p.notes.length ? `<details><summary>Por qué</summary><ul>${p.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul></details>` : '')
+      + '</div>';
+  }
+  if (p.fallback) out += `<p class="meta">El primer intento falló y respondió ${esc(p.brain)} (${esc(p.fallback)}).</p>`;
+  return out;
+}
+
+function verdictHtml(p) {
+  const problems = [...p.errors, ...p.warnings];
+  let out = questionsHtml(p);
+  if (!p.log) out += `<div class="verdict bad">No pude convertirlo en registro.<ul>${problems.map((d) => `<li>${esc(d)}</li>`).join('')}</ul></div>`;
+  else if (p.warnings.length) out += `<div class="verdict bad">Arreglé algo al validar:<ul>${p.warnings.map((d) => `<li>${esc(d)}</li>`).join('')}</ul></div>`;
+  if (p.score) {
+    const diffs = `<ul>${p.score.diffs.map((d) => `<li>${esc(humanDiff(d))}</li>`).join('')}</ul>`;
+    out += p.score.perfect
+      ? '<div class="verdict ok">✓ Entendió todo bien</div>'
+      : p.outcome === 'asks'
+        ? `<div class="verdict ask">Se equivocó, pero lo marcó para preguntarte:${diffs}</div>`
+        : `<div class="verdict bad">✗ Se equivocó sin avisar:${diffs}</div>`;
+  }
+  return out;
+}
+
+// Las diferencias vienen con ids del catálogo ("sobra back_squat"): en la vista simple, con nombres.
+function humanDiff(d) {
+  return d
+    .replace(/\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b/g, (id) => (config.exercises.some((e) => e.id === id) ? exName(id) : id))
+    .replace(/\bsession_rpe\b/g, 'RPE de la sesión')
+    .replace(/\bduration_min\b/g, 'duración')
+    .replace(/\bunknown\b/g, 'fuera del catálogo')
+    .replace(/esperaba undefined/g, 'esperaba nada')
+    .replace(/esperaba \[\]/g, 'esperaba nada');
+}
+
+function updateButtons() {
+  const has = !!audioId && !busy;
+  for (const b of ['run', 'runAll', 'runEars']) $(b).disabled = !has;
+  $('rec').disabled = busy;
+  $('saveBox').hidden = !audioId || !current;
+  $('save').disabled = !has;
+  $('advEditor').hidden = !isLibre(current) || !draft;
+}
+
+// ---------- Grabar y procesar ----------
+
+async function upload(blob) {
+  $('player').src = URL.createObjectURL(blob);
+  $('player').hidden = false;
+  audioId = null;
+  attempts.length = 0;
+  renderAll();
+  flow('Subiendo…', 'busy');
+  const type = (blob.type || 'audio/webm').split(';')[0];
+  const r = await api('/api/audio', { method: 'POST', headers: { 'content-type': type }, body: blob });
+  audioId = r.audioId;
+}
+
+/** Lo que pasa al terminar de grabar: subir, transcribir e interpretar, sin preguntar nada. */
+async function processAudio(blob) {
+  busy = true;
+  updateButtons();
+  try {
+    await upload(blob);
+    flow('Escuchando…', 'busy');
+    const r = await runOne($('ear').value, $('variant').value);
+    if (isLibre(current) && !refTouched) $('reference').value = r.text;
+    if ($('brain').value && r.text) {
+      flow('Entendiendo…', 'busy');
+      await interpretAttempt(r);
+    }
+    flow('');
+  } catch (e) {
+    flow(audioId ? `${e.message}. El audio sí se subió: puedes guardarlo igual.` : e.message, 'err');
+  }
+  busy = false;
+  renderAll();
+}
+
+async function toggleRecord() {
+  if (recorder && recorder.state === 'recording') { recorder.stop(); return; }
+  if (!navigator.mediaDevices || !window.MediaRecorder) {
+    flow('Este navegador no deja grabar aquí (hace falta HTTPS). Graba con tu app de notas de voz y súbelo en «Avanzado».', 'err');
+    return;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const mime = ['audio/webm;codecs=opus', 'audio/ogg;codecs=opus', 'audio/mp4'].find((m) => MediaRecorder.isTypeSupported(m));
+    recorder = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+    const chunks = [];
+    const started = Date.now();
+    const label = () => { $('rec').textContent = `■ Detener · ${Math.round((Date.now() - started) / 1000)} s`; };
+    const tick = setInterval(label, 250);
+    label();
+    recorder.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+    recorder.onstop = () => {
+      clearInterval(tick);
+      stream.getTracks().forEach((t) => t.stop());
+      $('rec').textContent = '● Grabar otra vez';
+      $('rec').classList.remove('on');
+      processAudio(new Blob(chunks, { type: recorder.mimeType }));
+    };
+    recorder.start();
+    $('rec').classList.add('on');
+    flow('Grabando… toca «Detener» al terminar.');
+  } catch (e) { flow(`No pude usar el micrófono: ${e.message}`, 'err'); }
+}
+
+async function runOne(ear, variant) {
+  const body = { audioId, ear, variant, reference: isLibre(current) && !refTouched ? '' : $('reference').value };
+  if (variant === 'custom') body.prompt = $('prompt').value;
+  const r = await post('/api/run', body);
+  attempts.unshift(r);
+  renderAll();
+  return r;
+}
+
+// Contra qué comparar. Un caso gym-XXX lo resuelve el servidor. Si no, tu registro corregido; y si aún no hay,
+// lo que el mismo cerebro entiende del texto correcto: así lo que difiera es culpa del oído, no del cerebro.
+async function againstFor(brain) {
+  if (isCase(current)) return undefined;
+  if (draft && draftTouched) {
+    const log = draftLog();
+    if (draftProblems().length === 0) return { source: 'corrected', log };
+  }
+  const ref = $('reference').value.trim();
+  if (!ref || !brain || !refTouched) return undefined;
+  const key = `${brain}\n${ref}`;
+  if (!refParses.has(key)) {
+    const p = await post('/api/parse', { text: ref, brain });
+    if (!p.log || p.warnings.length) return undefined;
+    refParses.set(key, p.log);
+  }
+  return { source: 'reference', log: refParses.get(key) };
+}
+
+async function interpretAttempt(r) {
+  const brain = $('brain').value;
+  if (!brain || !r.text) return;
+  r.parsing = true;
+  renderAll();
+  try {
+    r.parse = await post('/api/parse', { text: r.text, brain, target: current || undefined, against: await againstFor(brain) });
+  } catch (e) { r.parse = { brain, errors: [e.message], warnings: [], log: null, score: null, seconds: 0 }; }
+  r.parsing = false;
+  // En un libre, lo que entendió es el punto de partida del registro correcto (si no lo has tocado ya).
+  if (isLibre(current) && r.parse.log && (!draft || !draftTouched)) draft = toDraft(r.parse.log);
+  renderAll();
+}
+
+async function rescoreAll() {
+  status($('advEdStatus'), 'Comparando…', 'busy');
+  try {
+    for (const r of attempts) {
+      if (!r.parse || !r.parse.brain) continue;
+      const against = await againstFor(r.parse.brain);
+      if (!against && !isCase(current)) { r.parse.score = null; r.parse.against = null; continue; }
+      Object.assign(r.parse, await post('/api/score', { target: current || undefined, against, log: r.parse.log }));
+    }
+    status($('advEdStatus'), '');
+  } catch (e) { status($('advEdStatus'), e.message, 'err'); }
+  renderAll();
+}
+
+async function runMany(combos) {
+  busy = true;
+  updateButtons();
+  const done = [];
+  try {
+    for (const [i, [ear, variant]] of combos.entries()) {
+      status($('runStatus'), `Transcribiendo ${i + 1}/${combos.length}…`, 'busy');
+      done.push(await runOne(ear, variant));
+    }
+    status($('runStatus'), '');
+    if (combos.length > 1) renderCompare(done);
+    else await interpretAttempt(done[0]);
+  } catch (e) { status($('runStatus'), e.message, 'err'); }
+  busy = false;
+  renderAll();
+}
+
+// ---------- Guardar ----------
+
+async function save() {
+  const libre = isLibre(current);
+  const problems = libre && draft ? draftProblems() : [];
+  if (problems.length) { status($('saveStatus'), problems[0], 'err'); return; }
+  if (libre && !$('reference').value.trim()) { status($('saveStatus'), 'Escribe lo que dijiste: es contra lo que se mide.', 'err'); return; }
+  status($('saveStatus'), 'Guardando…', 'busy');
+  busy = true;
+  updateButtons();
+  const body = {
+    audioId, target: current, reference: $('reference').value,
+    expected: libre && draft ? draftLog() : undefined,
+    // Si ya estaba grabado, la página ya avisó que se reemplaza.
+    overwrite: !!(targetOf(current) && targetOf(current).saved),
+  };
+  try {
+    try {
+      await post('/api/save', body);
+    } catch (e) {
+      if (e.status !== 409) throw e;
+      if (!confirm(`Ya habías guardado ${current}. ¿Reemplazarlo con este?`)) { status($('saveStatus'), ''); busy = false; updateButtons(); return; }
+      await post('/api/save', { ...body, overwrite: true });
+    }
+    const saved = current;
+    busy = false;
+    await loadConfig();
+    setTarget(targetOf(saved) ? nextPending(saved) : saved);
+    flow(`✓ Guardado ${saved}.`);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } catch (e) {
+    busy = false;
+    status($('saveStatus'), e.message, 'err');
+    updateButtons();
+  }
+}
+
+// ---------- Mostrar un registro ----------
+
+const exName = (id) => (config.exercises.find((e) => e.id === id) || { name: id }).name;
+
+function setLabel(s) {
+  const parts = [];
+  if (s.reps !== undefined) parts.push(`${s.reps} reps`);
+  if (s.duration_s !== undefined) parts.push(`${s.duration_s} s`);
+  if (s.weight !== undefined) parts.push(`${s.weight} ${s.unit || ''}${s.per_side ? ' por lado' : ''}`);
+  return [parts.join(' · ') || '(sin números)', extraLabel(s)].filter(Boolean).join(' · ');
+}
+
+function extraLabel(s) {
+  const x = [];
+  if (s.set_type) x.push(s.set_type);
+  if (s.to_failure) x.push('al fallo');
+  if (s.rir !== undefined) x.push(`RIR ${s.rir}`);
+  if (s.rpe !== undefined) x.push(`RPE ${s.rpe}`);
+  if (s.tempo) x.push(`tempo ${s.tempo}`);
+  return x.join(' · ');
+}
+
+// Series iguales seguidas se muestran juntas: "4 × 8 reps · 80 kg".
+function setsLabel(sets) {
+  if (!sets.length) return 'sin series';
+  return groupSets(sets).map((g) => `${g.n} × ${esc(setLabel(g.set))}`).join('<br>');
+}
+
+function logHtml(log) {
+  const rows = log.exercises.map((e) => `<div class="ex"><div>${esc(exName(e.exercise_id))}
+      ${e.confidence === 'doubtful' ? '<span class="tag">dudoso</span>' : ''}${e.superset_group ? `<span class="tag">superserie ${e.superset_group}</span>` : ''}</div>
+      <div class="sets">${setsLabel(e.sets)}</div></div>`);
+  for (const u of log.unknown || []) rows.push(`<div class="ex"><div><span class="tag">no está en el catálogo</span> «${esc(u.text)}»</div><div class="sets">${esc(u.guess || '')}</div></div>`);
+  const session = [log.session_rpe !== undefined ? `RPE de la sesión ${log.session_rpe}` : '', log.duration_min !== undefined ? `${log.duration_min} min` : ''].filter(Boolean);
+  if (session.length) rows.push(`<div class="ex"><div>Sesión</div><div class="sets">${esc(session.join(' · '))}</div></div>`);
+  return rows.join('') || '<div class="meta" style="padding:8px 0">(registro vacío)</div>';
+}
+
+const AGAINST = {
+  case: 'el registro del caso',
+  corrected: 'tu registro corregido',
+  reference: 'lo que este mismo cerebro entiende del texto correcto (lo que difiere es culpa del oído)',
+};
+
+function parseHtml(r, i) {
+  const p = r.parse;
+  if (r.parsing) return '<div class="log"><div class="meta" style="padding:8px 0">Interpretando…</div></div>';
+  if (!p) return config.brains.length && r.text ? `<div class="row" style="margin-top:8px"><button class="small" data-act="interpret" data-i="${i}">Interpretar</button></div>` : '';
+  let verdict = '';
+  if (p.score) {
+    verdict = p.score.perfect
+      ? `<div class="verdict ok">✓ Coincide con ${AGAINST[p.against]}</div>`
+      : `<div class="verdict bad">✗ No coincide con ${AGAINST[p.against]}<ul>${p.score.diffs.map((d) => `<li>${esc(d)}</li>`).join('')}</ul></div>`;
+  }
+  const problems = [...p.errors, ...p.warnings];
+  return `<div class="log">
+    <h3>Registro · ${esc(p.brain)} · ${p.seconds.toFixed(1)} s</h3>
+    ${p.log ? logHtml(p.log) : ''}
+    ${problems.length ? `<div class="verdict bad">${p.log ? 'Se arregló al validar' : 'No pasó la validación'}<ul>${problems.map((d) => `<li>${esc(d)}</li>`).join('')}</ul></div>` : ''}
+    ${verdict}
+    <div class="row" style="margin:8px 0">
+      ${p.log && isLibre(current) ? `<button class="small" data-act="correct" data-i="${i}">Corregir a partir de este</button>` : ''}
+      <button class="small" data-act="interpret" data-i="${i}">Interpretar otra vez</button>
+    </div>
+  </div>`;
+}
+
+function termsCell(s) {
+  if (!s || s.terms.expected === 0) return '—';
+  return `${s.terms.found}/${s.terms.expected}`;
+}
+
+function renderCompare(rows) {
+  const label = (id, list) => (list.find((x) => x.id === id) || { label: id }).label.split(' · ')[0].split(' (')[0];
+  $('compare').innerHTML = rows.map((r) => `<tr><td>${esc(label(r.ear, config.ears))}</td><td>${esc(r.variant)}</td>`
+    + `<td class="n">${r.score ? pct(r.score.wer) : '—'}</td><td class="n">${termsCell(r.score)}</td>`
+    + `<td class="n">${r.timing.seconds.toFixed(1)} s</td></tr>`).join('');
+  $('compareBox').hidden = false;
+}
+
+function diffHtml(align) {
+  return align.map((o) => {
+    if (o.op === 'eq') return `<span class="w">${esc(o.ref)}</span>`;
+    if (o.op === 'sub') return `<span class="w sub-w" title="dijiste: ${esc(o.ref)}">${esc(o.hyp)}</span>`;
+    if (o.op === 'del') return `<span class="w del-w">${esc(o.ref)}</span>`;
+    return `<span class="w ins-w">${esc(o.hyp)}</span>`;
+  }).join(' ');
+}
+
+function renderResults() {
+  if (!attempts.length) { $('results').innerHTML = '<p class="hint">Aún no hay intentos.</p>'; return; }
+  $('results').innerHTML = attempts.map((r, i) => {
+    const ear = (config.ears.find((e) => e.id === r.ear) || { label: r.ear }).label;
+    const t = r.timing;
+    const s = r.score;
+    const missed = s ? Object.entries(s.terms.missed).map(([k, n]) => `${k}${n > 1 ? ' ×' + n : ''}`) : [];
+    return `<div class="card">
+      <div class="meta">${esc(ear)} · vocabulario ${esc(r.variant)}</div>
+      <div style="margin:6px 0">${esc(r.text) || '<i>(no entendió nada)</i>'}</div>
+      <div class="nums">
+        ${s ? `<span>WER <b>${pct(s.wer)}</b></span><span>Términos <b>${termsCell(s)}</b></span>` : ''}
+        <span>Audio <b>${t.audio_s.toFixed(1)} s</b></span>
+        <span>Proceso <b>${t.seconds.toFixed(1)} s</b></span>
+        ${t.load_s > 0 ? `<span>Carga del modelo <b>${t.load_s.toFixed(1)} s</b></span>` : ''}
+      </div>
+      ${s ? `<div class="diff">${diffHtml(s.align)}</div>` : ''}
+      ${missed.length ? `<div class="meta">Términos que no salieron: ${esc(missed.join(', '))}</div>` : ''}
+      ${parseHtml(r, i)}
+    </div>`;
+  }).join('');
+}
+
+// ---------- El registro correcto (audios libres) ----------
+// Se edita por filas, como se dice: "4 series de 8 con 80". Al guardar, cada fila vuelve a ser N series iguales.
+
+const setKey = (s) => JSON.stringify(Object.keys(s).sort().map((k) => [k, s[k]]));
+
+function groupSets(sets) {
+  const rows = [];
+  for (const s of sets) {
+    const last = rows[rows.length - 1];
+    if (last && setKey(last.set) === setKey(s)) last.n++;
+    else rows.push({ n: 1, set: { ...s } });
+  }
+  return rows;
+}
+
+const expandGroups = (rows) => rows.flatMap((r) => Array.from({ length: Math.max(0, Math.floor(r.n) || 0) }, () => ({ ...r.set })));
+
+const toDraft = (log) => ({
+  exercises: log.exercises.map((e) => ({ exercise_id: e.exercise_id, superset_group: e.superset_group, rows: groupSets(e.sets) })),
+  unknown: (log.unknown || []).map((u) => ({ ...u })),
+  session_rpe: log.session_rpe,
+  duration_min: log.duration_min,
+});
+
+const fromDraft = (d) => ({
+  exercises: d.exercises.map((e) => ({ exercise_id: e.exercise_id, superset_group: e.superset_group, sets: expandGroups(e.rows) })),
+  unknown: d.unknown,
+  session_rpe: d.session_rpe,
+  duration_min: d.duration_min,
+});
+
+// Quita lo vacío para que el registro cumpla el esquema: peso sin unidad, series sin nada, textos en blanco.
+function cleanLog(log) {
+  const out = { exercises: [], unknown: [] };
+  for (const e of log.exercises) {
+    if (!e.exercise_id) continue;
+    const sets = e.sets.map((s) => {
+      const c = { ...s };
+      for (const k of Object.keys(c)) if (c[k] === undefined || c[k] === null || c[k] === '' || c[k] === false || Number.isNaN(c[k])) delete c[k];
+      if (c.reps !== undefined) { c.reps = Math.round(c.reps); if (c.reps <= 0) delete c.reps; }
+      if (c.weight !== undefined && c.weight < 0) delete c.weight;
+      if (c.weight === undefined) { delete c.unit; delete c.per_side; } else if (!c.unit) c.unit = 'kg';
+      return c;
+    });
+    const entry = { exercise_id: e.exercise_id, sets };
+    if (e.superset_group) entry.superset_group = e.superset_group;
+    out.exercises.push(entry);
+  }
+  for (const u of log.unknown || []) if (u.text && u.text.trim()) out.unknown.push(u.guess ? { text: u.text.trim(), guess: u.guess } : { text: u.text.trim() });
+  if (log.session_rpe) out.session_rpe = log.session_rpe;
+  if (log.duration_min) out.duration_min = log.duration_min;
+  return out;
+}
+
+const draftLog = () => cleanLog(fromDraft(draft));
+
+function draftProblems() {
+  const out = [];
+  draft.exercises.forEach((e, i) => { if (!e.exercise_id) out.push(`Elige qué ejercicio es el n.º ${i + 1}, o quítalo.`); });
+  if (draft.session_rpe !== undefined && (draft.session_rpe < 1 || draft.session_rpe > 10)) out.push('El RPE de la sesión va de 1 a 10.');
+  return out;
+}
+
+const num = (v) => (v === '' ? undefined : Number(v));
+const val = (v) => (v === undefined || v === null ? '' : v);
+
+function searchExercises(q) {
+  const n = norm(q);
+  if (!n) return [];
+  // Qué tan bien encaja un nombre: 0 una palabra igual ("pec" en "pec deck"), 1 empieza igual, 2 una palabra
+  // empieza igual, 3 aparece en medio, null no aparece.
+  const rank = (label) => {
+    const l = norm(label);
+    const words = l.split(/\s+/);
+    if (words.includes(n) || l === n) return 0;
+    if (l.startsWith(n)) return 1;
+    if (words.some((w) => w.startsWith(n))) return 2;
+    return l.includes(n) ? 3 : null;
+  };
+  const hits = [];
+  for (const e of config.exercises) {
+    let best = null;
+    for (const label of [e.name, ...(e.aliases || [])]) {
+      const r = rank(label);
+      if (r !== null && (!best || r < best.r)) best = { r, via: label === e.name ? '' : label };
+    }
+    if (best) hits.push({ e, ...best });
+  }
+  hits.sort((a, b) => a.r - b.r || a.e.name.localeCompare(b.e.name));
+  if (hits.length) return hits.slice(0, 8);
+  // Si la frase entera no aparece ("el pec deck nuevo"), los que comparten más palabras con ella.
+  const words = n.split(/\s+/).filter((w) => w.length >= 3);
+  const scored = [];
+  for (const e of config.exercises) {
+    let best = { score: 0, via: '' };
+    for (const label of [e.name, ...(e.aliases || [])]) {
+      const score = words.filter((w) => norm(label).includes(w)).length;
+      if (score > best.score) best = { score, via: label === e.name ? '' : label };
+    }
+    if (best.score) scored.push({ e, via: best.via, score: best.score });
+  }
+  return scored.sort((a, b) => b.score - a.score).slice(0, 8);
+}
+
+function suggestionsHtml(i, q) {
+  const hits = searchExercises(q);
+  if (!norm(q)) return '';
+  if (!hits.length) return '<div class="meta" style="padding:10px">No está en el catálogo. Quítalo y agrégalo como «algo que no está en el catálogo».</div>';
+  return hits.map(({ e, via }) => `<button type="button" class="sug" data-ed="pick" data-i="${i}" data-id="${e.id}">${esc(e.name)}${via ? ` <small>· ${esc(via)}</small>` : ''}</button>`).join('');
+}
+
+let openPicker = null; // { i, q }: buscador abierto tras pintar (al convertir algo no reconocido)
+
+function renderEditor() {
+  if (!isLibre(current)) { $('editor').innerHTML = ''; return; }
+  if (!draft) {
+    $('editor').innerHTML = '<button class="small" data-ed="new">Escribirlo desde cero</button>';
+    return;
+  }
+  const rowHtml = (r, i, j) => {
+    const s = r.set;
+    const extra = [s.duration_s !== undefined ? `${s.duration_s} s` : '', s.per_side ? 'por lado' : '', extraLabel(s)].filter(Boolean).join(' · ');
+    return `<div class="ed-grid">
+      <input type="number" inputmode="numeric" min="1" aria-label="Series" value="${val(r.n)}" data-ed="n" data-i="${i}" data-j="${j}">
+      <input type="number" inputmode="numeric" min="1" aria-label="Repeticiones" placeholder="—" value="${val(s.reps)}" data-ed="reps" data-i="${i}" data-j="${j}">
+      <input type="number" inputmode="decimal" min="0" step="any" aria-label="Peso" placeholder="—" value="${val(s.weight)}" data-ed="weight" data-i="${i}" data-j="${j}">
+      <button type="button" class="unit" data-ed="unit" data-i="${i}" data-j="${j}" aria-label="Cambiar unidad">${s.unit === 'lb' ? 'lb' : 'kg'}</button>
+      <button type="button" class="icon" data-ed="delRow" data-i="${i}" data-j="${j}" aria-label="Quitar fila">✕</button>
+      ${extra ? `<span class="ed-extra">${esc(extra)}</span>` : ''}
+    </div>`;
+  };
+  $('editor').innerHTML = draft.exercises.map((e, i) => `<div class="ed-ex">
+      <div class="ed-head">
+        <div class="picker">
+          <input type="search" autocomplete="off" placeholder="Busca el ejercicio (p. ej. banca)" aria-label="Ejercicio ${i + 1}"
+            class="${e.exercise_id ? '' : 'missing'}" value="${esc(e.exercise_id ? exName(e.exercise_id) : (openPicker && openPicker.i === i ? openPicker.q : ''))}" data-ed="exq" data-i="${i}">
+          <div class="sugg" data-sugg="${i}" hidden></div>
+        </div>
+        <button type="button" class="icon" data-ed="delEx" data-i="${i}" aria-label="Quitar ejercicio">✕</button>
+      </div>
+      ${e.rows.length ? '<div class="ed-grid head"><span>Series</span><span>Reps</span><span>Peso</span><span></span><span></span></div>' : ''}
+      ${e.rows.map((r, j) => rowHtml(r, i, j)).join('')}
+      <div class="ed-row"><button type="button" class="small" data-ed="addRow" data-i="${i}">+ fila</button></div>
+    </div>`).join('')
+    + (draft.unknown || []).map((u, i) => `<div class="ed-ex">
+      <div class="meta">No está en el catálogo</div>
+      <div class="ed-row"><input type="text" value="${esc(u.text)}" data-ed="unk" data-i="${i}" aria-label="Lo que dijiste">
+        <button type="button" class="icon" data-ed="delUnk" data-i="${i}" aria-label="Quitar">✕</button></div>
+      <div class="ed-row"><button type="button" class="small" data-ed="unkToEx" data-i="${i}">Sí está: buscarlo en el catálogo</button></div>
+    </div>`).join('')
+    + `<div class="row" style="margin-top:12px">
+        <button type="button" class="small" data-ed="addEx">+ ejercicio</button>
+        <button type="button" class="small" data-ed="addUnk">+ algo que no está en el catálogo</button>
+      </div>
+      <div class="ed-session">
+        <div><label for="edSrpe">RPE de la sesión (1-10)</label><input id="edSrpe" type="number" inputmode="decimal" min="1" max="10" step="any" placeholder="—" value="${val(draft.session_rpe)}" data-ed="srpe"></div>
+        <div><label for="edDur">Duración (min)</label><input id="edDur" type="number" inputmode="numeric" min="1" step="any" placeholder="—" value="${val(draft.duration_min)}" data-ed="dur"></div>
+      </div>`;
+  $('edJson').value = JSON.stringify(draftLog(), null, 2);
+  if (openPicker) {
+    const input = $('editor').querySelector(`[data-ed="exq"][data-i="${openPicker.i}"]`);
+    const box = $('editor').querySelector(`[data-sugg="${openPicker.i}"]`);
+    if (input && box) { box.innerHTML = suggestionsHtml(openPicker.i, openPicker.q); box.hidden = !box.innerHTML; input.focus(); }
+    openPicker = null;
+  }
+}
+
+function touched() {
+  draftTouched = true;
+  $('edJson').value = JSON.stringify(draftLog(), null, 2);
+  $('advEditor').hidden = false;
+}
+
+function onEditorInput(e) {
+  const d = e.target.dataset;
+  if (!d.ed || !draft) return;
+  const v = e.target.value;
+  const ex = draft.exercises[d.i];
+  const row = ex && d.j !== undefined ? ex.rows[d.j] : null;
+  if (d.ed === 'exq') {
+    const box = $('editor').querySelector(`[data-sugg="${d.i}"]`);
+    box.innerHTML = suggestionsHtml(Number(d.i), v);
+    box.hidden = !box.innerHTML;
+    return;
+  }
+  if (d.ed === 'n') row.n = v === '' ? 1 : Math.max(1, Math.floor(Number(v)) || 1);
+  else if (d.ed === 'reps') row.set.reps = num(v);
+  else if (d.ed === 'weight') { row.set.weight = num(v); if (v !== '' && !row.set.unit) row.set.unit = 'kg'; }
+  else if (d.ed === 'unk') draft.unknown[d.i].text = v;
+  else if (d.ed === 'srpe') draft.session_rpe = num(v);
+  else if (d.ed === 'dur') draft.duration_min = num(v);
+  else return;
+  for (const k of ['reps', 'weight']) if (row && row.set[k] === undefined) delete row.set[k];
+  touched();
+}
+
+function onEditorClick(e) {
+  const btn = e.target.closest('button');
+  if (!btn || !btn.dataset.ed) return;
+  const d = btn.dataset;
+  if (d.ed === 'new') { draft = { exercises: [{ exercise_id: '', rows: [{ n: 1, set: {} }] }], unknown: [] }; openPicker = { i: 0, q: '' }; }
+  else if (!draft) return;
+  else if (d.ed === 'pick') draft.exercises[d.i].exercise_id = d.id;
+  else if (d.ed === 'addEx') { draft.exercises.push({ exercise_id: '', rows: [{ n: 1, set: {} }] }); openPicker = { i: draft.exercises.length - 1, q: '' }; }
+  else if (d.ed === 'delEx') draft.exercises.splice(d.i, 1);
+  // Una fila nueva copia reps y peso de la anterior: lo normal es cambiar solo un número.
+  else if (d.ed === 'addRow') { const rows = draft.exercises[d.i].rows; const last = rows[rows.length - 1]; rows.push({ n: 1, set: last ? { ...last.set } : {} }); }
+  else if (d.ed === 'delRow') draft.exercises[d.i].rows.splice(d.j, 1);
+  else if (d.ed === 'unit') { const s = draft.exercises[d.i].rows[d.j].set; s.unit = s.unit === 'lb' ? 'kg' : 'lb'; }
+  else if (d.ed === 'addUnk') (draft.unknown = draft.unknown || []).push({ text: '' });
+  else if (d.ed === 'delUnk') draft.unknown.splice(d.i, 1);
+  else if (d.ed === 'unkToEx') {
+    const [u] = draft.unknown.splice(d.i, 1);
+    draft.exercises.push({ exercise_id: '', rows: [{ n: 1, set: {} }] });
+    openPicker = { i: draft.exercises.length - 1, q: u.text };
+  } else return;
+  touched();
+  renderEditor();
+}
+
+function onResultsClick(e) {
+  const btn = e.target.closest('button');
+  if (!btn || !btn.dataset.act) return;
+  const r = attempts[btn.dataset.i];
+  if (btn.dataset.act === 'interpret') interpretAttempt(r);
+  if (btn.dataset.act === 'correct') {
+    draft = toDraft(r.parse.log);
+    draftTouched = true;
+    renderAll();
+    $('editorBox').scrollIntoView({ behavior: 'smooth' });
+  }
+}
+
+// ---------- Eventos ----------
+
+$('rec').onclick = toggleRecord;
+$('dailyBtn').onclick = () => {
+  if (busy) return;
+  if (audioId && !confirm('Lo que acabas de grabar no se ha guardado. ¿Cambiar de todos modos?')) return;
+  setTarget(config.nextDaily);
+};
+$('save').onclick = save;
+$('progressBtn').onclick = () => { $('targetList').hidden = !$('targetList').hidden; renderProgress(); };
+$('targetList').onclick = (e) => {
+  const id = e.target.closest('button') && e.target.closest('button').dataset.id;
+  if (!id || busy) return;
+  if (audioId && !confirm('Lo que acabas de grabar no se ha guardado. ¿Cambiar de todos modos?')) return;
+  setTarget(id);
+};
+$('reference').oninput = () => { refTouched = true; };
+$('file').onchange = (e) => { const f = e.target.files[0]; if (f) processAudio(f); e.target.value = ''; };
+$('target').onchange = () => setTarget($('target').value);
+$('variant').onchange = onVariant;
+$('run').onclick = () => runMany([[$('ear').value, $('variant').value]]);
+$('runAll').onclick = () => runMany(config.variants.map((v) => [$('ear').value, v.id]));
+$('runEars').onclick = () => runMany(config.ears.map((e) => [e.id, $('variant').value]));
+$('results').onclick = onResultsClick;
+$('editor').oninput = onEditorInput;
+$('editor').onclick = onEditorClick;
+$('edRescore').onclick = rescoreAll;
+$('edJsonApply').onclick = () => {
+  try {
+    const log = JSON.parse($('edJson').value);
+    draft = toDraft({ ...log, exercises: log.exercises || [], unknown: log.unknown || [] });
+    draftTouched = true;
+    renderEditor();
+    status($('advEdStatus'), 'Aplicado.');
+  } catch (e) { status($('advEdStatus'), `Ese JSON no se puede leer: ${e.message}`, 'err'); }
+};
+try { $('adv').open = localStorage.getItem('labAdv') === '1'; } catch {}
+$('adv').ontoggle = () => { try { localStorage.setItem('labAdv', $('adv').open ? '1' : '0'); } catch {} };
+$('keySave').onclick = async () => {
+  try { localStorage.setItem('labKey', $('key').value.trim()); } catch { status($('keyStatus'), 'Este navegador no deja guardar la clave; tendrás que escribirla cada vez.', 'err'); }
+  try { await loadConfig(); $('keyBox').hidden = true; status($('keyStatus'), ''); }
+  catch (e) { status($('keyStatus'), e.message, 'err'); }
+};
+window.addEventListener('beforeunload', (e) => { if (audioId && !busy && current) e.preventDefault(); });
+loadConfig().catch((e) => { if (e.status !== 401) { $('keyBox').hidden = false; status($('keyStatus'), `No pude cargar la configuración: ${e.message}`, 'err'); } });
+</script>
+</body>
+</html>

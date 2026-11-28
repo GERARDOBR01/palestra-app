@@ -1,0 +1,20 @@
+// Laboratorio de oído en Cloudflare (plan gratis). Se publica con `npm run lab:deploy`.
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "palestra-lab",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "ai": { "binding": "AI" },
+  // Sin id: wrangler crea el espacio KV en el primer despliegue y lo recuerda.
+  "kv_namespaces": [{ "binding": "KV" }],
+  // La página, el manifiesto y los iconos viajan dentro del Worker (ver worker.ts).
+  "rules": [
+    { "type": "Text", "globs": ["**/*.html", "**/*.webmanifest"], "fallthrough": true },
+    { "type": "Data", "globs": ["**/*.png"], "fallthrough": true }
+  ],
+  "observability": { "enabled": true }
+  // Secretos (no van aquí): LAB_KEY es obligatorio; GEMINI_API_KEY es opcional y suma Gemini como cerebro.
+  //   npx wrangler secret put LAB_KEY -c lab-web/wrangler.jsonc
+}

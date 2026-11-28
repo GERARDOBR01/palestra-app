@@ -1,0 +1,173 @@
+import { describe, expect, it } from 'vitest';
+
+import { handleParseRecording, MAX_AUDIO_BYTES, MAX_PARSES_PER_DAY, PARSER_VERSION, type EdgeDeps, type ParseRow } from './edge';
+
+const GOOD = { exercises: [{ exercise_id: 'bench_press', sets: [{ reps: 8, weight: 80, unit: 'kg' }] }] };
+const REC = '6f1c2a3b-4d5e-4f60-8a71-92b3c4d5e6f7';
+const OTHER = '00000000-0000-4000-8000-000000000000';
+
+function deps(over: Partial<EdgeDeps> = {}): EdgeDeps & { inserted: ParseRow[]; prompts: string[] } {
+  const inserted: ParseRow[] = [];
+  const prompts: string[] = [];
+  return {
+    inserted,
+    prompts,
+    userFromToken: async (t) => (t === 'buen-token' ? { id: 'user-1' } : null),
+    getRecording: async (id, userId) =>
+      id === REC && userId === 'user-1' ? { id: REC, storage_path: 'user-1/a.m4a', mime: 'audio/m4a' } : null,
+    existingParse: async () => null,
+    download: async () => new Uint8Array([1, 2, 3]),
+    aliases: async () => [{ term: 'la polea', exercise_id: 'lat_pulldown' }],
+    insertParse: async (row) => {
+      inserted.push(row);
+      return { id: 'parse-1', ...row };
+    },
+    ears: [
+      {
+        name: 'oido',
+        async transcribe(_a, _m, o) {
+          prompts.push(o.prompt);
+          return 'press banca 80 kilos por 8';
+        },
+      },
+    ],
+    brains: [{ name: 'cerebro', parseText: async () => GOOD }],
+    ...over,
+  };
+}
+
+const post = (body: unknown, token: string | null = 'buen-token') =>
+  new Request('https://x/functions/v1/parse-recording', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) },
+    body: JSON.stringify(body),
+  });
+
+describe('handleParseRecording', () => {
+  it('procesa la grabación y guarda la fila', async () => {
+    const d = deps();
+    const res = await handleParseRecording(post({ recording_id: REC }), d);
+    expect(res.status).toBe(201);
+    const row = (await res.json()) as Record<string, unknown>;
+    expect(row.id).toBe('parse-1');
+    expect(d.inserted).toHaveLength(1);
+    expect(d.inserted[0]).toMatchObject({ recording_id: REC, user_id: 'user-1', parser_name: 'cerebro', errors: [] });
+    expect(d.prompts[0]).toContain('la polea');
+  });
+
+  it('si ya se procesó con esta versión, devuelve esa fila sin gastar oído ni cerebro', async () => {
+    const asked: string[] = [];
+    const d = deps({
+      existingParse: async (rec, user, version) => {
+        asked.push(`${rec} ${user} ${version}`);
+        return { id: 'parse-viejo' };
+      },
+    });
+    const res = await handleParseRecording(post({ recording_id: REC }), d);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ id: 'parse-viejo' });
+    expect(asked).toEqual([`${REC} user-1 ${PARSER_VERSION}`]);
+    expect(d.prompts).toHaveLength(0);
+    expect(d.inserted).toHaveLength(0);
+  });
+
+  it('con force: true reprocesa aunque ya exista', async () => {
+    const d = deps({ existingParse: async () => ({ id: 'parse-viejo' }) });
+    const res = await handleParseRecording(post({ recording_id: REC, force: true }), d);
+    expect(res.status).toBe(201);
+    expect(d.inserted).toHaveLength(1);
+  });
+
+    it('sin token responde 401', async () => {
+    const res = await handleParseRecording(post({ recording_id: REC }, null), deps());
+    expect(res.status).toBe(401);
+  });
+
+  it('con un token malo responde 401', async () => {
+    const res = await handleParseRecording(post({ recording_id: REC }, 'malo'), deps());
+    expect(res.status).toBe(401);
+  });
+
+  it('sin recording_id válido responde 400', async () => {
+    expect((await handleParseRecording(post({}), deps())).status).toBe(400);
+    expect((await handleParseRecording(post({ recording_id: 'abc' }), deps())).status).toBe(400);
+  });
+
+  it('una grabación ajena responde 404 y no gasta nada', async () => {
+    const d = deps();
+    const res = await handleParseRecording(post({ recording_id: OTHER }), d);
+    expect(res.status).toBe(404);
+    expect(d.prompts).toHaveLength(0);
+    expect(d.inserted).toHaveLength(0);
+  });
+
+  it('un audio demasiado grande responde 413', async () => {
+    const d = deps({ download: async () => new Uint8Array(MAX_AUDIO_BYTES + 1) });
+    expect((await handleParseRecording(post({ recording_id: REC }), d)).status).toBe(413);
+  });
+
+  it('si no se puede bajar el audio responde 502', async () => {
+    const d = deps({
+      download: async () => {
+        throw new Error('no existe');
+      },
+    });
+    expect((await handleParseRecording(post({ recording_id: REC }), d)).status).toBe(502);
+  });
+
+  it('si ningún cerebro responde, igual guarda la fila con el error', async () => {
+    const d = deps({ brains: [{ name: 'cerebro', parseText: async () => 'basura' }] });
+    const res = await handleParseRecording(post({ recording_id: REC }), d);
+    expect(res.status).toBe(201);
+    expect(d.inserted[0]?.log_json).toBeNull();
+    expect(d.inserted[0]?.errors[0]).toMatch(/Ningún cerebro/);
+  });
+
+  it('si fallan los alias, sigue sin ellos', async () => {
+    const d = deps({ aliases: async () => Promise.reject(new Error('x')) });
+    expect((await handleParseRecording(post({ recording_id: REC }), d)).status).toBe(201);
+  });
+
+  it('si falla la base al guardar, responde 500 con el motivo', async () => {
+    const d = deps({ insertParse: async () => Promise.reject(new Error('la base no responde')) });
+    const res = await handleParseRecording(post({ recording_id: REC }), d);
+    expect(res.status).toBe(500);
+    expect(await res.json()).toEqual({ error: 'la base no responde' });
+  });
+
+  it('si las dependencias no se pueden armar (falta un secreto), responde 500 con el motivo', async () => {
+    const res = await handleParseRecording(post({ recording_id: REC }), () => {
+      throw new Error('Falta el secreto CLOUDFLARE_API_TOKEN');
+    });
+    expect(res.status).toBe(500);
+    expect(((await res.json()) as { error: string }).error).toContain('CLOUDFLARE_API_TOKEN');
+  });
+
+  it('responde al preflight y rechaza otros métodos', async () => {
+    expect((await handleParseRecording(new Request('https://x', { method: 'OPTIONS' }), deps())).status).toBe(204);
+    expect((await handleParseRecording(new Request('https://x', { method: 'GET' }), deps())).status).toBe(405);
+  });
+});
+
+describe('el tope diario por persona', () => {
+  it('con 12 audios procesados hoy, el siguiente no gasta la cuota de todos y lo dice', async () => {
+    const d = deps({ usedToday: async () => MAX_PARSES_PER_DAY });
+    const res = await handleParseRecording(post({ recording_id: REC }), d);
+    expect(res.status).toBe(429);
+    expect(d.inserted).toHaveLength(0);
+    expect(d.prompts).toHaveLength(0);
+  });
+
+  it('lo ya procesado se devuelve aunque esté en el tope: no gasta nada', async () => {
+    const done = { id: 'parse-0', log_json: {} };
+    const res = await handleParseRecording(post({ recording_id: REC }), deps({ usedToday: async () => 99, existingParse: async () => done }));
+    expect(res.status).toBe(200);
+  });
+
+  it('abajo del tope, sigue como siempre', async () => {
+    const d = deps({ usedToday: async () => MAX_PARSES_PER_DAY - 1 });
+    // 201: una fila nueva, como siempre.
+    expect((await handleParseRecording(post({ recording_id: REC }), d)).status).toBe(201);
+    expect(d.inserted).toHaveLength(1);
+  });
+});

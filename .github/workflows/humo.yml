@@ -1,0 +1,98 @@
+# Prueba de humo: compila la app para un emulador de Android, la abre y deja el registro del teléfono en la salida.
+# Sirve para ver por qué no abre (un cierre al arrancar) sin tener un teléfono a la mano.
+# Corre a mano (Run workflow) o con un commit que diga [humo] en una rama de trabajo. Tarda unos 30 minutos.
+name: Humo
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['ccr-**']
+
+jobs:
+  humo:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[humo]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    # Aquí y no arriba: un push sin [humo] se salta y no cancela la prueba que va en curso.
+    concurrency:
+      group: humo-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      # El disco del runner no alcanza para la compilación y la imagen del emulador juntas: se quita lo que no se usa.
+      - name: Liberar espacio
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost /usr/local/lib/node_modules /opt/hostedtoolcache/CodeQL /usr/share/swift /usr/local/share/powershell /usr/local/share/chromium
+          sudo docker image prune --all --force || true
+          df -h /
+      - name: Valores de Supabase
+        # Públicos por diseño (van dentro de cada APK). Si la variable del repo existe y es válida, manda; si está mal
+        # pegada (pasó: la llave en el lugar de la URL), se avisa y se usa el valor conocido.
+        env:
+          VAR_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
+          VAR_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          url=$(printf '%s' "$VAR_URL" | tr -d '[:space:]')
+          key=$(printf '%s' "$VAR_KEY" | tr -d '[:space:]')
+          if ! printf '%s' "$url" | grep -Eq '^https://[a-z0-9]+\.supabase\.co$'; then
+            [ -n "$url" ] && echo "::warning::La variable EXPO_PUBLIC_SUPABASE_URL no es una URL de Supabase: se usa la conocida."
+            url='https://ckzbjztpmnjmesvkdhry.supabase.co'
+          fi
+          if ! printf '%s' "$key" | grep -Eq '^sb_publishable_[A-Za-z0-9_-]+$'; then
+            [ -n "$key" ] && echo "::warning::La variable EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY no parece una llave publicable: se usa la conocida."
+            key='sb_publishable_OkfnAsAqndt0BJ28XG_QOg_0EYwRvVX'
+          fi
+          echo "EXPO_PUBLIC_SUPABASE_URL=$url" >> "$GITHUB_ENV"
+          echo "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$key" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - run: npm ci
+      - run: npx expo prebuild --platform android --no-install
+        working-directory: apps/mobile
+      # La misma compilación que el APK, pero para el procesador del emulador.
+      - run: ./gradlew assembleRelease -PreactNativeArchitectures=x86_64
+        working-directory: apps/mobile/android
+      - name: Qué trae el APK
+        run: |
+          cp apps/mobile/android/app/build/outputs/apk/release/app-release.apk palestra.apk
+          unzip -l palestra.apk | grep -E "index.android.bundle|\.so$" | awk '{print $1, $4}'
+          # Lo intermedio de la compilación ya no hace falta y ocupa varios GB.
+          rm -rf apps/mobile/android/app/build apps/mobile/android/build apps/mobile/android/app/.cxx node_modules/*/android/build node_modules/*/*/android/build
+          df -h /
+      - name: Permitir KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Abrir la app en el emulador
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          emulator-boot-timeout: 900
+          script: |
+            adb install palestra.apk
+            adb logcat -c
+            adb shell monkey -p com.gerardobr01.palestra -c android.intent.category.LAUNCHER 1
+            sleep 40
+            adb exec-out screencap -p > pantalla.png
+            adb logcat -d > logcat.txt
+            echo "== errores =="; grep -E "FATAL EXCEPTION|AndroidRuntime|ReactNativeJS|SoLoader|UnsatisfiedLink|libc    : Fatal|DEBUG   :|Process: com.gerardobr01" logcat.txt | head -150 || true
+            echo "== proceso vivo =="; adb shell pidof com.gerardobr01.palestra || { echo "::error::La app se cerró al abrir."; exit 1; }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: humo
+          path: |
+            pantalla.png
+            logcat.txt
+          retention-days: 7

@@ -1,0 +1,167 @@
+// La rutina de tu entrenador, pegada como texto (decisión 0018): días y ejercicios con sus series, como se escriben en un
+// mensaje o una nota. Sin IA: reglas que se pueden probar y que funcionan sin señal. Lo que no se entiende no se adivina:
+// queda marcado para que lo elijas tú.
+//
+//   Día 1 - Pecho y tríceps
+//   Press banca 4x8-10 80kg
+//   Aperturas: 3 series de 12
+//   Plancha 3 x 30 s
+import { EXERCISES, normalizeTerm, type GymSet } from '@palestra/catalog';
+
+import { exactExercise } from './confirm';
+
+export interface ReadLine {
+  /** La línea como la escribiste. */
+  raw: string;
+  /** Lo que queda del nombre sin las series. */
+  name: string;
+  /** El ejercicio del catálogo, o null si no se reconoce. */
+  exercise_id: string | null;
+  /** Si es un parecido y no el nombre exacto: se muestra para confirmar. */
+  guess: boolean;
+  sets: GymSet[];
+}
+
+export interface ReadRoutine {
+  name: string;
+  lines: ReadLine[];
+}
+
+/** Cuántas series si la línea no lo dice (solo el nombre). */
+const DEFAULT_SETS = 3;
+const DEFAULT_REPS = 10;
+const MAX_SETS = 10;
+
+// Encabezados: «Día 1», «Day A», «Rutina B», «Semana 2», un día de la semana o algo que termina en dos puntos.
+const HEADER = /^(d[ií]a|day|rutina|sesi[oó]n|semana|entreno|workout|lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo)\b/i;
+// «4x8», «4 x 8-10», «3×12», «3*10», «4x30s», «3 x 30 seg».
+const SETS_X = /(\d{1,2})\s*[x×*]\s*(\d{1,3})(?:\s*(?:-|–|a)\s*(\d{1,3}))?\s*(s|seg|segs|segundos|"|''|min)?\b/i;
+// «4 series de 8», «3 series x 12», «3 series de 30 segundos», «4 series al fallo».
+const SETS_WORDS = /(\d{1,2})\s*series?\s*(?:de|x|×)?\s*(?:(\d{1,3})(?:\s*(?:-|–|a)\s*(\d{1,3}))?\s*(reps?|repeticiones|s|seg|segundos|min)?)?/i;
+// «3 x al fallo», «4x máximo», «3 x AMRAP»: series sin un número de repeticiones.
+const SETS_FAIL = /(\d{1,2})\s*[x×*]\s*(?:al fallo|fallo|amrap|m[aá]x(?:imo|imas)?)\b/i;
+const FAILURE = /al fallo|fallo|amrap/i;
+// «80kg», «80 kg», «17.5 kilos», «135 lb», «@ 80».
+const WEIGHT = /(?:@\s*)?(\d{1,3}(?:[.,]\d{1,2})?)\s*(kg|kgs|kilos?|lb|lbs|libras?)\b|@\s*(\d{1,3}(?:[.,]\d{1,2})?)/i;
+
+const STOP = new Set(['de', 'del', 'con', 'en', 'la', 'el', 'los', 'las', 'a', 'al', 'y', 'para', 'por', 'una', 'un']);
+/** Las palabras que cuentan de un nombre: sin acentos, sin palabras vacías y en singular («mancuernas» = «mancuerna»). */
+const words = (s: string) =>
+  normalizeTerm(s)
+    .replace(/[^a-z0-9ñ ]+/g, ' ')
+    .split(/\s+/)
+    .filter((w) => w.length > 1 && !STOP.has(w))
+    .map((w) => (w.length > 4 && w.endsWith('es') ? w.slice(0, -2) : w.length > 3 && w.endsWith('s') ? w.slice(0, -1) : w));
+
+const TERMS = EXERCISES.map((e) => ({ id: e.id, terms: [e.names.es, e.names.en, ...e.aliases].map(words) }));
+
+/**
+ * El ejercicio que más se parece a un nombre: primero el exacto (nombre o alias); si no, el que comparte más palabras
+ * (al menos la mitad de las de ambos). Null si nada se parece lo suficiente.
+ */
+export function matchExercise(name: string): { id: string; guess: boolean } | null {
+  const exact = exactExercise(name);
+  if (exact) return { id: exact, guess: false };
+  const mine = words(name);
+  if (!mine.length) return null;
+  let best: { id: string; score: number } | null = null;
+  for (const { id, terms } of TERMS) {
+    for (const t of terms) {
+      if (!t.length) continue;
+      const shared = mine.filter((w) => t.includes(w)).length;
+      // Lo mismo dicho igual pero en otro orden, o en plural, cuenta como exacto.
+      if (shared === mine.length && shared === t.length) return { id, guess: false };
+      const score = shared / Math.max(mine.length, t.length);
+      if (score >= 0.5 && (!best || score > best.score)) best = { id, score };
+    }
+  }
+  return best ? { id: best.id, guess: true } : null;
+}
+
+const num = (s: string | undefined) => (s === undefined ? undefined : Number(s.replace(',', '.')));
+
+/** Las series de una línea y lo que queda del nombre. Null si la línea no dice series. */
+function readSets(line: string, unit: 'kg' | 'lb'): { sets: GymSet[]; rest: string } | null {
+  let rest = line;
+  let n: number | undefined;
+  let reps: number | undefined;
+  let seconds: number | undefined;
+  const x = SETS_X.exec(rest) ?? SETS_FAIL.exec(rest) ?? SETS_WORDS.exec(rest);
+  if (!x) return null;
+  n = Math.min(MAX_SETS, Math.max(1, Number(x[1])));
+  const low = num(x[2]);
+  const kind = (x[4] ?? '').toLowerCase();
+  if (low !== undefined) {
+    if (kind === 'min') seconds = low * 60;
+    else if (kind && !kind.startsWith('rep')) seconds = low;
+    else reps = low;
+  }
+  // «Al fallo» puede venir dentro de las series («3 x al fallo») o después: se busca en toda la línea.
+  const failure = FAILURE.test(line);
+  rest = rest.replace(x[0], ' ');
+  rest = rest.replace(FAILURE, ' ');
+  const w = WEIGHT.exec(rest);
+  let weight: number | undefined;
+  let wUnit = unit;
+  if (w) {
+    weight = num(w[1] ?? w[3]);
+    if (w[2]) wUnit = /^lb|^libra/i.test(w[2]) ? 'lb' : 'kg';
+    rest = rest.replace(w[0], ' ');
+  }
+  const one: GymSet = {
+    ...(seconds !== undefined ? { duration_s: seconds } : reps !== undefined ? { reps } : failure ? { to_failure: true } : { reps: DEFAULT_REPS }),
+    ...(weight !== undefined ? { weight, unit: wUnit } : {}),
+  };
+  return { sets: Array.from({ length: n }, () => ({ ...one })), rest };
+}
+
+/** Quita viñetas, números de lista y separadores sueltos. */
+const clean = (s: string) =>
+  s
+    .replace(/^[\s\-–—•*·>]+/, '')
+    .replace(/^\d{1,2}[.)]\s+/, '')
+    .replace(/\(\s*\)|\[\s*\]/g, ' ')
+    .replace(/[\s\-–—:,;|/]+$/, '')
+    .replace(/^[\s\-–—:,;|/]+/, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+/**
+ * Lee el texto línea por línea. Un encabezado abre una rutina nueva; cada ejercicio entra a la última abierta. Una línea
+ * con series pero sin un ejercicio reconocido entra igual, sin ejercicio, para que lo elijas. Las rutinas sin ejercicios
+ * no se devuelven. Sin encabezados, todo es una sola rutina.
+ */
+export function readRoutineText(text: string, opts: { unit?: 'kg' | 'lb' } = {}): ReadRoutine[] {
+  const unit = opts.unit ?? 'kg';
+  const out: ReadRoutine[] = [];
+  let current: ReadRoutine | null = null;
+  const open = (name: string) => {
+    current = { name, lines: [] };
+    out.push(current);
+    return current;
+  };
+  for (const rawLine of text.split(/\r?\n/)) {
+    const raw = rawLine.trim();
+    if (!raw) continue;
+    const line = clean(raw);
+    if (!line) continue;
+    const parsed = readSets(line, unit);
+    const name = clean(parsed ? parsed.rest : line);
+    const header = !parsed && (HEADER.test(line) || raw.trimEnd().endsWith(':'));
+    if (header) {
+      open(line.replace(/:$/, '').trim());
+      continue;
+    }
+    const match = name ? matchExercise(name) : null;
+    // Sin series, solo cuenta el nombre exacto: «Pierna A» se parece a «Prensa de pierna», pero es un título.
+    if (!parsed && (!match || match.guess)) {
+      // Un título suelto («Torso», «Pierna A»), si es corto y sin números; si no, se ignora.
+      if (!/\d/.test(line) && line.length <= 40) open(line);
+      continue;
+    }
+    const target: ReadRoutine = current ?? open(`Rutina ${out.length + 1}`);
+    const sets = parsed?.sets ?? Array.from({ length: DEFAULT_SETS }, () => ({ reps: DEFAULT_REPS }));
+    target.lines.push({ raw, name, exercise_id: match?.id ?? null, guess: match?.guess ?? false, sets });
+  }
+  return out.filter((r) => r.lines.length > 0);
+}

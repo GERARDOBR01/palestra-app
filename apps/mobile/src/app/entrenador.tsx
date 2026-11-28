@@ -1,0 +1,200 @@
+// El entrenador: le cuentas cómo llegas con tus palabras («vengo desvelado, me molesta la rodilla y mañana rolo») y
+// ajusta el día. También contesta preguntas de tu historial («¿cuándo hice 100 en banca?»).
+// La IA solo lee lo que dijiste; qué entrenar lo deciden las reglas (packages/core/src/coach.ts, decisión 0012).
+// Sin señal o sin cuota, lee con las reglas del teléfono: entiende menos, pero no te deja sin respuesta.
+import { parseCoachRead, type CoachRead } from '@palestra/catalog';
+import { coachPlan, isEmptyRead, localDate, readByRules, type CoachPlan } from '@palestra/core';
+import { randomUUID } from 'expo-crypto';
+import { router } from 'expo-router';
+import { useMemo, useState } from 'react';
+import { ScrollView, Text, View } from 'react-native';
+
+import { Body, Button, Card, Choice, Field, Muted, Rule, Title } from '@/components/ui';
+import { useCached } from '@/lib/cache';
+import { useDictation } from '@/lib/dictation';
+import { dayKey } from '@/lib/draft';
+import { dayContext, fetchDay, withPending, type PainRow } from '@/lib/history';
+import { useOutbox } from '@/lib/outbox';
+import { readPrefs } from '@/lib/prefs';
+import { ENERGY } from '@/lib/profile-options';
+import { useSession } from '@/lib/session';
+import { supabase, timeoutSignal } from '@/lib/supabase';
+import { makeStyles, space, type } from '@/theme';
+
+const MAX = 600;
+
+/** Lo que entendió la nube; null si no hay señal, no hay cuota o no sacó nada: entonces leen las reglas. */
+async function askCloud(text: string, today: string): Promise<CoachRead | null> {
+  try {
+    const { data, error } = await supabase.functions.invoke('coach', { body: { text, today }, signal: timeoutSignal(25_000) });
+    if (error) return null;
+    const read = parseCoachRead((data as { read?: unknown } | null)?.read);
+    return read && !isEmptyRead(read) ? read : null;
+  } catch {
+    return null;
+  }
+}
+
+export default function Entrenador() {
+  const styles = useStyles();
+  const userId = useSession().session!.user.id;
+  const outbox = useOutbox();
+  const day = useCached(dayKey(userId), fetchDay);
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<{ plan: CoachPlan; byRules: boolean; at: number } | null>(null);
+  const [pick, setPick] = useState(0);
+
+  // Una frase dictada se suma a lo escrito; se apaga sola al terminar.
+  const dictation = useDictation(
+    (heard) => {
+      setText((t) => `${t}${t.trim() ? ' ' : ''}${heard}`.slice(0, MAX));
+      setResult(null);
+    },
+    { keepOpen: false },
+  );
+
+  const data = useMemo(() => (day.data ? withPending(day.data, outbox.entries) : null), [day.data, outbox.entries]);
+
+  async function listen() {
+    if (!data || !text.trim()) return;
+    setBusy(true);
+    const now = new Date();
+    const today = localDate(now);
+    const cloud = await askCloud(text.trim(), today);
+    const read = cloud ?? readByRules(text, today);
+    const prefs = readPrefs(userId);
+    const ctx = dayContext(data, now, { schedule: prefs.bjj, answered: prefs.bjjAnswered });
+    setResult({ plan: coachPlan(ctx, read), byRules: !cloud, at: now.getTime() });
+    setPick(0);
+    setBusy(false);
+  }
+
+  /** Guarda lo que contaste por el buzón, igual que si lo hubieras marcado en Hoy. */
+  function save(plan: CoachPlan) {
+    const today = plan.ctx.today;
+    for (const op of plan.ops) {
+      if (op.kind === 'checkin') outbox.put('checkin', `checkin:${op.day}`, { day: op.day, energy: op.energy });
+      else if (op.kind === 'next_bjj') outbox.put('next_bjj', 'next_bjj', { next_bjj_on: op.date, next_bjj_kind: op.bjj });
+      else if (op.kind === 'bjj_done') {
+        const id = randomUUID();
+        outbox.put('bjj_session', `bjj:${id}`, { id, performed_at: op.at, kind: op.bjj, duration_min: op.minutes, rpe: op.rpe, note: null });
+      } else {
+        const open = data?.pains.find((p) => p.joint === op.joint);
+        if (op.level === 0) {
+          if (open) outbox.put('pain', `pain:${open.id}`, { ...open, ended_on: open.started_on > today ? open.started_on : today });
+        } else {
+          const row: PainRow = open ? { ...open, level: op.level } : { id: randomUUID(), joint: op.joint, level: op.level, started_on: today, ended_on: null };
+          outbox.put('pain', `pain:${row.id}`, row);
+        }
+      }
+    }
+  }
+
+  const plan = result?.plan;
+  const option = plan?.options.length ? plan.options[pick % plan.options.length]! : null;
+  const nothing = plan && !plan.understood.length && !plan.answer;
+
+  function start() {
+    if (!plan || !option?.focus) return;
+    save(plan);
+    router.replace({
+      pathname: '/entreno',
+      params: { focus: option.focus, suave: option.kind === 'light' ? '1' : '0', ...(plan.size ? { n: String(plan.size) } : {}) },
+    });
+  }
+
+  function onlySave() {
+    if (plan) save(plan);
+    router.back();
+  }
+
+  return (
+    <ScrollView style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <Title>Cuéntame cómo llegas</Title>
+      {data && (
+        <Choice
+          label="Cómo llegas hoy"
+          fill
+          options={ENERGY}
+          value={data.energy[localDate(new Date())] ?? null}
+          onChange={(energy) => {
+            const today = localDate(new Date());
+            outbox.put('checkin', `checkin:${today}`, { day: today, energy });
+          }}
+        />
+      )}
+      <Muted>O dilo con tus palabras: cómo dormiste, qué te duele, cuándo hay jiu jitsu, cuánto tiempo tienes. También puedes preguntar por tu historial.</Muted>
+      <Field
+        placeholder="Vengo desvelado, me molesta la rodilla y mañana rolo."
+        multiline
+        maxLength={MAX}
+        value={text}
+        onChangeText={(t) => {
+          setText(t);
+          setResult(null);
+        }}
+        style={styles.input}
+        accessibilityLabel="Lo que le cuentas al entrenador"
+      />
+      {!result && dictation.available && (
+        <Button
+          variant="secondary"
+          label={dictation.listening ? 'Oyendo. Toca para parar' : 'Dictar'}
+          onPress={dictation.listening ? dictation.stop : dictation.start}
+        />
+      )}
+      {!!(dictation.error || dictation.partial) && <Muted>{dictation.error ?? dictation.partial}</Muted>}
+      {!result && <Button label="Listo" onPress={listen} disabled={!text.trim() || !data} busy={busy} />}
+      {!data && !day.error && <Muted>Cargando tu día.</Muted>}
+
+      {plan?.answer && <Text style={styles.answer}>{plan.answer}</Text>}
+
+      {nothing && <Body>No saqué nada en claro. Dilo de otra forma, o toca arriba cómo llegas.</Body>}
+
+      {plan && plan.understood.length > 0 && (
+        <Card style={styles.block}>
+          <Text style={styles.label}>Entendí</Text>
+          {plan.understood.map((line, k) => (
+            <Text key={k} style={styles.line}>
+              {line}
+            </Text>
+          ))}
+          {result!.byRules && <Muted>Leído sin conexión: solo lo más claro.</Muted>}
+          <Rule style={styles.rule} />
+          {option && (
+            <>
+              <Text style={styles.label}>{option.kind === 'rest' ? 'Hoy' : option.kind === 'light' ? 'Hoy toca, suave' : 'Hoy toca'}</Text>
+              <Text style={styles.title}>{option.title}</Text>
+              {plan.note && pick === 0 && <Text style={styles.note}>{plan.note}</Text>}
+              {option.reasons.map((r, k) => (
+                <Text key={k} style={styles.line}>
+                  {r}
+                </Text>
+              ))}
+            </>
+          )}
+          <View style={styles.actions}>
+            {option?.focus ? <Button label="Guardar y empezar" onPress={start} /> : <Button label="Guardar" onPress={onlySave} />}
+            {option?.focus && <Button variant="secondary" label="Solo guardar" onPress={onlySave} />}
+            {plan.options.length > 1 && <Button variant="ghost" label="Otra opción" onPress={() => setPick((n) => n + 1)} />}
+          </View>
+        </Card>
+      )}
+    </ScrollView>
+  );
+}
+
+const useStyles = makeStyles(({ color }) => ({
+  screen: { flex: 1, backgroundColor: color.bg },
+  content: { padding: space.xl, gap: space.md, paddingBottom: space.xxl },
+  input: { minHeight: 104, paddingTop: space.md, textAlignVertical: 'top' },
+  block: { marginTop: space.md },
+  label: { ...type.label, color: color.muted },
+  line: { ...type.body, color: color.text },
+  title: { ...type.title, color: color.text },
+  note: { ...type.body, color: color.accent },
+  answer: { ...type.headline, color: color.text, marginTop: space.md },
+  rule: { marginVertical: space.sm },
+  actions: { gap: space.sm, marginTop: space.md },
+}));

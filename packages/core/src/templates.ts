@@ -1,0 +1,189 @@
+// Tus rutinas: las tuyas (de un entreno o desde cero), las del libro y las de tu entrenador (pegadas como texto).
+// Se guardan los ejercicios, su orden, sus superseries y sus series. Las que están «en tu plan» Hoy te las propone en
+// orden (`nextInPlan`). Al empezar una, cada ejercicio toma lo de tu última vez y dice si toca subir; lo que carga algo
+// que duele se cambia por un parecido (decisión 0018). Funciones puras; dónde se guardan lo decide la app.
+import type { GymLog, GymSet, Joint, Program } from '@palestra/catalog';
+
+import type { GymActivity } from './activity';
+import { catalogItem, FOCI, JOINT, sessionFocus, type Focus } from './body';
+import { exerciseName } from './confirm';
+import { avoidedJoints, type Pain } from './health';
+import type { Fit } from './profile';
+import type { DayOption } from './recommend';
+import { planWith, similarExercises, type Intensity, type Routine } from './routine';
+
+export interface Template {
+  id: string;
+  name: string;
+  /** El día de la rutina de donde salió, o null si fue a mano. */
+  focus: Focus | null;
+  exercises: { exercise_id: string; sets: GymSet[]; superset_group?: number }[];
+  /** ISO 8601. */
+  saved_at: string;
+  /** De dónde salió: tuya, del libro o de tu entrenador (pegada). Sin esto, tuya. */
+  source?: TemplateSource;
+  /** En tu plan: Hoy te las propone una tras otra, en el orden de la lista. */
+  in_plan?: boolean;
+  /** La última vez que la empezaste, ISO 8601. */
+  used_at?: string | null;
+}
+
+export type TemplateSource = 'mine' | 'book' | 'coach';
+
+/** Cuántas se guardan como máximo. */
+export const MAX_TEMPLATES = 40;
+
+/** Lo que se guarda de una serie: lo que se planea, no cómo salió (sin esfuerzo ni fallo). */
+function plain(s: GymSet): GymSet {
+  const { rpe: _r, rir: _i, to_failure: _f, ...rest } = s;
+  return rest;
+}
+
+/** «Press banca, Press militar y 3 más». */
+export function templateName(exercises: { exercise_id: string }[]): string {
+  const names = [...new Set(exercises.map((e) => exerciseName(e.exercise_id)))];
+  if (names.length <= 2) return names.join(' y ');
+  return `${names.slice(0, 2).join(', ')} y ${names.length - 2} más`;
+}
+
+export function templateFromLog(log: GymLog, opts: { id: string; focus: Focus | null; savedAt: string; name?: string }): Template | null {
+  const exercises = log.exercises
+    .filter((e) => e.sets.length > 0)
+    .map((e) => ({
+      exercise_id: e.exercise_id,
+      sets: e.sets.map(plain),
+      ...(e.superset_group !== undefined ? { superset_group: e.superset_group } : {}),
+    }));
+  if (exercises.length === 0) return null;
+  const name = opts.name?.trim() || templateName(exercises);
+  return { id: opts.id, name, focus: opts.focus, exercises, saved_at: opts.savedAt };
+}
+
+/**
+ * «Guardar como rutina» al terminar un entreno: la pone primero. Si ya había una con los mismos ejercicios en el mismo
+ * orden, la reemplaza (guardar dos veces el mismo día no la duplica).
+ */
+export function saveTemplate(list: Template[], t: Template): Template[] {
+  const key = (x: Template) => x.exercises.map((e) => e.exercise_id).join(',');
+  return [t, ...list.filter((x) => x.id !== t.id && key(x) !== key(t))].slice(0, MAX_TEMPLATES);
+}
+
+/**
+ * Guardar desde el editor: si ya existe se queda en su lugar (editarla no la mueve en tu plan); si es nueva, va al final.
+ * Nunca borra otra, aunque tenga los mismos ejercicios (el día A y el B de tu entrenador pueden repetirlos).
+ */
+export function putTemplate(list: Template[], t: Template): Template[] {
+  const i = list.findIndex((x) => x.id === t.id);
+  if (i >= 0) return list.map((x, k) => (k === i ? t : x));
+  return [...list, t].slice(-MAX_TEMPLATES);
+}
+
+/** Varias nuevas de una vez (las del libro o las de tu entrenador), al final y en su orden. */
+export const addTemplates = (list: Template[], ts: Template[]): Template[] => ts.reduce(putTemplate, list);
+
+export const removeTemplate = (list: Template[], id: string): Template[] => list.filter((t) => t.id !== id);
+
+/** Sube (-1) o baja (+1) una rutina en la lista: es el orden de tu plan. */
+export function moveTemplate(list: Template[], id: string, dir: -1 | 1): Template[] {
+  const i = list.findIndex((t) => t.id === id);
+  const j = i + dir;
+  if (i < 0 || j < 0 || j >= list.length) return list;
+  const next = [...list];
+  [next[i], next[j]] = [next[j]!, next[i]!];
+  return next;
+}
+
+/** Si un ejercicio carga algo que se debe evitar. Lo propio (u_*) no dice qué carga: no se aparta. */
+const loads = (id: string, avoid: Set<Joint>) => (catalogItem(id)?.joints ?? []).some((j) => avoid.has(j));
+
+/** Qué parte de una rutina queda si se aparta lo que duele: 1 si nada cambia. */
+export function templateShare(t: Template, avoid: Set<Joint>): number {
+  if (!t.exercises.length) return 0;
+  return t.exercises.filter((e) => !loads(e.exercise_id, avoid)).length / t.exercises.length;
+}
+
+/**
+ * La rutina de tu plan que sigue: la que va después de la última que empezaste (en el orden de la lista), o la primera.
+ * Si lo que duele deja menos de la mitad de esa, se salta a la siguiente que sí se pueda; si ninguna, la que toca.
+ * Null si no tienes rutinas en tu plan.
+ */
+export function nextInPlan(list: Template[], pains: Pain[] = []): Template | null {
+  const plan = list.filter((t) => t.in_plan && t.exercises.length > 0);
+  if (!plan.length) return null;
+  let last = -1;
+  plan.forEach((t, k) => {
+    if (t.used_at && (last === -1 || t.used_at > plan[last]!.used_at!)) last = k;
+  });
+  const order = [...plan.slice(last + 1), ...plan.slice(0, last + 1)];
+  const avoid = avoidedJoints(pains);
+  return order.find((t) => templateShare(t, avoid) >= 0.5) ?? order[0]!;
+}
+
+/** Las rutinas de un programa del libro, una por día de gym, ya en tu plan. */
+export function programTemplates(program: Program, opts: { newId: () => string; savedAt: string }): Template[] {
+  return program.plan.days.flatMap((d) => {
+    if (d.type !== 'gym') return [];
+    const focus = (FOCI as readonly string[]).includes(d.id) ? (d.id as Focus) : null;
+    const exercises = d.exercises.map((e) => ({
+      exercise_id: e.exercise_id,
+      sets: Array.from({ length: e.sets }, (): GymSet => (e.seconds !== undefined ? { duration_s: e.seconds } : { reps: e.reps ?? 10 })),
+    }));
+    return [{ id: opts.newId(), name: d.name, focus, exercises, saved_at: opts.savedAt, source: 'book' as const, in_plan: true, used_at: null }];
+  });
+}
+
+/**
+ * La rutina para hoy a partir de una guardada: sus ejercicios con lo de tu última vez.
+ * Lo que ya no te gusta (`exclude`) se cambia por su parecido más común; si no hay, se quita.
+ */
+export function routineFromTemplate(input: {
+  template: Template;
+  intensity: Intensity;
+  history: GymActivity[];
+  pains: Pain[];
+  today: string;
+  exclude?: ReadonlySet<string>;
+  /** Tu experiencia y dónde entrenas: los cambios tienen que caber. La rutina en sí es tuya y no se filtra. */
+  fit?: Fit;
+}): Routine {
+  const { template, exclude, fit, ...ctx } = input;
+  const plan = planWith(ctx);
+  const avoid = avoidedJoints(ctx.pains);
+  const inRoutine = template.exercises.map((e) => e.exercise_id);
+  const exercises = template.exercises.flatMap((e) => {
+    let id = e.exercise_id;
+    // Lo que no te gusta o lo que carga algo que duele se cambia por un parecido que sí se pueda; si no hay, sale hoy.
+    if (exclude?.has(id) || loads(id, avoid)) {
+      const other = similarExercises(id, avoid, 20, exclude ?? new Set(), fit).find((x) => !inRoutine.includes(x.id));
+      if (!other) return [];
+      id = other.id;
+      inRoutine.push(id);
+    }
+    // Las series guardadas eran de otro ejercicio: el cambio empieza con las suyas.
+    const planned = plan(id, id === e.exercise_id ? e.sets : undefined);
+    return [{ ...planned, ...(e.superset_group !== undefined ? { superset_group: e.superset_group } : {}) }];
+  });
+  // Las de tu entrenador no dicen su día: se deduce de lo que trae (para la persona y el color de Hoy).
+  return { focus: template.focus ?? sessionFocus(template.exercises), intensity: ctx.intensity, exercises };
+}
+
+/**
+ * Hoy con tu plan: la rutina que sigue toma el lugar del gym. Su intensidad y sus razones son las que las reglas dan a su
+ * día (empuje, jalón o pierna): si mañana ruedas y es de pierna, va suave. Si hoy toca descanso primero (no es tu día, ya
+ * entrenaste, vienes cargado), el descanso va primero y tu rutina queda a un toque. Sin plan, las opciones de siempre.
+ */
+export function withPlan(options: DayOption[], next: Template | null, pains: Pain[]): DayOption[] {
+  const gym = options.find((o) => o.focus);
+  if (!next || !gym) return options;
+  const focus = next.focus ?? sessionFocus(next.exercises) ?? gym.focus;
+  const same = options.find((o) => o.focus === focus) ?? gym;
+  const avoid = avoidedJoints(pains);
+  const hurt = [...avoid].filter((j) => next.exercises.some((e) => (catalogItem(e.exercise_id)?.joints ?? []).includes(j)));
+  const swap = hurt.length ? [`Lo que carga ${hurt.map((j) => JOINT[j].the).join(' y ')} se cambia por un parecido.`] : [];
+  // «Sin ejercicios que carguen…» diría lo mismo que el cambio: se queda solo uno.
+  const reasons = swap.length ? same.reasons.filter((r) => !r.startsWith('Sin ejercicios que carguen')) : same.reasons;
+  const option: DayOption = { kind: same.kind, focus, title: next.name, reasons: [...swap, ...reasons].slice(0, 2), template: next.id };
+  const rest = options.filter((o) => !o.focus);
+  return options[0]!.focus ? [option, ...rest] : [...rest, option];
+}
+

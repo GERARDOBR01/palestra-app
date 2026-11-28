@@ -1,0 +1,30 @@
+{
+  "name": "@palestra/evals",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "eval:text": "tsx src/run-text.ts",
+    "eval:audio": "tsx src/run-audio.ts",
+    "lab:score": "tsx src/score-lab.ts",
+    "lab:vocab": "tsx src/lab-vocab.ts",
+    "lab:app": "tsx src/lab-app/server.ts",
+    "lab:deploy": "tsx src/lab-deploy.ts",
+    "lab:pull": "tsx src/lab-pull.ts"
+  },
+  "dependencies": {
+    "@palestra/catalog": "*",
+    "@palestra/parser": "*",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261025.1",
+    "@types/node": "^26.6.6",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.0",
+    "wrangler": "^4.152.0"
+  }
+}

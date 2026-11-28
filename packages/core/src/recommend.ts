@@ -1,0 +1,231 @@
+// Qué entrenar hoy. Las reglas deciden (docs/decisions/0010): cuánto queda de fatiga en cada zona, cuándo es el
+// próximo jiu jitsu, cómo llegas y qué te duele. Devuelve las opciones en orden: la primera es la recomendación y las
+// demás son «Otra opción». Cada una dice por qué, en dos frases como máximo.
+import { BJJ_KIND_NAME, dateOf, newestFirst, streakDays, type Activity, type BjjKind } from './activity';
+import { campFor, campLine } from './camp';
+import { FOCI, FOCUS, JOINT, sessionFocus, sessionTitle, type Focus } from './body';
+import { capitalize, dayName, daysBetween, futureDay, mondayIndex, relativeDay, weekday, weekStart } from './dates';
+import { fatigueAt, LOADED, RECOVERING, type ZoneLoad } from './fatigue';
+import { avoidedJoints, hardInARow, loadSpike, type Pain } from './health';
+import { remainingShare } from './routine';
+import { deloadDue } from './week';
+
+export type Energy = 'low' | 'normal' | 'high';
+
+export interface NextBjj {
+  /** YYYY-MM-DD. */
+  date: string;
+  kind: BjjKind;
+}
+
+export interface DayContext {
+  /** Milisegundos epoch: la fatiga se calcula a esta hora. */
+  now: number;
+  /** La fecha local de `now`, YYYY-MM-DD. */
+  today: string;
+  activities: Activity[];
+  nextBjj: NextBjj | null;
+  energy: Energy | null;
+  pains: Pain[];
+  /**
+   * Tus días de gym en la semana (0 = domingo), de la bienvenida o de Tú. Con ellos, un día que no es de gym va a
+   * descanso, y si ya hiciste los de la semana, también. Sin ellos, cada día se decide solo por cómo vienes.
+   */
+  gymDays?: number[] | null;
+  /** Tu próximo torneo (YYYY-MM-DD), de Tú > Tu plan: campamento, puesta a punto y recuperación (camp.ts). */
+  tournamentOn?: string | null;
+}
+
+/**
+ * Cómo va tu semana de gym contra tus días: los que ya hiciste (días distintos, de lunes a hoy), los que tocaban
+ * antes de hoy y si hoy es de gym.
+ */
+export function gymWeek(activities: Activity[], today: string, gymDays: number[]) {
+  const from = weekStart(today);
+  const done = new Set(activities.filter((a) => a.type === 'gym' && dateOf(a) >= from && dateOf(a) <= today).map(dateOf)).size;
+  const todayIndex = mondayIndex(weekday(today));
+  const due = gymDays.filter((d) => mondayIndex(d) < todayIndex).length;
+  return { done, planned: gymDays.length, due, isGymDay: gymDays.includes(weekday(today)) };
+}
+
+export type OptionKind = 'train' | 'light' | 'rest';
+
+export interface DayOption {
+  kind: OptionKind;
+  /** Null en descanso. */
+  focus: Focus | null;
+  title: string;
+  /** Por qué, en frases cortas. Hasta dos. */
+  reasons: string[];
+  /** Si es una rutina de tu plan (`withPlan`), su id: se empieza esa. */
+  template?: string;
+}
+
+const HARD_BJJ: BjjKind[] = ['sparring', 'competition'];
+/** Si lo que duele deja menos de esta parte de un día, ese día va al final. */
+const MOSTLY_GONE = 0.5;
+/** Cuántos días antes de una competencia empieza la puesta a punto. */
+export const TAPER_DAYS = 14;
+
+/** Cuánto estorba el jiu jitsu que viene a cada día de gym. Pierna y agarre al fallo un día antes de rolar son lo peor. */
+function bjjPenalty(focus: Focus, until: number | null, kind: BjjKind | null): number {
+  if (until === null || kind === null || until < 1 || until > 2) return 0;
+  const hard = HARD_BJJ.includes(kind) ? 1 : kind === 'mixed' ? 2 / 3 : 1 / 3;
+  if (until === 1) return { legs: 6, pull: 3, push: 0 }[focus] * hard;
+  return { legs: 3, pull: 0, push: 0 }[focus] * hard;
+}
+
+const focusFatigue = (fatigue: ZoneLoad, f: Focus) =>
+  Object.entries(FOCUS[f].zones).reduce((n, [z, w]) => n + fatigue[z as keyof ZoneLoad] * (w ?? 0), 0);
+
+/** «Ayer fue espalda y antebrazo, esfuerzo 8.», «Ayer rolaste, esfuerzo 8.» */
+function lastActivityLine(a: Activity, today: string): string {
+  const when = capitalize(relativeDay(dateOf(a), today));
+  const rpe = a.rpe ? `, esfuerzo ${a.rpe}` : '';
+  if (a.type === 'bjj') {
+    if (a.kind === 'sparring') return `${when} rolaste${rpe}.`;
+    if (a.kind === 'competition') return `${when} competiste${rpe}.`;
+    return `${when} fue jiu jitsu, ${BJJ_KIND_NAME[a.kind]}${rpe}.`;
+  }
+  const title = sessionTitle(a.exercises);
+  return `${when} fue ${title ? title.charAt(0).toLowerCase() + title.slice(1) : 'gym'}${rpe}.`;
+}
+
+/** «la rodilla», «el hombro y la muñeca». */
+function joinNames(names: string[]): string {
+  return names.length <= 1 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} y ${names.at(-1)}`;
+}
+
+export function recommend(ctx: DayContext): DayOption[] {
+  const { now, today, activities, nextBjj, energy, pains } = ctx;
+  const newest = newestFirst(activities.filter((a) => Date.parse(a.at) <= now));
+  const fatigue = fatigueAt(newest, now);
+  const avoid = avoidedJoints(pains);
+  const until = nextBjj ? daysBetween(today, nextBjj.date) : null;
+  const bjjKind = nextBjj?.kind ?? null;
+  const streak = streakDays(newest, today);
+  const deload = deloadDue(newest, today);
+  const tough = hardInARow(newest, today) || loadSpike(newest, today) || deload !== null;
+  // Puesta a punto: de 3 a 14 días antes de competir se baja el volumen. Los dos últimos días ya los cuidan las reglas de abajo.
+  // Vale con tu próximo jiu jitsu marcado como competencia o con tu torneo de Tú > Tu plan.
+  const camp = campFor(today, ctx.tournamentOn);
+  const taper = (bjjKind === 'competition' && until !== null && until >= 3 && until <= TAPER_DAYS) || camp?.phase === 'taper';
+  // En el campamento y la semana después del torneo el gym mantiene: suave (una serie menos, sin fallo, mismo peso).
+  const campLight = camp?.phase === 'camp' || camp?.phase === 'recover';
+  const doneToday = newest.find((a) => dateOf(a) === today) ?? null;
+  const last = newest.find((a) => daysBetween(dateOf(a), today) <= 2) ?? null;
+
+  const daysSince = (f: Focus) => {
+    const s = newest.find((a) => a.type === 'gym' && sessionFocus(a.exercises) === f);
+    return s ? daysBetween(dateOf(s), today) : null;
+  };
+  // Lo que nunca has entrenado cuenta desde tu primera actividad (sin historia, como una semana).
+  const oldest = newest.at(-1);
+  const neglect = (f: Focus) => daysSince(f) ?? Math.max(7, oldest ? daysBetween(dateOf(oldest), today) : 7);
+  // Hasta una semana, cada día suma poco; después, cada día pesa más. Sin esto, con jiu jitsu tres veces por semana
+  // cada día de gym caía antes de rolar y solo salía empuje: espalda y pierna nunca.
+  const owed = (f: Focus) => {
+    const d = neglect(f);
+    return 0.5 * Math.min(d, 7) + Math.max(0, d - 7);
+  };
+  // Lo que duele pesa: si deja menos de la mitad de los ejercicios de un día (rodilla y pierna, hombro y empuje), ese día
+  // va al final, aunque toque. Es lo que esperas al decir «me duele la rodilla».
+  const painPenalty = (f: Focus) => {
+    const share = remainingShare(f, avoid);
+    return (1 - share) * 8 + (share < MOSTLY_GONE ? 20 : 0);
+  };
+  const score = (f: Focus) => -focusFatigue(fatigue, f) + owed(f) - bjjPenalty(f, until, bjjKind) - painPenalty(f);
+
+  // Un día antes de rolar (sparring, competencia, o técnica con rolas), pierna y espalda van suaves: llegar con el
+  // agarre y las piernas al fallo es lo peor. Solo técnica no lo pide.
+  // Dos días antes de rolas fuertes (sparring o competencia), la pierna también.
+  const bjjBefore = (f: Focus) =>
+    bjjKind !== null &&
+    ((until === 1 && bjjKind !== 'technique' && f !== 'push') || (until === 2 && HARD_BJJ.includes(bjjKind) && f === 'legs'));
+  const intensity = (f: Focus): OptionKind =>
+    energy === 'low' || tough || taper || campLight || focusFatigue(fatigue, f) >= RECOVERING || bjjBefore(f) ? 'light' : 'train';
+
+  // Las frases que pueden explicar una opción de gym, en orden de importancia.
+  function gymReasons(f: Focus, kind: OptionKind): string[] {
+    const out: string[] = [];
+    if (last && !(last.type === 'gym' && sessionFocus(last.exercises) === f)) out.push(lastActivityLine(last, today));
+    if (until !== null && until >= 1 && until <= 2 && bjjKind) {
+      const when = capitalize(futureDay(nextBjj!.date, today));
+      const what = bjjKind === 'sparring' ? 'rolas' : bjjKind === 'competition' ? 'competencia' : 'jiu jitsu';
+      // «Suave» solo si de verdad lo es: antes lo decía en un día fuerte con la última serie al fallo.
+      if (bjjPenalty(f, until, bjjKind) > 0 && kind === 'light') out.push(`${when} hay ${what}: suave y sin llegar al fallo.`);
+      else if (until === 1) out.push(`${when} hay ${what}: pierna y agarre, mejor después.`);
+      else out.push(`${when} hay ${what}: pierna, mejor después.`);
+    }
+    // Lo que duele va primero: es lo que acabas de decir y lo que cambió el día.
+    const hurt = [...avoid].filter((j) => remainingShare(f, new Set([j])) < 1);
+    if (hurt.length) out.unshift(`Sin ejercicios que carguen ${joinNames(hurt.map((j) => JOINT[j].the))}.`);
+    if (kind === 'light' && energy === 'low') out.push('Llegas con poca energía: sesión corta y suave.');
+    if (kind === 'light' && focusFatigue(fatigue, f) >= RECOVERING) out.push(`${capitalize(FOCUS[f].short)}, todavía en recuperación: suave.`);
+    const since = daysSince(f);
+    if (since !== null && since >= 4) out.push(`Hace ${since} días que no entrenas ${FOCUS[f].short}.`);
+    if (kind === 'light' && deload !== null) out.unshift(`Llevas ${deload} semanas fuertes seguidas: esta, de descarga.`);
+    else if (kind === 'light' && tough) out.push('Vienes de días duros: hoy, suave.');
+    if (taper) out.unshift(camp?.phase === 'taper' ? campLine(camp) : `Compites en ${until} días: puesta a punto, menos volumen y sin llegar al fallo.`);
+    else if (camp && campLight) out.unshift(campLine(camp));
+    else if (camp?.phase === 'build') out.push(campLine(camp));
+    if (!activities.length) out.push('Para empezar. Palestra aprende de lo que anotes.');
+    return out.slice(0, 2);
+  }
+
+  const gym = [...FOCI]
+    .sort((a, b) => score(b) - score(a))
+    .map((f): DayOption => {
+      const kind = intensity(f);
+      return { kind, focus: f, title: FOCUS[f].title, reasons: gymReasons(f, kind) };
+    });
+
+  // Cuándo el descanso va primero, y por qué.
+  const restWhy: string[] = [];
+  if (doneToday) {
+    restWhy.push(
+      doneToday.type === 'bjj'
+        ? 'Hoy ya fuiste a jiu jitsu.'
+        : `Hoy ya entrenaste ${(sessionTitle(doneToday.exercises) ?? 'gym').toLowerCase()}.`,
+    );
+  }
+  if (camp?.phase === 'fight') restWhy.push(campLine(camp));
+  else if (until === 0) restWhy.push('Hoy hay jiu jitsu: llega fresco.');
+  if (streak >= 6) restWhy.push(`${streak} días seguidos: hoy, descanso.`);
+  if (FOCI.every((f) => focusFatigue(fatigue, f) >= LOADED)) restWhy.push('Todo viene cargado: hoy, descanso o movilidad.');
+  if (energy === 'low' && streak >= 2) restWhy.push(`Llegas con poca energía después de ${streak} días seguidos.`);
+
+  // Tu semana: si ya hiciste tus días de gym, descanso; si hoy no es de gym, también, salvo que te haya quedado uno pendiente.
+  const week = ctx.gymDays?.length && !doneToday ? gymWeek(newest, today, ctx.gymDays) : null;
+  if (week && week.done >= week.planned) restWhy.push(`Ya hiciste tus ${week.planned} de gym de la semana.`);
+
+  if (restWhy.length) {
+    const rest: DayOption = { kind: 'rest', focus: null, title: 'Descanso', reasons: restWhy.slice(0, 2) };
+    // Si de todos modos quieres entrenar, que sea suave.
+    return [rest, ...gym.map((o) => ({ ...o, kind: 'light' as const }))];
+  }
+  if (week && !week.isGymDay) {
+    if (week.due > week.done) {
+      // Te quedó uno pendiente: hoy, si puedes. Lo demás de la opción se queda igual.
+      const first = gym[0]!;
+      const pending = 'Te quedó un día de gym pendiente de esta semana.';
+      const pain = first.reasons.filter((r) => r.startsWith('Sin ejercicios que carguen'));
+      gym[0] = { ...first, reasons: [...pain, pending, ...first.reasons.filter((r) => !pain.includes(r))].slice(0, 2) };
+    } else {
+      // No es tu día: descanso primero, pero el gym sigue a un toque, con su intensidad de siempre.
+      const rest: DayOption = { kind: 'rest', focus: null, title: 'Descanso', reasons: [`Tu ${dayName(weekday(today))} es de descanso.`] };
+      return [rest, ...gym];
+    }
+  }
+  return [...gym, { kind: 'rest', focus: null, title: 'Descanso', reasons: ['Si el cuerpo lo pide, descansar también cuenta.'] }];
+}
+
+/**
+ * Si el jiu jitsu que marcaste ya pasó y no está anotado: «¿Fuiste a jiu jitsu ayer?». Un toque lo anota.
+ * Null si no hay nada que preguntar.
+ */
+export function bjjToConfirm(nextBjj: NextBjj | null, activities: Activity[], today: string): (NextBjj & { question: string }) | null {
+  if (!nextBjj || nextBjj.date >= today) return null;
+  if (activities.some((a) => a.type === 'bjj' && dateOf(a) === nextBjj.date)) return null;
+  return { ...nextBjj, question: `¿Fuiste a jiu jitsu ${relativeDay(nextBjj.date, today)}?` };
+}

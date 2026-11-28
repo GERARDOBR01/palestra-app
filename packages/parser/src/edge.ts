@@ -1,0 +1,127 @@
+// Lógica HTTP de la Edge Function `parse-recording`, sin Deno ni Supabase: recibe todo como dependencias para poder
+// probarla en Node. `supabase/functions/parse-recording/index.ts` la conecta con la base de datos y el Storage.
+// Este archivo es la entrada del bundle (`npm run fn:build`): lo que exporta es lo que la función puede usar.
+import { processRecording, toParseRow, type ParseRow } from './pipeline';
+import { PARSER_VERSION } from './prompt';
+import type { GymParser, SpeechToText, UserAlias } from './types';
+
+export { cloudflareBrain, cloudflareParser } from './providers/cloudflare';
+export { geminiBrain, geminiParser } from './providers/gemini';
+export { handleCoach } from './coach';
+export { handleDeleteAccount } from './account';
+export type { DeleteAccountDeps } from './account';
+export type { CoachDeps, CoachTurn } from './coach';
+export { cloudflareWhisper } from './stt/cloudflare-whisper';
+export { geminiTranscriber } from './stt/gemini-audio';
+export { PARSER_VERSION } from './prompt';
+export type { ParseRow } from './pipeline';
+export type { GymParser, JsonBrain, SpeechToText, UserAlias } from './types';
+
+export interface RecordingRef {
+  id: string;
+  storage_path: string;
+  mime: string;
+}
+
+export interface EdgeDeps {
+  /** Quién llama, a partir de su token. Null si el token no sirve. */
+  userFromToken(token: string): Promise<{ id: string } | null>;
+  /** La grabación, solo si es de ese usuario. */
+  getRecording(id: string, userId: string): Promise<RecordingRef | null>;
+  /**
+   * El procesamiento más reciente de esa grabación con esa versión del parser que sí dio un registro, si existe.
+   * Uno que no dio registro (sin cuota, el oído caído) no cuenta: vale la pena intentar otra vez.
+   */
+  existingParse(recordingId: string, userId: string, parserVersion: string): Promise<Record<string, unknown> | null>;
+  download(storagePath: string): Promise<Uint8Array>;
+  /** Los alias personales del usuario, del más reciente al más antiguo: para el oído, el cerebro y el anclaje. */
+  aliases(userId: string): Promise<UserAlias[]>;
+  /** Guarda la fila y la devuelve como quedó. */
+  insertParse(row: ParseRow): Promise<Record<string, unknown>>;
+  /** En orden: principal y respaldo. */
+  ears: SpeechToText[];
+  brains: GymParser[];
+  /**
+   * Cuántos audios procesó hoy (UTC) este usuario. Con esto se pone un tope por persona: la cuota gratis de la IA es de
+   * todos (decisión 0019). Sin esto, no hay tope.
+   */
+  usedToday?(userId: string): Promise<number>;
+}
+
+/** Cuántos audios se procesan al día por usuario. Lo ya procesado (lo que devuelve `existingParse`) no cuenta. */
+export const MAX_PARSES_PER_DAY = 12;
+
+/** El límite de Whisper en Workers AI. */
+export const MAX_AUDIO_BYTES = 25 * 1024 * 1024;
+
+const CORS = {
+  'access-control-allow-origin': '*',
+  'access-control-allow-headers': 'authorization, x-client-info, apikey, content-type',
+  'access-control-allow-methods': 'POST, OPTIONS',
+};
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function json(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), { status, headers: { ...CORS, 'content-type': 'application/json; charset=utf-8' } });
+}
+
+const fail = (status: number, error: string) => json({ error }, status);
+
+/**
+ * POST { recording_id, force? } con `Authorization: Bearer <token del usuario>`.
+ * Procesa la grabación y guarda una fila nueva en `parses`. Responde 201 con la fila, aunque no haya salido un registro
+ * (en ese caso `log_json` es null y `errors` dice por qué).
+ * Si la grabación ya dio un registro con esta versión del parser, responde 200 con esa fila sin gastar cuota: así el
+ * teléfono puede repetir la llamada cuando se le pierde la respuesta. Para reprocesar a propósito, `force: true`
+ * (la fila vieja se queda).
+ */
+export async function handleParseRecording(req: Request, deps: EdgeDeps | (() => EdgeDeps)): Promise<Response> {
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
+  if (req.method !== 'POST') return fail(405, 'Solo POST.');
+  try {
+    return await handle(req, typeof deps === 'function' ? deps() : deps);
+  } catch (e) {
+    // Lo inesperado (un secreto que falta, la base que no responde) se dice en vez de quedar en un 500 mudo.
+    return fail(500, e instanceof Error ? e.message : String(e));
+  }
+}
+
+async function handle(req: Request, deps: EdgeDeps): Promise<Response> {
+
+  const token = req.headers.get('authorization')?.match(/^Bearer\s+(.+)$/i)?.[1];
+  if (!token) return fail(401, 'Falta el token del usuario.');
+  const user = await deps.userFromToken(token);
+  if (!user) return fail(401, 'El token no es válido o ya venció.');
+
+  const body = (await req.json().catch(() => null)) as { recording_id?: unknown; force?: unknown } | null;
+  const recordingId = body?.recording_id;
+  if (typeof recordingId !== 'string' || !UUID.test(recordingId)) return fail(400, 'Falta recording_id (uuid).');
+
+  const rec = await deps.getRecording(recordingId, user.id);
+  if (!rec) return fail(404, 'No existe esa grabación o no es tuya.');
+
+  if (body?.force !== true) {
+    const done = await deps.existingParse(rec.id, user.id, PARSER_VERSION);
+    if (done) return json(done, 200);
+  }
+
+  if (deps.usedToday && (await deps.usedToday(user.id)) >= MAX_PARSES_PER_DAY) {
+    return fail(429, `Ya contaste ${MAX_PARSES_PER_DAY} sesiones con la voz hoy. Mañana se puede otra vez; mientras, anótala a mano.`);
+  }
+
+  let audio: Uint8Array;
+  try {
+    audio = await deps.download(rec.storage_path);
+  } catch (e) {
+    return fail(502, `No se pudo bajar el audio: ${e instanceof Error ? e.message : String(e)}`);
+  }
+  if (audio.byteLength === 0) return fail(422, 'El audio está vacío.');
+  if (audio.byteLength > MAX_AUDIO_BYTES) return fail(413, 'El audio pasa de 25 MB.');
+
+  // Sin alias se procesa igual: son una ayuda, no un requisito.
+  const aliases = await deps.aliases(user.id).catch(() => []);
+  const result = await processRecording({ audio, mime: rec.mime, ears: deps.ears, brains: deps.brains, aliases });
+  const row = await deps.insertParse(toParseRow(result, { recordingId: rec.id, userId: user.id }));
+  return json(row, 201);
+}

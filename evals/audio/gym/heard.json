@@ -1,0 +1,20 @@
+{
+  "ear": "cloudflare:whisper-large-v3-turbo",
+  "variant": "D",
+  "date": "2026-11-11",
+  "texts": {
+    "gym-001": "Hoy pecho, banca, 4 de 8 con 80 kilos",
+    "gym-004": "pres plano 3 de 10 con 70 y la última al fallo",
+    "gym-008": "entrené como hora y cuarto, espalda, jalón al pecho, 4 de 10, con 60, remo con barra, 4 de 8, con 70, y face pulls, 3 de 15, me sentí como un 8",
+    "gym-009": "peso muerto, 3 de 5 con 180, no espera, fueron 170.",
+    "gym-015": "banca 60 por 10, 80 por 8, 90 por 5 y 100 por 3",
+    "gym-017": "leg day, bro, hip thrusts, 4x10, con 140, búlgaras, 3x8, con 20, en cada mano, y calf raises, 4x10",
+    "gym-024": "hombro, pres de hombro, 4 de 10 con 26 en cada mano, laterales 4 de 15 con 10 y encogimientos 3 de 12 con 40 por mano",
+    "gym-026": "calón 4 de 12, bueno, la última fueron 10 con 55",
+    "gym-028": "superserie de tras nuca, concurso externo, 3 de 12, con 20 y con 14",
+    "gym-029": "Día pesado, peso muerto, una serie de 3,200 en RIR, 0, termina muerto con un 10",
+    "libre-002": "Este, estoy de gimnasio, hice hombro, pecho y tríceps y hoy estoy muerto porque trabajé mucho.",
+    "libre-003": "6, 3 series de ombro, 2 de pecho, 4 de priset.",
+    "libre-004": "interno pesado, voy, interno en mi hombro, interno en mi pecho, también hice los tríceps, y también voy a hacer piernas mayor."
+  }
+}

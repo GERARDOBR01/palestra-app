@@ -1,0 +1,10 @@
+# Laboratorio de oído local. Versiones exactas: si algo cambia de resultado, que no sea por una librería.
+faster-whisper==1.2.1
+ctranslate2==4.8.5
+# av 16+ quitó el argumento metadata_errors que usa faster-whisper 1.2.1 al decodificar audio.
+av==15.1.0
+piper-tts==1.8.0
+onnxruntime==1.31.1
+numpy==2.5.4
+huggingface_hub==2.4.0
+tokenizers==0.23.3

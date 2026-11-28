@@ -1,0 +1,495 @@
+// Diario: lo que hiciste y cómo vas, en tres vistas (decisión 0015; antes eran Historial y Progreso).
+//   Sesiones    el mes en sellos y tus sesiones, gym y jiu jitsu. Tocar una la abre para verla o corregirla: las de voz en
+//               Revisar, las guiadas o escritas en Entreno, el jiu jitsu en su pantalla.
+//   Tu cuerpo   cómo está cada zona, en el cuerpo y en palabras, nunca en números (son una estimación, decisión 0010),
+//               y lo que te ha dolido: lo que se repite y cada dolor con cuánto duró (decisión 0018).
+//   Ejercicios  tus semanas y la mejor marca de cada ejercicio, que se abre para ver su historia.
+// Lo que aún espera en el buzón se ve igual, marcado como «por subir». Funciona sin señal.
+import {
+  activityTitle,
+  addDays,
+  badges as earnedBadges,
+  BJJ_KIND_NAME,
+  capitalize,
+  exerciseHistory,
+  exerciseList,
+  exerciseName,
+  fatigueAt,
+  JOINT,
+  localDate,
+  markOf,
+  matDays,
+  monthStamps,
+  monthTitle,
+  nearness,
+  PAIN_LEVEL_NAME,
+  painHistory,
+  painPatterns,
+  patternLine,
+  recordsOf,
+  sessionFocus,
+  sessionTitle,
+  shiftMonth,
+  shortDay,
+  weeklyCounts,
+  weekStreak,
+  ZONE_NAME,
+  ZONE_STATE_NAME,
+  zoneDetail,
+  zoneState,
+  ZONES,
+  type DayStamp as Day,
+  type Badge,
+  type GymActivity,
+  type WeekStreak,
+  type Zone,
+  type ZoneState,
+} from '@palestra/core';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, FlatList, Pressable, RefreshControl, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { Bars } from '@/components/Bars';
+import { BodyMap } from '@/components/BodyMap';
+import { DayStamp, StampDisc } from '@/components/DayStamp';
+import { BadgeGrid, StreakCard } from '@/components/Rewards';
+import { Icon } from '@/components/Icon';
+import { useTabRoom } from '@/components/TabBar';
+import { ask, Choice, Group, GroupBox, Muted, StatusBand, Title } from '@/components/ui';
+import { readCache, useCached } from '@/lib/cache';
+import { dayKey, historyKey } from '@/lib/draft';
+import {
+  activitiesOf,
+  exercisesOf,
+  fetchHistory,
+  historyItems,
+  historyWithPending,
+  painsWithPending,
+  sessionMeta,
+  withPending,
+  type DayData,
+  type HistoryItem,
+  type PainRow,
+} from '@/lib/history';
+import { putPain } from '@/lib/pains';
+import { scheduleSundayLetter } from '@/lib/notify';
+import { useOutbox } from '@/lib/outbox';
+import { usePrefs } from '@/lib/prefs';
+import { useSession } from '@/lib/session';
+import { hairline, makeStyles, radius, space, type, useTheme } from '@/theme';
+
+type View3 = 'sessions' | 'body' | 'exercises';
+const VIEWS: { value: View3; label: string }[] = [
+  { value: 'sessions', label: 'Sesiones' },
+  { value: 'body', label: 'Tu cuerpo' },
+  { value: 'exercises', label: 'Ejercicios' },
+];
+
+const dayMonth = (date: string) => `${Number(date.slice(8))}/${Number(date.slice(5, 7))}`;
+const times = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+function open(item: HistoryItem) {
+  if (item.type === 'bjj') {
+    const b = item.bjj;
+    router.push({
+      pathname: '/jiu-jitsu',
+      params: { modo: 'anotar', id: b.id, kind: b.kind, at: b.performed_at, minutes: String(b.duration_min ?? ''), rpe: String(b.rpe ?? ''), note: b.note ?? '' },
+    });
+  } else if (item.gym.parse_id) router.push({ pathname: '/confirmar/[id]', params: { id: item.gym.parse_id } });
+  else router.push({ pathname: '/entreno', params: { sesion: item.gym.id } });
+}
+
+export default function Diario() {
+  const styles = useStyles();
+  const { color } = useTheme();
+  const insets = useSafeAreaInsets();
+  const room = useTabRoom();
+  const userId = useSession().session?.user.id;
+  const outbox = useOutbox();
+  const [prefs] = usePrefs();
+  const history = useCached(userId ? historyKey(userId) : null, fetchHistory);
+  const { data, reload: load } = history;
+  const [refreshing, setRefreshing] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
+  const [view, setView] = useState<View3>('sessions');
+  const today = localDate(new Date(now));
+  const [month, setMonth] = useState(today.slice(0, 7));
+
+  useFocusEffect(
+    useCallback(() => {
+      setNow(Date.now());
+      if (outbox.delivered >= 0) load();
+    }, [load, outbox.delivered]),
+  );
+  // La carta del domingo se escondió (decisión 0014): si una versión anterior dejó el aviso programado, se quita.
+  useEffect(() => {
+    scheduleSundayLetter(false);
+  }, []);
+
+  async function refresh() {
+    setRefreshing(true);
+    await load();
+    setRefreshing(false);
+  }
+
+  const items = useMemo(() => (data ? historyItems(data, outbox.entries) : null), [data, outbox.entries]);
+  const list = view === 'sessions' && items ? items : [];
+  const count = list.length;
+  const activities = useMemo(() => (data ? activitiesOf(historyWithPending(data, outbox.entries)) : null), [data, outbox.entries]);
+  // El jiu jitsu que viene: tus días fijos y el que marcaste (lo último que leyó Hoy, con el buzón encima).
+  const schedule = prefs.bjj;
+  const plan = useMemo(() => {
+    const day = userId ? readCache<DayData>(dayKey(userId))?.value : null;
+    return { nextBjj: day ? withPending(day, outbox.entries).nextBjj : null, schedule };
+  }, [userId, outbox.entries, schedule]);
+  const stamps = useMemo(() => monthStamps(activities ?? [], plan, today, month), [activities, plan, today, month]);
+  // Con lo que viene también: así el sello de la lista y el del mes llevan el mismo color.
+  const mats = useMemo(() => matDays(activities ?? [], plan, today, '2000-01-01', addDays(today, 2)), [activities, plan, today]);
+  const weeks = useMemo(() => (activities ? weeklyCounts(activities, today, 8) : null), [activities, today]);
+  // Todos tus dolores, también los cerrados, con lo del buzón encima.
+  const pains = useMemo(() => painsWithPending(data?.pains ?? [], outbox.entries), [data, outbox.entries]);
+  const endPain = (row: PainRow) =>
+    ask(`¿Ya no te duele ${JOINT[row.joint].the}?`, 'Vuelve a entrar en tu rutina lo que lo carga.', 'Ya no duele', () => putPain(outbox.put, row, row.joint, 0, today));
+  const thisWeek = weeks?.at(-1);
+  // Tu racha y tus insignias (decisión 0022): del mismo historial, nada se guarda aparte.
+  const streak = useMemo(() => (activities ? weekStreak(activities, today) : null), [activities, today]);
+  const badgeList = useMemo(() => (activities ? earnedBadges(activities, today, pains) : null), [activities, today, pains]);
+
+  const header = (
+    <View>
+      <Title style={styles.title}>Diario</Title>
+      <Choice label="Qué ver" fill options={VIEWS} value={view} onChange={setView} />
+      {history.error ? (
+        <Text style={styles.error}>{history.error}</Text>
+      ) : history.offline ? (
+        <Muted style={styles.offline}>Sin conexión: ves lo último que se guardó.</Muted>
+      ) : null}
+      {!items ? (
+        !history.error && <ActivityIndicator color={color.accent} style={styles.wait} />
+      ) : view === 'sessions' ? (
+        <>
+          <Month
+            days={stamps}
+            title={monthTitle(month, today)}
+            week={thisWeek ? weekLine(thisWeek.gym, thisWeek.bjj) : ''}
+            onPrev={() => setMonth((m) => shiftMonth(m, -1))}
+            onNext={month < today.slice(0, 7) ? () => setMonth((m) => shiftMonth(m, 1)) : null}
+          />
+          {items.length === 0 && <Muted style={styles.empty}>Aquí aparecerán tus sesiones cuando guardes la primera.</Muted>}
+        </>
+      ) : view === 'body' ? (
+        <Cuerpo activities={activities ?? []} now={now} today={today} pains={pains} onEndPain={endPain} />
+      ) : (
+        <Ejercicios activities={activities!} weeks={weeks!} streak={streak!} badges={badgeList!} />
+      )}
+    </View>
+  );
+
+  return (
+    <View style={styles.screen}>
+      <FlatList
+        contentContainerStyle={[styles.content, { paddingTop: insets.top + space.lg, paddingBottom: room }]}
+        data={list}
+        keyExtractor={(i) => (i.type === 'gym' ? i.gym.id : i.bjj.id)}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={color.accent} colors={[color.accent]} progressViewOffset={insets.top} />}
+        ListHeaderComponent={header}
+        renderItem={({ item, index }) => (
+          <Session item={item} today={today} near={item.type === 'bjj' ? 1 : nearness(localDate(new Date(item.at)), mats)} first={index === 0} last={index === count - 1} />
+        )}
+      />
+      <StatusBand color={color.grouped} />
+    </View>
+  );
+}
+
+const weekLine = (gym: number, bjj: number) =>
+  gym || bjj ? `Esta semana: ${times(gym, 'sesión de gym', 'sesiones de gym')}${bjj ? ` y ${bjj} de jiu jitsu` : ''}.` : 'Esta semana aún no entrenas.';
+
+/** El mes en sellos. */
+function Month({ days, title, week, onPrev, onNext }: { days: (Day | null)[]; title: string; week: string; onPrev: () => void; onNext: (() => void) | null }) {
+  const styles = useStyles();
+  const { color } = useTheme();
+  const done = days.filter((d) => d?.done).length;
+  return (
+    <View style={styles.month}>
+      <View style={styles.monthHead}>
+        <View style={styles.grow}>
+          <Text accessibilityRole="header" style={styles.monthTitle}>
+            {title}
+          </Text>
+          {week ? <Muted>{week}</Muted> : null}
+        </View>
+        <Pressable accessibilityRole="button" accessibilityLabel="Mes anterior" hitSlop={4} onPress={onPrev} style={styles.arrow}>
+          <Icon name="left" color={color.accent} size={22} width={2.4} />
+        </Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="Mes siguiente" accessibilityState={{ disabled: !onNext }} disabled={!onNext} hitSlop={4} onPress={onNext ?? undefined} style={styles.arrow}>
+          <Icon name="right" color={onNext ? color.accent : color.faint} size={22} width={2.4} />
+        </Pressable>
+      </View>
+      <View style={styles.grid} accessible accessibilityLabel={`${title}: ${times(done, 'día entrenado', 'días entrenados')}`}>
+        {days.map((d, k) => (
+          <View key={d?.date ?? `hueco-${k}`} style={styles.cell}>
+            {d && <DayStamp day={d} size={40} number />}
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+/** Una sesión de la lista: su sello, qué fue y cuándo. */
+function Session({ item, today, near, first, last }: { item: HistoryItem; today: string; near: number; first: boolean; last: boolean }) {
+  const styles = useStyles();
+  const { color } = useTheme();
+  const bjj = item.type === 'bjj';
+  const exercises = bjj ? [] : exercisesOf(item.gym);
+  const pending = bjj ? item.bjj.pending : item.gym.pending;
+  const meta = sessionMeta(bjj ? { duration_min: item.bjj.duration_min, session_rpe: item.bjj.rpe } : item.gym);
+  const title = bjj ? `Jiu jitsu · ${BJJ_KIND_NAME[item.bjj.kind]}` : (sessionTitle(exercises) ?? activityTitle({ type: 'gym', at: item.at, exercises }));
+  const detail = bjj ? item.bjj.note : exerciseList(exercises.map((e) => e.exercise_id), 4);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={() => open(item)}
+      style={({ pressed }) => [styles.session, first && styles.sessionFirst, last && styles.sessionLast, pressed && styles.sessionPressed]}
+    >
+      <StampDisc pose={bjj ? 'bjj' : (sessionFocus(exercises) ?? 'push')} near={near} size={46} />
+      <View style={styles.grow}>
+        <Text style={styles.sessionTitle}>{title}</Text>
+        <Text style={styles.sessionMeta}>{[shortDay(localDate(new Date(item.at)), today), meta, pending && 'por subir'].filter(Boolean).join(' · ')}</Text>
+        {detail ? (
+          <Text style={styles.sessionMeta} numberOfLines={2}>
+            {detail}
+          </Text>
+        ) : null}
+      </View>
+      <Icon name="right" color={color.faint} size={17} width={2.4} />
+      {!last && <View style={styles.sessionLine} />}
+    </Pressable>
+  );
+}
+
+/** Cómo está cada zona. Tocar una dice qué la cargó y cuándo vuelve a estar fresca. */
+function Cuerpo({
+  activities,
+  now,
+  today,
+  pains,
+  onEndPain,
+}: {
+  activities: ReturnType<typeof activitiesOf>;
+  now: number;
+  today: string;
+  pains: PainRow[];
+  onEndPain: (row: PainRow) => void;
+}) {
+  const styles = useStyles();
+  const { color } = useTheme();
+  const [openZone, setOpenZone] = useState<Zone | null>(null);
+  const zones = useMemo(() => {
+    const fatigue = fatigueAt(activities, now);
+    return ZONES.map((z) => ({ z, state: zoneState(fatigue[z]) }));
+  }, [activities, now]);
+  if (!activities.length)
+    return (
+      <>
+        <Muted style={styles.empty}>Aquí verás cómo está cada zona cuando guardes la primera sesión.</Muted>
+        <Dolores pains={pains} today={today} onEnd={onEndPain} />
+      </>
+    );
+  const dot: Record<ZoneState, object> = {
+    fresh: { borderWidth: 1.5, borderColor: color.faint },
+    recovering: { backgroundColor: color.bodyMid },
+    loaded: { backgroundColor: color.bodyFull },
+  };
+  return (
+    <>
+      <Group style={styles.block} note="Es una estimación con lo que anotas, gym y jiu jitsu. Tu cuerpo manda.">
+        <BodyMap zones={zones} />
+      </Group>
+      <Group style={styles.block} inset={48} note="Toca una zona para ver qué la cargó.">
+        {zones.map(({ z, state }) => {
+          const detail = openZone === z ? zoneDetail(activities, z, now, today) : null;
+          return (
+            <Pressable
+              key={z}
+              accessibilityRole="button"
+              accessibilityState={{ expanded: openZone === z }}
+              onPress={() => setOpenZone((o) => (o === z ? null : z))}
+              style={({ pressed }) => [styles.zone, pressed && styles.sessionPressed]}
+            >
+              <View style={styles.zoneRow}>
+                <View style={[styles.dot, dot[state]]} />
+                <Text style={styles.zoneName}>{capitalize(ZONE_NAME[z])}</Text>
+                <Text style={styles.zoneState}>{ZONE_STATE_NAME[state]}</Text>
+              </View>
+              {detail && (
+                <View style={styles.zoneDetail}>
+                  <Muted>{detail.sources.length ? `Lo que la cargó: ${detail.sources.join('; ')}.` : 'Nada reciente la cargó.'}</Muted>
+                  {detail.freshOn && <Muted>Vuelve a estar fresca {detail.freshOn}.</Muted>}
+                </View>
+              )}
+            </Pressable>
+          );
+        })}
+      </Group>
+      <Dolores pains={pains} today={today} onEnd={onEndPain} />
+    </>
+  );
+}
+
+const dayMonthOf = (date: string) => `${Number(date.slice(8))}/${Number(date.slice(5, 7))}`;
+/** Cuántos dolores se muestran: los más recientes. */
+const PAIN_ROWS = 20;
+
+/** Lo que te ha dolido: lo que se repite, y cada dolor con cuánto duró. Tocar uno abierto lo quita. */
+function Dolores({ pains, today, onEnd }: { pains: PainRow[]; today: string; onEnd: (row: PainRow) => void }) {
+  const styles = useStyles();
+  const { color } = useTheme();
+  const history = useMemo(() => painHistory(pains, today).slice(0, PAIN_ROWS), [pains, today]);
+  const patterns = useMemo(() => painPatterns(pains, today), [pains, today]);
+  if (!pains.length)
+    return (
+      <Group title="Lo que te ha dolido" style={styles.block}>
+        <GroupBox>
+          <Muted>Aquí verás lo que te duela y cuánto dura. Lo marcas en Hoy, con «Me duele».</Muted>
+        </GroupBox>
+      </Group>
+    );
+  return (
+    <Group
+      title="Lo que te ha dolido"
+      style={styles.block}
+      note={[...patterns.map((g) => patternLine(g)), 'Palestra no diagnostica: si algo dura más de una semana, que lo vea un profesional.'].join(' ')}
+    >
+      {history.map((p) => {
+        const when = p.open
+          ? `Desde el ${dayMonthOf(p.started_on)} · ${p.days} ${p.days === 1 ? 'día' : 'días'}`
+          : `${p.started_on === p.ended_on ? `El ${dayMonthOf(p.started_on)}` : `Del ${dayMonthOf(p.started_on)} al ${dayMonthOf(p.ended_on ?? today)}`} · ${p.days} ${p.days === 1 ? 'día' : 'días'}`;
+        return (
+          <Pressable
+            key={p.id}
+            accessibilityRole={p.open ? 'button' : 'text'}
+            accessibilityHint={p.open ? 'Quitarlo si ya no duele' : undefined}
+            disabled={!p.open}
+            onPress={() => onEnd(p)}
+            style={({ pressed }) => [styles.zone, pressed && styles.sessionPressed]}
+          >
+            <View style={styles.zoneRow}>
+              <View style={[styles.dot, p.open ? { backgroundColor: color.bodyFull } : { borderWidth: 1.5, borderColor: color.faint }]} />
+              <View style={styles.grow}>
+                <Text style={styles.zoneName}>{capitalize(JOINT[p.joint].name)}</Text>
+                <Text style={styles.sessionMeta}>{when}</Text>
+              </View>
+              <Text style={styles.zoneState}>{p.open ? PAIN_LEVEL_NAME[p.level] : 'Se quitó'}</Text>
+            </View>
+          </Pressable>
+        );
+      })}
+    </Group>
+  );
+}
+
+/** Tus semanas y tus ejercicios, los más recientes primero. */
+function Ejercicios({
+  activities,
+  weeks,
+  streak,
+  badges,
+}: {
+  activities: ReturnType<typeof activitiesOf>;
+  weeks: ReturnType<typeof weeklyCounts>;
+  streak: WeekStreak;
+  badges: Badge[];
+}) {
+  const styles = useStyles();
+  const { color } = useTheme();
+  const exercises = useMemo(() => {
+    const gym = activities.filter((a): a is GymActivity => a.type === 'gym').sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+    const ids = [...new Set(gym.flatMap((s) => s.exercises.map((e) => e.exercise_id)))];
+    return ids.map((id) => {
+      const h = exerciseHistory(gym, id);
+      return { id, mark: markOf(recordsOf(h)), sessions: h.length };
+    });
+  }, [activities]);
+  const rewards = (
+    <View style={styles.block}>
+      <StreakCard streak={streak} />
+      <BadgeGrid badges={badges} />
+    </View>
+  );
+  if (!activities.length)
+    return (
+      <>
+        {rewards}
+        <Muted style={styles.empty}>Aquí verás tus semanas y tus mejores marcas cuando guardes la primera sesión.</Muted>
+      </>
+    );
+  const average = weeks.reduce((n, w) => n + w.gym + w.bjj, 0) / weeks.length;
+  return (
+    <>
+      {rewards}
+      <Group title="Tus semanas" style={styles.block} note={`Gym lleno, jiu jitsu claro. En promedio, ${average.toFixed(1).replace('.0', '')} por semana.`}>
+        <GroupBox>
+          <Bars
+            bars={weeks.map((w) => ({ label: dayMonth(w.week), value: w.gym, secondary: w.bjj }))}
+            accessibilityLabel={`Sesiones por semana, las últimas 8. En promedio, ${average.toFixed(1)} por semana.`}
+          />
+        </GroupBox>
+      </Group>
+      {exercises.length > 0 && (
+        <Group title="Tus ejercicios" style={styles.block}>
+          {exercises.map((e) => (
+            <Pressable
+              key={e.id}
+              accessibilityRole="button"
+              onPress={() => router.push({ pathname: '/ejercicio/[id]', params: { id: e.id } })}
+              style={({ pressed }) => [styles.exercise, pressed && styles.sessionPressed]}
+            >
+              <View style={styles.grow}>
+                <Text style={styles.sessionTitle}>{exerciseName(e.id)}</Text>
+                <Text style={styles.sessionMeta}>{times(e.sessions, 'vez', 'veces')}</Text>
+              </View>
+              {e.mark ? <Text style={styles.mark}>{e.mark}</Text> : null}
+              <Icon name="right" color={color.faint} size={17} width={2.4} />
+            </Pressable>
+          ))}
+        </Group>
+      )}
+    </>
+  );
+}
+
+const useStyles = makeStyles(({ color }) => ({
+  screen: { flex: 1, backgroundColor: color.grouped },
+  content: { paddingHorizontal: space.lg },
+  title: { paddingHorizontal: space.xs, paddingBottom: space.md },
+  error: { ...type.sub, color: color.danger, paddingTop: space.md, paddingHorizontal: space.xs },
+  offline: { paddingTop: space.md, paddingHorizontal: space.xs },
+  wait: { marginTop: space.xxl },
+  empty: { paddingTop: space.xl, paddingHorizontal: space.xs },
+  block: { marginTop: space.xl },
+  grow: { flex: 1 },
+  month: { backgroundColor: color.cell, borderRadius: radius.xl, padding: space.md, paddingTop: space.lg, marginTop: space.lg, marginBottom: space.lg },
+  monthHead: { flexDirection: 'row', alignItems: 'flex-start', paddingHorizontal: 6, paddingBottom: space.md },
+  monthTitle: { ...type.heading, color: color.text },
+  arrow: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 6 },
+  cell: { width: `${100 / 7}%`, alignItems: 'center' },
+  session: { backgroundColor: color.cell, flexDirection: 'row', alignItems: 'center', gap: space.md + 2, minHeight: 74, paddingVertical: space.md, paddingHorizontal: space.lg },
+  sessionFirst: { borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl },
+  sessionLast: { borderBottomLeftRadius: radius.xl, borderBottomRightRadius: radius.xl },
+  sessionPressed: { backgroundColor: color.fillPressed },
+  sessionLine: { position: 'absolute', left: 76, right: 0, bottom: 0, height: hairline, backgroundColor: color.line },
+  sessionTitle: { ...type.headline, color: color.text },
+  sessionMeta: { ...type.sub, color: color.muted },
+  zone: { paddingHorizontal: space.lg + 2 },
+  zoneRow: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: space.md },
+  dot: { width: 14, height: 14, borderRadius: 7 },
+  zoneName: { ...type.body, color: color.text, flex: 1 },
+  zoneState: { ...type.body, color: color.muted },
+  zoneDetail: { gap: space.xs, paddingLeft: 26, paddingBottom: space.md },
+  exercise: { minHeight: 66, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm, paddingLeft: space.lg + 2, paddingRight: space.lg },
+  mark: { ...type.data, color: color.text },
+}));

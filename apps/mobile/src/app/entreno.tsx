@@ -1,0 +1,665 @@
+// Entreno: la rutina del día que se va marcando en el gym, o una sesión escrita a mano. También corrige una sesión
+// guiada o escrita que ya se guardó. Cada cambio se guarda en el teléfono (lib/draft.ts): cerrar la app no pierde nada.
+// Al terminar, la sesión va al buzón de salida y sube cuando haya señal (docs/decisions/0010).
+//   /entreno?focus=push&suave=0   la rutina que toca hoy (con &n=3, corta: la pide el entrenador si hay poco tiempo)
+//   /entreno?modo=manual          escribirla a mano
+//   /entreno?sesion=<id>          corregir una ya guardada
+//   /entreno                      seguir la que está en curso
+import {
+  applySpoken,
+  avoidedJoints,
+  buildRoutine,
+  clock,
+  draftAddExercise,
+  draftAddSet,
+  draftApplyHint,
+  draftFromRoutine,
+  draftFromSession,
+  draftRemoveExercise,
+  draftRemoveSet,
+  draftReplaceExercise,
+  draftReplaceWithPlan,
+  draftToggleSuperset,
+  draftToLog,
+  draftUpdateSession,
+  draftUpdateSet,
+  emptyDraft,
+  excludedIds,
+  exerciseName,
+  FOCUS,
+  JOINT,
+  jointsOf,
+  linkedToNext,
+  localDate,
+  lockScreen,
+  markAllDone,
+  marksSets,
+  nextPending,
+  nextSet,
+  parseSpokenSet,
+  planWith,
+  progressionVerb,
+  progressOf,
+  replacementFor,
+  restsAfter,
+  restSeconds,
+  routineFromTemplate,
+  sessionClock,
+  sessionTitle,
+  setPerSide,
+  setUnit,
+  sizeForMinutes,
+  summarizeSets,
+  templateFromLog,
+  toggleDone,
+  type Draft,
+  type Focus,
+  type GymActivity,
+} from '@palestra/core';
+import type { Joint } from '@palestra/catalog';
+import { randomUUID } from 'expo-crypto';
+import * as Haptics from 'expo-haptics';
+import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { ScrollView, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { ExerciseActions, type ExerciseAction } from '@/components/ExerciseActions';
+import { ExercisePicker } from '@/components/ExercisePicker';
+import { FocusSet } from '@/components/FocusSet';
+import type { Anchor } from '@/components/Menu';
+import { Persona } from '@/components/Persona';
+import { Sheet, SheetRow } from '@/components/Sheet';
+import { ExerciseLine, SessionFields } from '@/components/LogEditor';
+import { ask, askDelete, Button, Muted, RoundButton, Rule, SectionTitle } from '@/components/ui';
+import { readCache } from '@/lib/cache';
+import { useDictation } from '@/lib/dictation';
+import { clearDraft, dayKey, historyKey, readDraft, saveDraft } from '@/lib/draft';
+import { activitiesOf, logOf, painsOf, withPending, type DayData, type HistoryData, type OutboxEntry, type PainRow } from '@/lib/history';
+import { useExerciseNotes } from '@/lib/exercise-notes';
+import { readExercisePrefs, useExercisePrefs } from '@/lib/exercise-prefs';
+import { nearToday } from '@/lib/near';
+import { hideWorkout, showWorkout } from '@/lib/notify';
+import { useOutbox } from '@/lib/outbox';
+import { putPain } from '@/lib/pains';
+import { readPrefs, routineProfile, usePrefs } from '@/lib/prefs';
+import { useRestTimer } from '@/lib/rest-timer';
+import { useSession } from '@/lib/session';
+import { markTemplateUsed, readTemplates, useTemplates } from '@/lib/templates';
+import { makeStyles, radius, space, toneOf, type, useTheme } from '@/theme';
+
+type Picking = { kind: 'add' } | { kind: 'replace'; exercise: number } | null;
+
+const FOCI = ['push', 'pull', 'legs'];
+
+/** Palabras que ayudan al dictado a acertar. Fuera del componente: si cambiara en cada render, la escucha se reiniciaría. */
+const SET_WORDS = ['kilos', 'libras', 'repeticiones', 'segundos', 'al fallo', 'igual', 'saltar', 'deshacer', 'con', 'por'];
+
+type Params = { focus?: string; suave?: string; modo?: string; sesion?: string; n?: string; rutina?: string };
+
+/** El entreno con que abre la pantalla. Null si se pidió corregir una sesión que no está en el teléfono. */
+function initialDraft(userId: string, params: Params, entries: OutboxEntry[]): Draft | null {
+  const day = readCache<DayData>(dayKey(userId))?.value;
+  const merged = day ? withPending(day, entries) : null;
+  if (params.sesion) {
+    for (const e of entries) {
+      if (e.kind === 'gym_session' && e.payload.p_id === params.sesion) {
+        return draftFromSession({ id: e.payload.p_id, performed_at: e.payload.p_performed_at, source: e.payload.p_source, log: e.payload.p_log });
+      }
+    }
+    const hist = readCache<HistoryData>(historyKey(userId))?.value;
+    const row = [...(merged?.gym ?? []), ...(hist?.gym ?? [])].find((r) => r.id === params.sesion);
+    return row ? draftFromSession({ id: row.id, performed_at: row.performed_at, source: row.source === 'guided' ? 'guided' : 'manual', log: logOf(row) }) : null;
+  }
+  let d = readDraft(userId);
+  const history = () => activitiesOf(merged ?? { gym: [], bjj: [] }).filter((a): a is GymActivity => a.type === 'gym');
+  const template = params.rutina ? readTemplates(userId).find((t) => t.id === params.rutina) : undefined;
+  // Lo que no te gusta no entra (Entreno > tocar un ejercicio > No me gusta).
+  const exclude = excludedIds(readExercisePrefs(userId));
+  if (!d && template) {
+    const routine = routineFromTemplate({
+      template,
+      intensity: params.suave === '1' ? 'light' : 'train',
+      history: history(),
+      pains: merged ? painsOf(merged) : [],
+      today: localDate(new Date()),
+      exclude,
+      fit: routineProfile(readPrefs(userId)).fit,
+    });
+    // Recuerda de qué rutina salió: al guardar, tu plan sigue con la siguiente (si la descartas, no cuenta).
+    d = { ...draftFromRoutine(routine, randomUUID(), new Date().toISOString()), template: template.id };
+  }
+  if (!d && params.focus && FOCI.includes(params.focus)) {
+    // Tu tiempo y tu estilo (bienvenida o Tú). Si el entrenador pidió una rutina corta, manda la suya.
+    const prefs = readPrefs(userId);
+    const size = Number(params.n) >= 1 ? Number(params.n) : sizeForMinutes(prefs.minutes);
+    const routine = buildRoutine({
+      focus: params.focus as Focus,
+      intensity: params.suave === '1' ? 'light' : 'train',
+      history: history(),
+      pains: merged ? painsOf(merged) : [],
+      today: localDate(new Date()),
+      ...(size ? { size } : {}),
+      // Tu meta, tu experiencia y dónde entrenas (bienvenida o Tú).
+      ...routineProfile(prefs),
+      exclude,
+    });
+    d = draftFromRoutine(routine, randomUUID(), new Date().toISOString());
+  }
+  if (!d) d = emptyDraft(randomUUID(), new Date().toISOString());
+  saveDraft(userId, d);
+  return d;
+}
+
+export default function Entreno() {
+  const styles = useStyles();
+  const { scheme } = useTheme();
+  const insets = useSafeAreaInsets();
+  const params = useLocalSearchParams<Params>();
+  const userId = useSession().session!.user.id;
+  const outbox = useOutbox();
+  // Se arma una vez, al abrir. Lo de la nube viene de lo último que leyeron Hoy y Diario, con el buzón encima:
+  // así funciona sin señal. Lo que cambie después en el buzón no rehace el entreno.
+  const [draft, setDraft] = useState<Draft | null>(() => initialDraft(userId, params, outbox.entries));
+  const [open, setOpen] = useState<number | null>(() => (draft && !draft.editing && draft.source === 'guided' ? nextPending(draft) : null));
+  const [picking, setPicking] = useState<Picking>(null);
+  // En foco (una serie a la vez) o en lista. La rutina guiada abre en foco; lo demás, en lista.
+  const [focused, setFocused] = useState(() => !!draft && !draft.editing && draft.source === 'guided');
+  // Con la hoja (Tú > Cómo entrenas): el día entero de un vistazo, sin marcar series. «Cambió algo» pasa a la lista.
+  const [onSheet, setOnSheet] = useState(() => !!draft && marksSets(draft) && readPrefs(userId).mode === 'sheet');
+  // El reloj del entreno: avanza solo, cada medio minuto.
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 30_000);
+    return () => clearInterval(t);
+  }, []);
+  const [problems, setProblems] = useState<string[]>([]);
+  const [prefs] = usePrefs();
+  const rest = useRestTimer();
+  const routines = useTemplates();
+  const { notes, setNote } = useExerciseNotes();
+  const [savedAs, setSavedAs] = useState<string | null>(null);
+  // Tocar un ejercicio de la rutina de hoy: cuál, y dónde está su fila en la hoja (components/ExerciseActions.tsx).
+  const [acting, setActing] = useState<{ i: number; anchor: Anchor | null } | null>(null);
+  // El color del día: qué tan cerca está el tapete.
+  const [tone0] = useState(() => nearToday(userId, outbox.entries));
+  const tone = toneOf(tone0, scheme);
+  const exercisePrefs = useExercisePrefs();
+  // En el gym la pantalla no se apaga mientras estás aquí, salvo con la hoja: ahí no hace falta mirarla.
+  // Si no se puede (o se sale antes de que se active), no pasa nada.
+  useEffect(() => {
+    if (onSheet) return;
+    activateKeepAwakeAsync('entreno').catch(() => {});
+    return () => {
+      deactivateKeepAwake('entreno').catch(() => {});
+    };
+  }, [onSheet]);
+
+  // Con el teléfono bloqueado: una notificación fija con la serie que sigue y el fin del descanso. Se quita al salir.
+  const showLock = !!draft && marksSets(draft) && prefs.lockScreen && !onSheet;
+  useEffect(() => {
+    if (showLock) showWorkout(lockScreen(draft!, rest.endsAt, Date.now()));
+    else hideWorkout();
+  }, [showLock, draft, rest.endsAt]);
+  useEffect(() => () => void hideWorkout(), []);
+
+  // Dictar series: «ocho con ochenta» marca la próxima serie y arranca el descanso (packages/core/src/spoken.ts).
+  const [heard, setHeard] = useState<string | null>(null);
+  const dictation = useDictation(
+    (text) => {
+      if (!draft) return;
+      const spoken = parseSpokenSet(text);
+      if (!spoken) return setHeard(`No entendí «${text}». Di, por ejemplo, «ocho con ochenta».`);
+      if (spoken.kind === 'skip') {
+        rest.skip();
+        return setHeard('Descanso saltado.');
+      }
+      const { draft: next, marked } = applySpoken(draft, spoken);
+      if (next === draft) return setHeard(spoken.kind === 'undo' ? 'No hay serie que deshacer.' : 'Ya no quedan series por marcar.');
+      edit(next);
+      if (!marked) return setHeard('Deshecha la última serie.');
+      const [i, j] = marked;
+      const ex = next.log.exercises[i]!;
+      setHeard(`${exerciseName(ex.exercise_id)}, serie ${j + 1}: ${summarizeSets([ex.sets[j]!], ex.exercise_id)}.`);
+      afterMark(next, i, j);
+    },
+    { hints: SET_WORDS },
+  );
+
+  const edit = (next: Draft) => {
+    setDraft(next);
+    setProblems([]);
+    if (!next.editing) saveDraft(userId, next);
+  };
+
+  /**
+   * Después de marcar la serie j del ejercicio i: se abre el ejercicio que sigue y empieza el descanso (con la última de
+   * todas, ya no). En una superserie se pasa a la pareja sin descanso; el descanso llega al cerrar la vuelta.
+   */
+  function afterMark(next: Draft, i: number, j: number) {
+    const at = nextSet(next);
+    if (at && at[0] !== i) setOpen(at[0]);
+    else if (next.done[i]!.every(Boolean)) setOpen(nextPending(next));
+    if (next.done.flat().every(Boolean) || !restsAfter(next, i, j)) return rest.skip();
+    // «Cuando lo pida» (Tú): marcar no arranca el reloj; queda «Descansar» a un toque.
+    if (prefs.restStart === 'manual') return;
+    startRest(next, i);
+  }
+
+  /** El descanso tras una serie del ejercicio i: lo que elegiste en Tú o lo que pide el ejercicio. */
+  function startRest(d: Draft, i: number) {
+    rest.start(prefs.rest === 'auto' ? restSeconds(d.log.exercises[i]!.exercise_id, !!d.light) : prefs.rest);
+  }
+
+  /** «Descansar» a mano: el reloj del último ejercicio que marcaste, o del que sigue si aún no marcas nada. */
+  function restNow() {
+    const at = nextSet(draft!);
+    const lastDone = draft!.done.map((sets) => sets.some(Boolean)).lastIndexOf(true);
+    const i = lastDone >= 0 ? lastDone : at ? at[0] : 0;
+    if (draft!.log.exercises[i]) startRest(draft!, i);
+  }
+  const manualRest = prefs.restStart === 'manual';
+
+  if (!draft) {
+    return (
+      <View style={[styles.screen, styles.centered]}>
+        <Muted>No encontré esa sesión en el teléfono. Abre Diario con señal y vuelve a intentarlo.</Muted>
+      </View>
+    );
+  }
+
+  const marks = marksSets(draft);
+  const p = progressOf(draft);
+  const sheet = marks && onSheet;
+  const inFocus = marks && focused && !sheet;
+  const clockLine = draft.editing ? '' : sessionClock(draft.started_at, now);
+  const title = draft.editing ? 'Corregir sesión' : draft.focus ? FOCUS[draft.focus].title : marks ? 'Tu rutina' : 'Sesión a mano';
+
+  function toggle(i: number, j: number) {
+    const marking = !draft!.done[i]![j];
+    const next = toggleDone(draft!, i, j);
+    edit(next);
+    if (marking) {
+      // Un golpe corto al marcar: se siente sin mirar la pantalla.
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+      afterMark(next, i, j);
+    }
+  }
+
+  function pick(exerciseId: string) {
+    if (!picking) return;
+    if (picking.kind === 'add') {
+      edit(draftAddExercise(draft!, exerciseId));
+      setOpen(draft!.log.exercises.length);
+    } else edit(draftReplaceExercise(draft!, picking.exercise, exerciseId));
+    setPicking(null);
+  }
+
+  function save(d: Draft = draft!) {
+    const r = draftToLog(d, Date.now());
+    if (!r.ok) return setProblems(r.problems);
+    outbox.put('gym_session', d.id, { p_id: d.id, p_log: r.log, p_performed_at: d.started_at, p_source: d.source });
+    if (d.template && !d.editing) markTemplateUsed(userId, d.template, d.started_at);
+    if (!d.editing) clearDraft(userId);
+    // Un entreno nuevo se celebra (hecho.tsx); corregir uno viejo solo regresa.
+    if (d.editing) router.back();
+    else router.replace({ pathname: '/hecho', params: { at: d.started_at } });
+  }
+
+  /** Los ejercicios de hoy que cargan esa articulación y de los que no has hecho ninguna serie. */
+  function notStartedLoading(d: Draft, joint: Joint): number[] {
+    return d.log.exercises.flatMap((e, k) => (jointsOf(e.exercise_id).includes(joint) && !(d.done[k] ?? []).some(Boolean) ? [k] : []));
+  }
+
+  /** Los dolores abiertos: lo de la nube con el buzón encima, como en Dolores. */
+  function openPains(): PainRow[] {
+    const day = readCache<DayData>(dayKey(userId))?.value;
+    return day ? withPending(day, outbox.entries).pains : outbox.entries.flatMap((e) => (e.kind === 'pain' && !e.payload.ended_on ? [e.payload] : []));
+  }
+
+  /**
+   * Lo que elegiste al tocar el ejercicio i. «Me duele» anota el dolor («Duele», o lo que ya tenía si era más) y cambia el
+   * ejercicio por uno que no lo cargue; «No me gusta» lo cambia y no vuelve a salir. Si no hay parecido, se quita.
+   */
+  function onExerciseAction(action: ExerciseAction, joint?: Joint) {
+    const i = acting?.i;
+    setActing(null);
+    if (i === undefined || !draft) return;
+    const id = draft.log.exercises[i]?.exercise_id;
+    if (!id) return;
+    if (action === 'replace') return setPicking({ kind: 'replace', exercise: i });
+    if (action === 'remove') {
+      edit(draftRemoveExercise(draft, i));
+      return setOpen(null);
+    }
+    const pains = openPains();
+    const avoid = avoidedJoints(pains.map((p) => ({ joint: p.joint, level: p.level, since: p.started_on })));
+    const exclude = excludedIds(exercisePrefs.prefs);
+    if (action === 'dislike') {
+      exercisePrefs.dislike(id);
+      exclude.add(id);
+    }
+    if (action === 'hurt' && joint) {
+      const open = pains.find((p) => p.joint === joint);
+      if (!open || open.level < 2) putPain(outbox.put, open, joint, 2, localDate(new Date()));
+      avoid.add(joint);
+    }
+    const next = swapOne(draft, i, avoid, exclude);
+    edit(next);
+    if (!next.log.exercises[i] || next.log.exercises[i]?.exercise_id !== id) setOpen(null);
+    // Lo demás de hoy que carga esa zona y aún no empiezas: se ofrece cambiarlo de una vez.
+    if (action === 'hurt' && joint) {
+      const others = notStartedLoading(next, joint);
+      if (others.length) {
+        const names = others.map((k) => exerciseName(next.log.exercises[k]!.exercise_id));
+        const list = names.length <= 2 ? names.join(' y ') : `${names.slice(0, 2).join(', ')} y ${names.length - 2} más`;
+        ask(`También cargan ${JOINT[joint].the}`, `${list}. Los cambio por parecidos que no ${JOINT[joint].it} carguen; si no hay, salen de hoy.`, 'Cambiarlos', () => {
+          let d = next;
+          // De atrás hacia adelante: quitar uno no mueve a los que faltan.
+          for (const k of [...others].reverse()) d = swapOne(d, k, avoid, exclude);
+          edit(d);
+          setOpen(null);
+        });
+      }
+    }
+  }
+
+  /** Cambia un ejercicio por un parecido que no cargue lo que se evita (con sus series de hoy), o lo quita si no hay. */
+  function swapOne(d: Draft, k: number, avoid: Set<Joint>, exclude: Set<string>): Draft {
+    const id = d.log.exercises[k]?.exercise_id;
+    if (!id) return d;
+    const other = replacementFor(id, { avoid, exclude, inRoutine: d.log.exercises.map((e) => e.exercise_id), fit: routineProfile(prefs).fit });
+    if (!other) return draftRemoveExercise(d, k);
+    // El que llega trae sus series: lo de su última vez o unas de partida, con la intensidad de hoy.
+    const day = readCache<DayData>(dayKey(userId))?.value;
+    const merged = day ? withPending(day, outbox.entries) : null;
+    const plan = planWith({
+      history: activitiesOf(merged ?? { gym: [], bjj: [] }).filter((a): a is GymActivity => a.type === 'gym'),
+      intensity: d.light ? 'light' : 'train',
+      pains: merged ? painsOf(merged) : [],
+      today: localDate(new Date()),
+      ...routineProfile(prefs),
+    });
+    return draftReplaceWithPlan(d, k, plan(other));
+  }
+
+  /** La hoja: cambió algo. Todo queda hecho y se corrige solo lo distinto, en la lista. */
+  function changeSomething() {
+    edit(markAllDone(draft!));
+    setOnSheet(false);
+    setFocused(false);
+    setOpen(null);
+  }
+
+  /** La hoja: mejor contarlo con la voz, como cualquier sesión. El borrador ya no hace falta. */
+  function tellIt() {
+    // Contarlo con la voz también es hacerla: tu plan sigue con la siguiente.
+    if (draft?.template && !draft.editing) markTemplateUsed(userId, draft.template, draft.started_at);
+    clearDraft(userId);
+    router.replace('/grabar');
+  }
+
+  /** Guarda los ejercicios de este entreno (con sus series y superseries) para repetirlo desde Hoy. */
+  function saveRoutine() {
+    const t = templateFromLog(draft!.log, { id: randomUUID(), focus: draft!.focus, savedAt: new Date().toISOString() });
+    if (!t) return setProblems(['Agrega al menos un ejercicio con una serie para guardarlo como rutina.']);
+    routines.save(t);
+    setSavedAs(t.name);
+  }
+
+  function discard() {
+    ask(draft!.editing ? '¿Salir sin guardar los cambios?' : '¿Descartar este entreno?', 'Lo que marcaste no se guarda.', 'Descartar', () => {
+      if (!draft!.editing) clearDraft(userId);
+      router.back();
+    });
+  }
+
+  const touched = acting ? draft.log.exercises[acting.i] : undefined;
+
+  return (
+    <View style={styles.screen}>
+      {sheet ? (
+        <View style={[styles.sheetHead, { paddingTop: insets.top }]}>
+          <Persona pose={draft.focus ?? 'push'} tone={tone} width={144} shadow={false} style={styles.sheetPersona} />
+          <View style={styles.sheetTitles}>
+            <Text accessibilityRole="header" style={styles.sheetTitle}>
+              {draft.focus ? title : (sessionTitle(draft.log.exercises) ?? title)}
+            </Text>
+            {clockLine ? <Text style={styles.clock}>{clockLine.replace(' · ', '\n')}</Text> : null}
+          </View>
+          <RoundButton icon="down" label="Volver a Hoy" onPress={() => router.back()} style={styles.sheetClose} />
+        </View>
+      ) : !inFocus ? (
+        <View style={[styles.head, { paddingTop: insets.top + space.sm }]}>
+          <RoundButton icon="down" label="Volver" onPress={() => router.back()} />
+          <View style={styles.headText}>
+            <Text accessibilityRole="header" style={styles.headTitle} numberOfLines={1}>
+              {title}
+            </Text>
+            {clockLine ? <Text style={styles.clock}>{clockLine}</Text> : null}
+          </View>
+          {marks ? <RoundButton icon="hoy" label="En foco" onPress={() => setFocused(true)} /> : <View style={styles.headSpace} />}
+        </View>
+      ) : null}
+      {sheet ? (
+        <ScrollView contentContainerStyle={styles.content}>
+          <Sheet draft={draft} notes={notes} onApplyHint={(i) => edit(draftApplyHint(draft, i))} onExercise={(i, anchor) => setActing({ i, anchor })} />
+          <Muted style={styles.help}>
+            Entrena con la hoja. Si algo no te gusta o te duele, tócalo. Al terminar, si salió como estaba, un toque lo guarda; si cambió algo, corriges solo eso.
+          </Muted>
+          <Button variant="danger" label="Descartar entreno" onPress={discard} />
+        </ScrollView>
+      ) : inFocus ? (
+        <FocusSet
+          draft={draft}
+          at={nextSet(draft)}
+          rest={rest}
+          tone={tone}
+          onChangeSet={(i, j, patch) => edit(draftUpdateSet(draft, i, j, patch))}
+          onDone={toggle}
+          onApplyHint={(i) => edit(draftApplyHint(draft, i))}
+          onReplace={(i) => setPicking({ kind: 'replace', exercise: i })}
+          onPerSide={(i, v) => edit({ ...draft, log: setPerSide(draft.log, i, v) })}
+          notes={notes}
+          {...(manualRest ? { onRest: restNow } : {})}
+          onActions={(i) => setActing({ i, anchor: null })}
+          onBack={() => router.back()}
+          onList={() => setFocused(false)}
+        />
+      ) : (
+        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+          {marks && (
+            <Text style={styles.progress}>
+              {p.done} de {p.total} series. Toca el número de cada serie al terminarla.
+            </Text>
+          )}
+
+          <View style={styles.block}>
+            {draft.log.exercises.length === 0 && <Muted>Agrega lo que hiciste, ejercicio por ejercicio.</Muted>}
+            {draft.log.exercises.map((ex, i) => (
+              <View key={i}>
+                {i > 0 &&
+                  (linkedToNext(draft.log.exercises, i - 1) ? (
+                    <Text style={styles.superset}>Superserie: alterna una serie de cada uno y descansa al terminar la vuelta.</Text>
+                  ) : (
+                    <Rule />
+                  ))}
+                <ExerciseLine
+                  ex={ex}
+                  open={open === i}
+                  onToggle={() => setOpen(open === i ? null : i)}
+                  onChangeSet={(j, patch) => edit(draftUpdateSet(draft, i, j, patch))}
+                  onRemoveSet={(j) => edit(draftRemoveSet(draft, i, j))}
+                  onAddSet={() => edit(draftAddSet(draft, i))}
+                  onReplace={() => setPicking({ kind: 'replace', exercise: i })}
+                  onRemove={() => {
+                    edit(draftRemoveExercise(draft, i));
+                    setOpen(null);
+                  }}
+                  onUnit={(u) => edit({ ...draft, log: setUnit(draft.log, i, u) })}
+                  onPerSide={(v) => edit({ ...draft, log: setPerSide(draft.log, i, v) })}
+                  note={notes[ex.exercise_id]}
+                  onNote={(t) => setNote(ex.exercise_id, t)}
+                  {...(marks && !draft.editing ? { onActions: () => setActing({ i, anchor: null }) } : {})}
+                  {...(i < draft.log.exercises.length - 1
+                    ? { superset: linkedToNext(draft.log.exercises, i) ? 'linked' : 'single', onSuperset: () => edit(draftToggleSuperset(draft, i)) }
+                    : {})}
+                  {...(marks ? { done: draft.done[i] ?? [], onToggleDone: (j: number) => toggle(i, j) } : {})}
+                  last={draft.last[i] ?? null}
+                  {...(marks && draft.hints?.[i] ? { hint: draft.hints[i]!.text, hintLabel: progressionVerb(draft.hints[i]), onApplyHint: () => edit(draftApplyHint(draft, i)) } : {})}
+                />
+              </View>
+            ))}
+            <Button variant="ghost" label="+ Agregar ejercicio" onPress={() => setPicking({ kind: 'add' })} style={styles.addExercise} />
+          </View>
+
+          <View style={styles.block}>
+            <SectionTitle>Al terminar</SectionTitle>
+            <Muted>{draft.editing ? 'Duración y esfuerzo de la sesión.' : 'Sin duración, se cuenta desde que empezaste. Si lo anotas después de entrenar, ponla tú.'}</Muted>
+            <SessionFields
+              duration={draft.log.duration_min}
+              rpe={draft.log.session_rpe}
+              onChange={(patch) => edit(draftUpdateSession(draft, { duration_min: patch.duration_min || undefined, session_rpe: patch.session_rpe }))}
+            />
+            {draft.log.exercises.length > 0 && (
+              <>
+                <Button variant="ghost" label="Guardar como rutina" onPress={saveRoutine} />
+                {savedAs && <Muted>Guardada como «{savedAs}». La encuentras en Tus rutinas.</Muted>}
+              </>
+            )}
+          </View>
+
+          {draft.editing ? (
+            <View style={styles.block}>
+              <Button variant="ghost" label="Salir sin guardar" onPress={discard} />
+              <Button
+                variant="danger"
+                label="Borrar esta sesión"
+                onPress={() =>
+                  askDelete(() => {
+                    outbox.put('delete', `delete:${draft.id}`, { type: 'gym', id: draft.id, parse_id: null });
+                    router.back();
+                  })
+                }
+              />
+            </View>
+          ) : (
+            <Button variant="danger" label="Descartar entreno" onPress={discard} />
+          )}
+        </ScrollView>
+      )}
+
+      <View style={[styles.footer, inFocus && styles.footerFocus, { paddingBottom: Math.max(insets.bottom, space.lg) }]}>
+        {rest.running && !inFocus && (
+          <View style={styles.rest}>
+            <View style={styles.restTrack}>
+              <View style={[styles.restFill, { width: `${Math.round((rest.left / Math.max(1, rest.total)) * 100)}%`, backgroundColor: tone.solid }]} />
+            </View>
+            <View style={styles.restRow}>
+              <View style={styles.restText}>
+                <Text style={styles.restLabel} numberOfLines={1}>
+                  Descanso
+                </Text>
+                <Text style={styles.restClock} accessibilityLiveRegion="polite">
+                  {clock(rest.left)}
+                </Text>
+              </View>
+              <Button variant="ghost" label="−15" onPress={() => rest.add(-15)} style={styles.restButton} />
+              <Button variant="ghost" label="+15" onPress={() => rest.add(15)} style={styles.restButton} />
+              <Button variant="secondary" label="Saltar" onPress={rest.skip} style={styles.restButton} />
+            </View>
+          </View>
+        )}
+        {marks && !sheet && !inFocus && manualRest && !rest.running && nextSet(draft) && (
+          <Button variant="ghost" label="Descansar" onPress={restNow} style={styles.restButton} />
+        )}
+        {marks && !sheet && dictation.available && (
+          <View style={styles.dictation}>
+            <Button
+              variant={dictation.listening ? 'secondary' : 'ghost'}
+              label={dictation.listening ? 'Oyendo. Toca para parar' : 'Dictar series'}
+              onPress={dictation.listening ? dictation.stop : dictation.start}
+              style={styles.restButton}
+            />
+            <Text style={styles.heard} numberOfLines={2} accessibilityLiveRegion="polite">
+              {dictation.error ?? (dictation.partial || heard || (dictation.listening ? 'Di la serie al terminarla: «ocho con ochenta».' : ''))}
+            </Text>
+          </View>
+        )}
+        {problems.map((m, k) => (
+          <Text key={k} style={styles.error}>
+            {m}
+          </Text>
+        ))}
+        {sheet ? (
+          <View style={styles.sheetRow}>
+            <RoundButton icon="pencil" size={54} label="Cambió algo" onPress={changeSomething} />
+            <Button label="Salió como en la hoja" tone={tone} onPress={() => save(markAllDone(draft))} style={styles.sheetButton} />
+            <RoundButton icon="mic" size={54} label="Contarlo con la voz" onPress={tellIt} />
+          </View>
+        ) : (
+          // En foco, el botón principal es «Serie hecha»: este espera su turno hasta la última serie.
+          <Button
+            variant={inFocus && nextSet(draft) ? 'secondary' : 'primary'}
+            label={draft.editing ? 'Guardar cambios' : 'Terminar y guardar'}
+            onPress={() => save()}
+            tone={tone}
+          />
+        )}
+      </View>
+
+      <ExercisePicker
+        visible={picking !== null}
+        title={picking?.kind === 'replace' ? 'Cambiar ejercicio' : 'Elige el ejercicio'}
+        similarTo={picking?.kind === 'replace' ? draft.log.exercises[picking.exercise]?.exercise_id : undefined}
+        exclude={excludedIds(exercisePrefs.prefs)}
+        onPick={pick}
+        onClose={() => setPicking(null)}
+      />
+      <ExerciseActions
+        exerciseId={touched?.exercise_id ?? null}
+        anchor={acting?.anchor ?? null}
+        preview={touched ? <SheetRow ex={touched} note={notes[touched.exercise_id]} /> : null}
+        onAction={onExerciseAction}
+        onClose={() => setActing(null)}
+      />
+    </View>
+  );
+}
+
+const useStyles = makeStyles(({ color }) => ({
+  screen: { flex: 1, backgroundColor: color.grouped },
+  centered: { justifyContent: 'center', alignItems: 'center', padding: space.xl },
+  sheetHead: { flexDirection: 'row', alignItems: 'flex-end', paddingHorizontal: space.lg, gap: space.xs },
+  sheetPersona: { marginLeft: -space.sm, marginBottom: 1 },
+  sheetTitles: { flex: 1, gap: 2, paddingBottom: space.lg + 4 },
+  sheetTitle: { ...type.heading, color: color.text },
+  sheetClose: { alignSelf: 'flex-start', marginTop: space.md },
+  head: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.lg, paddingBottom: space.sm, gap: space.sm },
+  headText: { flex: 1, alignItems: 'center' },
+  headTitle: { ...type.headline, color: color.text },
+  headSpace: { width: 44 },
+  content: { paddingHorizontal: space.lg, paddingTop: space.xs, paddingBottom: space.xxl, gap: space.lg },
+  help: { ...type.small, paddingHorizontal: space.lg },
+  progress: { ...type.sub, color: color.muted, paddingHorizontal: space.xs },
+  superset: { ...type.sub, color: color.accent, paddingVertical: space.sm },
+  block: { backgroundColor: color.cell, borderRadius: radius.xl, paddingHorizontal: space.lg + 2, paddingVertical: space.md, gap: space.sm },
+  addExercise: { alignSelf: 'flex-start', paddingHorizontal: 0 },
+  footer: { paddingHorizontal: space.xl, paddingTop: space.md, gap: space.sm, backgroundColor: color.grouped },
+  footerFocus: { backgroundColor: color.bg },
+  rest: { gap: space.sm, paddingBottom: space.xs },
+  restTrack: { height: 5, borderRadius: 3, backgroundColor: color.fill, overflow: 'hidden' },
+  restFill: { height: 5, borderRadius: 3 },
+  restRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  restText: { flex: 1 },
+  restLabel: { ...type.small, color: color.muted },
+  restClock: { ...type.title, color: color.text, fontVariant: ['tabular-nums'] },
+  restButton: { minHeight: 44, paddingHorizontal: space.lg },
+  error: { ...type.sub, color: color.danger },
+  dictation: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  sheetRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  sheetButton: { flex: 1, minHeight: 54, paddingHorizontal: space.sm },
+  clock: { ...type.small, color: color.muted },
+  heard: { ...type.sub, color: color.muted, flex: 1 },
+}));

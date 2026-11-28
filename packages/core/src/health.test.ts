@@ -1,0 +1,62 @@
+import { describe, expect, it } from 'vitest';
+
+import { addDays } from './dates';
+import { avoidedJoints, hardInARow, healthNotice, loadSpike, type Pain } from './health';
+import { bjj, LEG_DAY, PULL_DAY, PUSH_DAY, TODAY } from './test-helpers';
+
+const pain = (joint: Pain['joint'], level: Pain['level'], ago = 0): Pain => ({ joint, level, since: addDays(TODAY, -ago) });
+
+describe('healthNotice', () => {
+  it('un dolor fuerte va primero y sugiere un profesional', () => {
+    expect(healthNotice({ activities: [], pains: [pain('hand', 1, 10), pain('knee', 3)], today: TODAY })).toBe(
+      'Dolor fuerte en la rodilla: hoy nada que la cargue. Si no mejora en unos días, que lo vea un profesional.',
+    );
+    expect(healthNotice({ activities: [], pains: [pain('shoulder', 3)], today: TODAY })).toContain('nada que lo cargue');
+  });
+
+  it('el mismo dolor una semana o más', () => {
+    expect(healthNotice({ activities: [], pains: [pain('hand', 1, 6)], today: TODAY })).toBe(
+      'Llevas 7 días con la mano así. Vale la pena que lo vea un profesional.',
+    );
+    expect(healthNotice({ activities: [], pains: [pain('hand', 1, 5)], today: TODAY })).toBeNull();
+  });
+
+  it('dos sesiones seguidas al 9 o más', () => {
+    const acts = [PUSH_DAY(1, 9), bjj(2, 'competition')];
+    expect(hardInARow(acts, TODAY)).toBe(true);
+    expect(healthNotice({ activities: acts, pains: [], today: TODAY })).toBe('Tus dos últimas sesiones fueron al 9 o más. Hoy conviene bajar.');
+    expect(hardInARow([PUSH_DAY(1, 9), PULL_DAY(2, 8)], TODAY)).toBe(false);
+    expect(hardInARow([PUSH_DAY(5, 9), PULL_DAY(6, 9)], TODAY)).toBe(false);
+  });
+
+  it('seis días seguidos, sin culpa', () => {
+    const week = [PUSH_DAY(0), PULL_DAY(1), bjj(2, 'technique'), LEG_DAY(3), PUSH_DAY(4), bjj(5, 'technique')];
+    expect(healthNotice({ activities: week, pains: [], today: TODAY })).toBe('6 días seguidos entrenando. El descanso también es parte del oficio.');
+  });
+
+  it('sin nada que decir, no dice nada', () => {
+    expect(healthNotice({ activities: [PUSH_DAY(1), PULL_DAY(3)], pains: [pain('elbow', 1)], today: TODAY })).toBeNull();
+  });
+});
+
+describe('loadSpike', () => {
+  const steady = [PUSH_DAY(27), PULL_DAY(20), LEG_DAY(13)];
+  const busyWeek = [PUSH_DAY(1), PULL_DAY(2), bjj(3, 'sparring'), LEG_DAY(4), PUSH_DAY(5)];
+
+  it('una semana mucho más cargada que las anteriores', () => {
+    expect(loadSpike([...steady, ...busyWeek], TODAY)).toBe(true);
+    expect(healthNotice({ activities: [...steady, ...busyWeek], pains: [], today: TODAY })).toBe(
+      'Esta semana cargaste bastante más que en las anteriores. Conviene una sesión suave.',
+    );
+  });
+
+  it('al empezar a usar la app no hay con qué comparar: no avisa', () => {
+    expect(loadSpike(busyWeek, TODAY)).toBe(false);
+  });
+});
+
+describe('avoidedJoints', () => {
+  it('solo lo que duele, no las molestias', () => {
+    expect(avoidedJoints([pain('knee', 1), pain('wrist', 2), pain('neck', 3)])).toEqual(new Set(['wrist', 'neck']));
+  });
+});

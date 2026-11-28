@@ -1,0 +1,87 @@
+import { describe, expect, it } from 'vitest';
+
+import { matchExercise, readRoutineText } from './routine-text';
+
+const COACH = `Día 1 - Pecho y tríceps
+1. Press banca 4x8-10 80kg
+2. Press inclinado mancuernas 3x10
+- Aperturas: 3 series de 12
+• Fondos 3 x al fallo
+Plancha 3 x 30 s
+
+Día 2: Espalda
+Dominadas 4x6
+Remo con barra 4 x 8 @ 60
+Curl martillo 3x12 c/u (14 kg)`;
+
+describe('readRoutineText: la rutina de tu entrenador', () => {
+  const [a, b, ...rest] = readRoutineText(COACH);
+
+  it('un encabezado abre cada día y cada ejercicio entra en el suyo', () => {
+    expect(rest).toHaveLength(0);
+    expect(a!.name).toBe('Día 1 - Pecho y tríceps');
+    expect(b!.name).toBe('Día 2: Espalda');
+    expect(a!.lines.map((l) => l.exercise_id)).toEqual(['bench_press', 'incline_dumbbell_press', 'chest_fly', 'dips', 'plank']);
+    expect(b!.lines.map((l) => l.exercise_id)).toEqual(['pull_up', 'barbell_row', 'hammer_curl']);
+  });
+
+  it('las series: cuántas, a cuántas (lo bajo de un rango), el peso y los segundos', () => {
+    expect(a!.lines[0]!.sets).toEqual(Array(4).fill({ reps: 8, weight: 80, unit: 'kg' }));
+    expect(a!.lines[1]!.sets).toEqual(Array(3).fill({ reps: 10 }));
+    expect(a!.lines[2]!.sets).toEqual(Array(3).fill({ reps: 12 }));
+    expect(a!.lines[3]!.sets).toEqual(Array(3).fill({ to_failure: true }));
+    expect(a!.lines[4]!.sets).toEqual(Array(3).fill({ duration_s: 30 }));
+    expect(b!.lines[1]!.sets).toEqual(Array(4).fill({ reps: 8, weight: 60, unit: 'kg' }));
+    expect(b!.lines[2]!.sets).toEqual(Array(3).fill({ reps: 12, weight: 14, unit: 'kg' }));
+  });
+
+  it('dice qué fue un parecido y qué fue exacto', () => {
+    expect(a!.lines[0]!.guess).toBe(false);
+    expect(a!.lines[1]!.guess).toBe(false);
+    expect(b!.lines[2]!.name).toBe('Curl martillo c/u');
+  });
+
+  it('sin encabezados es una sola rutina; un título suelto también abre una', () => {
+    const one = readRoutineText('Sentadilla 5x5 100 kg\nPeso muerto rumano 3x10');
+    expect(one).toHaveLength(1);
+    expect(one[0]!.name).toBe('Rutina 1');
+    const titled = readRoutineText('Pierna A\nSentadilla 5x5\nPrensa 3x12');
+    expect(titled.map((r) => r.name)).toEqual(['Pierna A']);
+    expect(titled[0]!.lines.map((l) => l.exercise_id)).toEqual(['back_squat', 'leg_press']);
+  });
+
+  it('lo que tiene series pero no se reconoce entra sin ejercicio, para elegirlo; el resto se ignora', () => {
+    const [r] = readRoutineText('Lunes\nMáquina rara del gym 3x15\nCalentamiento 10 min caminadora\nDescanso 90 segundos entre series\nSentadilla');
+    expect(r!.lines).toHaveLength(2);
+    expect(r!.lines[0]).toMatchObject({ exercise_id: null, name: 'Máquina rara del gym', sets: Array(3).fill({ reps: 15 }) });
+    // Solo el nombre: tres de diez.
+    expect(r!.lines[1]).toMatchObject({ exercise_id: 'back_squat', sets: Array(3).fill({ reps: 10 }) });
+  });
+
+  it('libras, «4 series de 8», rangos con «a» y minutos', () => {
+    const [r] = readRoutineText('Press militar 4 series de 8 a 10 95 lb\nCaminata del granjero 3x1 min');
+    expect(r!.lines[0]!.sets).toEqual(Array(4).fill({ reps: 8, weight: 95, unit: 'lb' }));
+    expect(r!.lines[1]).toMatchObject({ exercise_id: 'farmer_walk', sets: Array(3).fill({ duration_s: 60 }) });
+  });
+
+  it('texto vacío o sin ejercicios: nada', () => {
+    expect(readRoutineText('')).toEqual([]);
+    expect(readRoutineText('Hola coach\n\nNos vemos el lunes')).toEqual([]);
+  });
+
+  it('nunca más de diez series por ejercicio', () => {
+    expect(readRoutineText('Sentadilla 50x5')[0]!.lines[0]!.sets).toHaveLength(10);
+  });
+});
+
+describe('matchExercise', () => {
+  it('el nombre o un alias tal cual, en cualquier orden y en plural', () => {
+    expect(matchExercise('press banca')).toEqual({ id: 'bench_press', guess: false });
+    expect(matchExercise('Dominadas')).toEqual({ id: 'pull_up', guess: false });
+  });
+
+  it('nada parecido: null', () => {
+    expect(matchExercise('zzz qqq')).toBeNull();
+    expect(matchExercise('')).toBeNull();
+  });
+});

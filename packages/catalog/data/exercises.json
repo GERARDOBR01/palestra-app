@@ -1,0 +1,6717 @@
+[
+  {
+    "id": "back_squat",
+    "kind": "exercise",
+    "since": 2,
+    "names": {
+      "es": "Sentadilla con barra",
+      "en": "Back squat"
+    },
+    "aliases": [
+      "sentadilla",
+      "sentadillas",
+      "squat",
+      "squats",
+      "sentadilla trasera"
+    ],
+    "muscle": "quads",
+    "secondary": [
+      "glutes",
+      "hamstrings",
+      "lower_back",
+      "abs"
+    ],
+    "regions": [
+      "legs",
+      "core"
+    ],
+    "joints": [
+      "knee",
+      "hip",
+      "lower_back"
+    ],
+    "equipment": "barbell",
+    "common": true,
+    "pattern": "squat",
+    "mechanic": "compound",
+    "level": "intermediate",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Barra sobre los trapecios, pies al ancho de los hombros.",
+      "Baja con las rodillas en la línea de los pies hasta que la cadera pase la rodilla.",
+      "Sube empujando el piso, con el pecho arriba."
+    ],
+    "avoid": [
+      "Que las rodillas se cierren al subir.",
+      "Despegar los talones."
+    ]
+  },
+  {
+    "id": "front_squat",
+    "kind": "exercise",
+    "since": 2,
+    "names": {
+      "es": "Sentadilla frontal",
+      "en": "Front squat"
+    },
+    "aliases": [
+      "front squats",
+      "frontal"
+    ],
+    "muscle": "quads",
+    "secondary": [
+      "glutes",
+      "abs",
+      "lower_back"
+    ],
+    "regions": [
+      "legs",
+      "core"
+    ],
+    "joints": [
+      "knee",
+      "hip",
+      "wrist"
+    ],
+    "equipment": "barbell",
+    "common": true,
+    "pattern": "squat",
+    "mechanic": "compound",
+    "level": "advanced",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Barra sobre los hombros, codos altos todo el tiempo.",
+      "Baja derecho, con el torso vertical.",
+      "Si los codos caen, la serie terminó."
+    ],
+    "avoid": [
+      "Dejar caer los codos y redondear la espalda alta."
+    ]
+  },
+  {
+    "id": "goblet_squat",
+    "kind": "exercise",
+    "since": 2,
+    "names": {
+      "es": "Sentadilla goblet",
+      "en": "Goblet squat"
+    },
+    "aliases": [
+      "goblet",
+      "sentadilla copa"
+    ],
+    "muscle": "quads",
+    "secondary": [
+      "glutes",
+      "abs"
+    ],
+    "regions": [
+      "legs"
+    ],
+    "joints": [
+      "knee",
+      "hip"
+    ],
+    "equipment": "dumbbell",
+    "load": "total",
+    "common": true,
+    "pattern": "squat",
+    "mechanic": "compound",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Sostén la mancuerna pegada al pecho.",
+      "Baja entre las rodillas, con los codos por dentro.",
+      "Buen primer paso antes de la barra."
+    ],
+    "avoid": [
+      "Inclinarte hacia adelante y separar el peso del pecho."
+    ]
+  },
+  {
+    "id": "hack_squat",
+    "kind": "exercise",
+    "since": 2,
+    "names": {
+      "es": "Sentadilla hack",
+      "en": "Hack squat"
+    },
+    "aliases": [
+      "hack"
+    ],
+    "muscle": "quads",
+    "secondary": [
+      "glutes"
+    ],
+    "regions": [
+      "legs"
+    ],
+    "joints": [
+      "knee"
+    ],
+    "equipment": "machine",
+    "common": true,
+    "pattern": "squat",
+    "mechanic": "compound",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Espalda y cadera pegadas al respaldo.",
+      "Baja controlado hasta donde la cadera no se despegue.",
+      "Empuja con todo el pie."
+    ],
+    "avoid": [
+      "Bloquear las rodillas de golpe arriba."
+    ]
+  },
+  {
+    "id": "leg_press",
+    "kind": "exercise",
+    "since": 2,
+    "names": {
+      "es": "Prensa de pierna",
+      "en": "Leg press"
+    },
+    "aliases": [
+      "prensa",
+      "prensa inclinada"
+    ],
+    "muscle": "quads",
+    "secondary": [
+      "glutes",
+      "hamstrings"
+    ],
+    "regions": [
+      "legs"
+    ],
+    "joints": [
+      "knee",
+      "hip"
+    ],
+    "equipment": "machine",
+    "common": true,
+    "pattern": "squat",
+    "mechanic": "compound",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Pies al ancho de la cadera, a media plataforma.",
+      "Baja hasta que las rodillas queden cerca del pecho sin despegar la cadera.",
+      "Sube sin bloquear las rodillas."
+    ],
+    "avoid": [
+      "Despegar la cadera del asiento abajo.",
+      "Recorridos cortos con mucho peso."
+    ]
+  },
+  {
+    "id": "bulgarian_split_squat",
+    "kind": "exercise",
+    "since": 2,
+    "names": {
+      "es": "Sentadilla búlgara",
+      "en": "Bulgarian split squat"
+    },
+    "aliases": [
+      "búlgaras",
+      "búlgara",
+      "split squat"
+    ],
+    "muscle": "quads",
+    "secondary": [
+      "glutes",
+      "hamstrings",
+      "adductors"
+    ],
+    "regions": [
+      "legs"
+    ],
+    "joints": [
+      "knee",
+      "hip",
+      "ankle"
+    ],
+    "equipment": "dumbbell",
+    "load": "per_hand",
+    "common": true,
+    "pattern": "lunge",
+    "mechanic": "compound",
+    "level": "intermediate",
+    "tracking": "weight",
+    "unilateral": true,
+    "cues": [
+      "Empeine de atrás sobre el banco, el peso en la pierna de adelante.",
+      "Baja derecho hasta que la rodilla de atrás casi toque el piso.",
+      "Con el torso un poco inclinado carga más el glúteo."
+    ],
+    "avoid": [
+      "Empujarte con la pierna de atrás.",
+      "Pararte tan cerca del banco que el talón se levante."
+    ]
+  },
+  {
+    "id": "lunge",
+    "kind": "exercise",
+    "since": 2,
+    "names": {
+      "es": "Desplantes",
+      "en": "Lunges"
+    },
+    "aliases": [
+      "desplante",
+      "zancadas",
+      "zancada",
+      "lunge"
+    ],
+    "muscle": "quads",
+    "secondary": [
+      "glutes",
+      "hamstrings",
+      "adductors"
+    ],
+    "regions": [
+      "legs"
+    ],
+    "joints": [
+      "knee",
+      "hip",
+      "ankle"
+    ],
+    "equipment": "dumbbell",
+    "load": "per_hand",
+    "common": true,
+    "pattern": "lunge",
+    "mechanic": "compound",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": true,
+    "cues": [
+      "Paso largo.",
+      "Baja derecho hasta que la rodilla de atrás casi toque el piso.",
+      "Empuja con el talón de adelante para volver."
+    ],
+    "avoid": [
+      "Un paso corto que manda la rodilla muy adelante y levanta el talón."
+    ]
+  },
+  {
+    "id": "leg_extension",
+    "kind": "exercise",
+    "since": 2,
+    "names": {
+      "es": "Extensión de cuádriceps",
+      "en": "Leg extension"
+    },
+    "aliases": [
+      "extensiones",
+      "extensiones de pierna",
+      "leg extensions",
+      "cuádriceps en máquina"
+    ],
+    "muscle": "quads",
+    "secondary": [],
+    "regions": [
+      "legs"
+    ],
+    "joints": [
+      "knee"
+    ],
+    "equipment": "machine",
+    "common": true,
+    "pattern": "isolation",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Ajusta el respaldo para que la rodilla quede en el eje de la máquina.",
+      "Sube hasta estirar y aprieta un segundo.",
+      "Baja lento."
+    ],
+    "avoid": [
+      "Patear el peso con impulso."
+    ]
+  },
+  {
+    "id": "leg_curl",
+    "kind": "exercise",
+    "since": 2,
+    "names": {
+      "es": "Curl femoral",
+      "en": "Leg curl"
+    },
+    "aliases": [
+      "femoral",
+      "femorales",
+      "leg curls",
+      "curl de pierna",
+      "isquios"
+    ],
+    "muscle": "hamstrings",
+    "secondary": [
+      "calves"
+    ],
+    "regions": [
+      "legs"
+    ],
+    "joints": [
+      "knee"
+    ],
+    "equipment": "machine",
+    "common": true,
+    "pattern": "isolation",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Cadera pegada al asiento o al cojín.",
+      "Flexiona hasta el final y baja lento."
+    ],
+    "avoid": [
+      "Levantar la cadera para ayudarte."
+    ]
+  },
+  {
+    "id": "deadlift",
+    "kind": "exercise",
+    "since": 2,
+    "names": {
+      "es": "Peso muerto",
+      "en": "Deadlift"
+    },
+    "aliases": [
+      "muerto",
+      "deadlifts",
+      "peso muerto convencional"
+    ],
+    "muscle": "hamstrings",
+    "secondary": [
+      "glutes",
+      "lower_back",
+      "back",
+      "traps",
+      "forearms",
+      "quads"
+    ],
+    "regions": [
+      "legs",
+      "pull",
+      "grip",
+      "core"
+    ],
+    "joints": [
+      "lower_back",
+      "hip",
+      "knee",
+      "hand"
+    ],
+    "equipment": "barbell",
+    "common": true,
+    "pattern": "hinge",
+    "mechanic": "compound",
+    "level": "advanced",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Barra sobre la mitad del pie, espinillas cerca.",
+      "Espalda firme y pecho arriba.",
+      "Quita la holgura de la barra antes de jalar.",
+      "Empuja el piso y lleva la cadera adelante.",
+      "La barra sube pegada a las piernas."
+    ],
+    "avoid": [
+      "Redondear la espalda baja.",
+      "Jalar con los brazos o dar el tirón de golpe."
+    ]
+  },
+  {
+    "id": "romanian_deadlift",
+    "kind": "exercise",
+    "since": 2,
+    "names": {
+      "es": "Peso muerto rumano",
+      "en": "Romanian deadlift"
+    },
+    "aliases": [
+      "rumano",
+      "rumanos",
+      "RDL",
+      "RDLs"
+    ],
+    "muscle": "hamstrings",
+    "secondary": [
+      "glutes",
+      "lower_back",
+      "forearms"
+    ],
+    "regions": [
+      "legs",
+      "pull",
+      "grip"
+    ],
+    "joints": [
+      "lower_back",
+      "hip",
+      "hand"
+    ],
+    "equipment": "barbell",
+    "common": true,
+    "pattern": "hinge",
+    "mechanic": "compound",
+    "level": "intermediate",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Rodillas apenas flexionadas.",
+      "Lleva la cadera hacia atrás.",
+      "La barra baja pegada a las piernas hasta sentir el estirón en el femoral.",
+      "Sube apretando el glúteo."
+    ],
+    "avoid": [
+      "Convertirlo en sentadilla.",
+      "Redondear la espalda para bajar más."
+    ]
+  },
+  {
+    "id": "hip_thrust",
+    "kind": "exercise",
+    "since": 2,
+    "names": {
+      "es": "Empuje de cadera",
+      "en": "Hip thrust"
+    },
+    "aliases": [
+      "hip thrusts",
+      "puente de glúteo con barra"
+    ],
+    "muscle": "glutes",
+    "secondary": [
+      "hamstrings"
+    ],
+    "regions": [
+      "legs"
+    ],
+    "joints": [
+      "hip"
+    ],
+    "equipment": "barbell",
+    "common": true,
+    "pattern": "hinge",
+    "mechanic": "compound",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Espalda alta en el banco, barra sobre la cadera con una almohadilla.",
+      "Sube hasta que torso y muslos queden en línea, con el mentón al pecho.",
+      "Aprieta arriba un segundo."
+    ],
+    "avoid": [
+      "Arquear la espalda baja en vez de extender la cadera."
+    ]
+  },
+  {
+    "id": "calf_raise",
+    "kind": "exercise",
+    "since": 2,
+    "names": {
+      "es": "Elevación de talones",
+      "en": "Calf raise"
+    },
+    "aliases": [
+      "pantorrilla",
+      "pantorrillas",
+      "gemelos",
+      "calf raises",
+      "calf"
+    ],
+    "muscle": "calves",
+    "secondary": [],
+    "regions": [
+      "legs"
+    ],
+    "joints": [
+      "ankle"
+    ],
+    "equipment": "machine",
+    "common": true,
+    "pattern": "isolation",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Baja el talón hasta el estirón completo y haz una pausa.",
+      "Sube lo más alto que puedas, sin rebotar."
+    ],
+    "avoid": [
+      "Rebotar con recorrido corto."
+    ]
+  },
+  {
+    "id": "bench_press",
+    "kind": "exercise",
+    "since": 2,
+    "names": {
+      "es": "Press banca",
+      "en": "Bench press"
+    },
+    "aliases": [
+      "banca",
+      "press de banca",
+      "press plano",
+      "pecho plano",
+      "bench",
+      "press banca plano"
+    ],
+    "muscle": "chest",
+    "secondary": [
+      "triceps",
+      "shoulders"
+    ],
+    "regions": [
+      "push"
+    ],
+    "joints": [
+      "shoulder",
+      "elbow",
+      "wrist"
+    ],
+    "equipment": "barbell",
+    "common": true,
+    "pattern": "push_horizontal",
+    "mechanic": "compound",
+    "level": "intermediate",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Escápulas juntas y abajo, pies firmes en el piso.",
+      "Baja la barra al pecho medio, con los codos a unos 45 grados.",
+      "Empuja hacia arriba y un poco hacia la cara."
+    ],
+    "avoid": [
+      "Rebotar la barra en el pecho.",
+      "Despegar la cadera del banco.",
+      "Abrir los codos a 90 grados."
+    ]
+  },
+  {
+    "id": "incline_bench_press",
+    "kind": "exercise",
+    "since": 2,
+    "names": {
+      "es": "Press inclinado con barra",
+      "en": "Incline bench press"
+    },
+    "aliases": [
+      "inclinado con barra",
+      "banca inclinada",
+      "incline bench"
+    ],
+    "muscle": "chest",
+    "secondary": [
+      "shoulders",
+      "triceps"
+    ],
+    "regions": [
+      "push"
+    ],
+    "joints": [
+      "shoulder",
+      "elbow",
+      "wrist"
+    ],
+    "equipment": "barbell",
+    "common": true,
+    "pattern": "push_horizontal",
+    "mechanic": "compound",
+    "level": "intermediate",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Banco a 30 o 45 grados.",
+      "Baja la barra a la parte alta del pecho.",
+      "Escápulas juntas, como en el press plano."
+    ],
+    "avoid": [
+      "Poner el banco tan alto que se vuelve press de hombro."
+    ]
+  },
+  {
+    "id": "dumbbell_bench_press",
+    "kind": "exercise",
+    "since": 2,
+    "names": {
+      "es": "Press banca con mancuernas",
+      "en": "Dumbbell bench press"
+    },
+    "aliases": [
+      "banca con mancuernas",
+      "press plano con mancuernas",
+      "dumbbell press"
+    ],
+    "muscle": "chest",
+    "secondary": [
+      "triceps",
+      "shoulders"
+    ],
+    "regions": [
+      "push"
+    ],
+    "joints": [
+      "shoulder",
+      "elbow"
+    ],
+    "equipment": "dumbbell",
+    "load": "per_hand",
+    "common": true,
+    "pattern": "push_horizontal",
+    "mechanic": "compound",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Baja las mancuernas a los lados del pecho, con los antebrazos verticales.",
+      "Sube juntándolas un poco, sin chocarlas."
+    ],
+    "avoid": [
+      "Bajar a medias: el recorrido largo es su ventaja."
+    ]
+  },
+  {
+    "id": "incline_dumbbell_press",
+    "kind": "exercise",
+    "since": 2,
+    "names": {
+      "es": "Press inclinado con mancuernas",
+      "en": "Incline dumbbell press"
+    },
+    "aliases": [
+      "inclinado con mancuernas",
+      "incline dumbbell"
+    ],
+    "muscle": "chest",
+    "secondary": [
+      "shoulders",
+      "triceps"
+    ],
+    "regions": [
+      "push"
+    ],
+    "joints": [
+      "shoulder",
+      "elbow"
+    ],
+    "equipment": "dumbbell",
+    "load": "per_hand",
+    "common": true,
+    "pattern": "push_horizontal",
+    "mechanic": "compound",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Banco a 30 grados.",
+      "Baja hasta sentir el estirón arriba del pecho y sube sin chocar las mancuernas."
+    ],
+    "avoid": [
+      "Abrir los codos hasta la línea de los hombros."
+    ]
+  },
+  {
+    "id": "overhead_press",
+    "kind": "exercise",
+    "since": 2,
+    "names": {
+      "es": "Press militar",
+      "en": "Overhead press"
+    },
+    "aliases": [
+      "militar",
+      "press militar con barra",
+      "OHP",
+      "press de hombro con barra"
+    ],
+    "muscle": "shoulders",
+    "secondary": [
+      "triceps",
+      "traps",
+      "abs"
+    ],
+    "regions": [
+      "push",
+      "core"
+    ],
+    "joints": [
+      "shoulder",
+      "elbow",
+      "wrist",
+      "lower_back"
+    ],
+    "equipment": "barbell",
+    "common": true,
+    "pattern": "push_vertical",
+    "mechanic": "compound",
+    "level": "intermediate",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "De pie, glúteo y abdomen apretados.",
+      "La barra sale de la clavícula y sube en línea recta.",
+      "Mete la cabeza al pasar.",
+      "Termina con la barra sobre la mitad del pie."
+    ],
+    "avoid": [
+      "Arquear la espalda baja para empujar."
+    ]
+  },
+  {
+    "id": "dumbbell_shoulder_press",
+    "kind": "exercise",
+    "since": 2,
+    "names": {
+      "es": "Press de hombro con mancuernas",
+      "en": "Dumbbell shoulder press"
+    },
+    "aliases": [
+      "press con mancuernas de hombro",
+      "press de hombro",
+      "shoulder press"
+    ],
+    "muscle": "shoulders",
+    "secondary": [
+      "triceps",
+      "traps"
+    ],
+    "regions": [
+      "push"
+    ],
+    "joints": [
+      "shoulder",
+      "elbow"
+    ],
+    "equipment": "dumbbell",
+    "load": "per_hand",
+    "common": true,
+    "pattern": "push_vertical",
+    "mechanic": "compound",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Sentado o de pie, codos un poco adelante del cuerpo.",
+      "Sube hasta estirar sin chocar las mancuernas."
+    ],
+    "avoid": [
+      "Arquear la espalda y convertirlo en press inclinado."
+    ]
+  },
+  {
+    "id": "lateral_raise",
+    "kind": "exercise",
+    "since": 2,
+    "names": {
+      "es": "Elevaciones laterales",
+      "en": "Lateral raise"
+    },
+    "aliases": [
+      "laterales",
+      "lateral raises",
+      "elevación lateral",
+      "vuelos laterales"
+    ],
+    "muscle": "shoulders",
+    "secondary": [
+      "traps"
+    ],
+    "regions": [
+      "push"
+    ],
+    "joints": [
+      "shoulder"
+    ],
+    "equipment": "dumbbell",
+    "load": "per_hand",
+    "common": true,
+    "pattern": "isolation",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Codos apenas flexionados.",
+      "Sube hasta la altura del hombro.",
+      "Piensa en llevar los codos lejos, no las manos arriba.",
+      "Baja lento."
+    ],
+    "avoid": [
+      "Balancear el cuerpo.",
+      "Encoger los hombros."
+    ]
+  },
+  {
+    "id": "chest_fly",
+    "kind": "exercise",
+    "since": 2,
+    "names": {
+      "es": "Aperturas",
+      "en": "Chest fly"
+    },
+    "aliases": [
+      "peck deck",
+      "pec deck",
+      "aperturas en máquina",
+      "aperturas con mancuernas",
+      "flys",
+      "fly"
+    ],
+    "muscle": "chest",
+    "secondary": [
+      "shoulders"
+    ],
+    "regions": [
+      "push"
+    ],
+    "joints": [
+      "shoulder"
+    ],
+    "equipment": "machine",
+    "common": true,
+    "pattern": "isolation",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Codos apenas flexionados y fijos.",
+      "Abre hasta sentir el estirón en el pecho y cierra como abrazando un árbol."
+    ],
+    "avoid": [
+      "Doblar los codos y volverlo un press."
+    ]
+  },
+  {
+    "id": "cable_crossover",
+    "kind": "exercise",
+    "since": 2,
+    "names": {
+      "es": "Cruces en polea",
+      "en": "Cable crossover"
+    },
+    "aliases": [
+      "cruces",
+      "crossover",
+      "cruce de poleas"
+    ],
+    "muscle": "chest",
+    "secondary": [
+      "shoulders"
+    ],
+    "regions": [
+      "push"
+    ],
+    "joints": [
+      "shoulder"
+    ],
+    "equipment": "cable",
+    "load": "per_side",
+    "common": true,
+    "pattern": "isolation",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Un paso adelante de las poleas, torso apenas inclinado.",
+      "Junta las manos frente a ti y aprieta el pecho un segundo.",
+      "Regresa lento hasta el estirón."
+    ],
+    "avoid": [
+      "Empujar con los hombros hacia adelante."
+    ]
+  },
+  {
+    "id": "dips",
+    "kind": "exercise",
+    "since": 2,
+    "names": {
+      "es": "Fondos",
+      "en": "Dips"
+    },
+    "aliases": [
+      "fondos en paralelas",
+      "paralelas"
+    ],
+    "muscle": "triceps",
+    "secondary": [
+      "chest",
+      "shoulders"
+    ],
+    "regions": [
+      "push"
+    ],
+    "joints": [
+      "shoulder",
+      "elbow",
+      "wrist"
+    ],
+    "equipment": "bodyweight",
+    "common": true,
+    "pattern": "push_vertical",
+    "mechanic": "compound",
+    "level": "intermediate",
+    "tracking": "bodyweight",
+    "unilateral": false,
+    "cues": [
+      "Hombros abajo, lejos de las orejas.",
+      "Baja hasta que el hombro quede a la altura del codo.",
+      "Con el torso derecho carga el tríceps.",
+      "Inclinado, el pecho."
+    ],
+    "avoid": [
+      "Bajar de más con los hombros hacia adelante."
+    ]
+  },
+  {
+    "id": "push_up",
+    "kind": "exercise",
+    "since": 2,
+    "names": {
+      "es": "Lagartijas",
+      "en": "Push-ups"
+    },
+    "aliases": [
+      "lagartija",
+      "flexiones",
+      "push ups",
+      "pushups"
+    ],
+    "muscle": "chest",
+    "secondary": [
+      "triceps",
+      "shoulders",
+      "abs"
+    ],
+    "regions": [
+      "push",
+      "core"
+    ],
+    "joints": [
+      "shoulder",
+      "wrist"
+    ],
+    "equipment": "bodyweight",
+    "common": true,
+    "pattern": "push_horizontal",
+    "mechanic": "compound",
+    "level": "beginner",
+    "tracking": "bodyweight",
+    "unilateral": false,
+    "cues": [
+      "Cuerpo en línea de la cabeza a los talones, abdomen apretado.",
+      "Baja el pecho al piso con los codos a 45 grados.",
+      "Empuja hasta estirar."
+    ],
+    "avoid": [
+      "Dejar caer la cadera.",
+      "Bajar a medias."
+    ]
+  },
+  {
+    "id": "triceps_pushdown",
+    "kind": "exercise",
+    "since": 2,
+    "names": {
+      "es": "Tríceps en polea",
+      "en": "Triceps pushdown"
+    },
+    "aliases": [
+      "jalón de tríceps",
+      "pushdown",
+      "pushdowns",
+      "tríceps con cuerda",
+      "extensión de tríceps en polea"
+    ],
+    "muscle": "triceps",
+    "secondary": [],
+    "regions": [
+      "push"
+    ],
+    "joints": [
+      "elbow"
+    ],
+    "equipment": "cable",
+    "common": true,
+    "pattern": "isolation",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Codos pegados al cuerpo y quietos.",
+      "Estira por completo y regresa hasta que el antebrazo pase la horizontal."
+    ],
+    "avoid": [
+      "Mover los codos y echar el cuerpo encima."
+    ]
+  },
+  {
+    "id": "skull_crusher",
+    "kind": "exercise",
+    "since": 2,
+    "names": {
+      "es": "Rompecráneos",
+      "en": "Skull crusher"
+    },
+    "aliases": [
+      "rompe cráneos",
+      "press francés",
+      "skull crushers"
+    ],
+    "muscle": "triceps",
+    "secondary": [],
+    "regions": [
+      "push"
+    ],
+    "joints": [
+      "elbow"
+    ],
+    "equipment": "barbell",
+    "common": true,
+    "pattern": "isolation",
+    "mechanic": "isolation",
+    "level": "intermediate",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Acostado, brazos un poco inclinados hacia la cabeza.",
+      "Baja la barra a la frente o detrás de la cabeza doblando solo los codos.",
+      "Estira sin abrirlos."
+    ],
+    "avoid": [
+      "Abrir los codos.",
+      "Usar un peso que te lastime el codo."
+    ]
+  },
+  {
+    "id": "overhead_triceps_extension",
+    "kind": "exercise",
+    "since": 2,
+    "names": {
+      "es": "Extensión de tríceps tras nuca",
+      "en": "Overhead triceps extension"
+    },
+    "aliases": [
+      "tríceps tras nuca",
+      "tras nuca",
+      "copa de tríceps",
+      "overhead extension"
+    ],
+    "muscle": "triceps",
+    "secondary": [],
+    "regions": [
+      "push"
+    ],
+    "joints": [
+      "elbow",
+      "shoulder"
+    ],
+    "equipment": "dumbbell",
+    "load": "total",
+    "common": true,
+    "pattern": "isolation",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Codos apuntando al frente, cerca de la cabeza.",
+      "Baja el peso detrás de la nuca hasta el estirón y estira arriba."
+    ],
+    "avoid": [
+      "Arquear la espalda baja.",
+      "Abrir los codos."
+    ]
+  },
+  {
+    "id": "pull_up",
+    "kind": "exercise",
+    "since": 2,
+    "names": {
+      "es": "Dominadas",
+      "en": "Pull-ups"
+    },
+    "aliases": [
+      "dominada",
+      "pull ups",
+      "pullups",
+      "dominadas pronas"
+    ],
+    "muscle": "back",
+    "secondary": [
+      "biceps",
+      "forearms",
+      "abs"
+    ],
+    "regions": [
+      "pull",
+      "grip"
+    ],
+    "joints": [
+      "shoulder",
+      "elbow",
+      "hand"
+    ],
+    "equipment": "bodyweight",
+    "common": true,
+    "pattern": "pull_vertical",
+    "mechanic": "compound",
+    "level": "intermediate",
+    "tracking": "bodyweight",
+    "unilateral": false,
+    "cues": [
+      "Empieza colgado con los brazos estirados.",
+      "Lleva los codos a las costillas hasta pasar la barbilla.",
+      "Baja controlado hasta estirar."
+    ],
+    "avoid": [
+      "Medias repeticiones.",
+      "Patalear para subir."
+    ]
+  },
+  {
+    "id": "chin_up",
+    "kind": "exercise",
+    "since": 2,
+    "names": {
+      "es": "Dominadas supinas",
+      "en": "Chin-ups"
+    },
+    "aliases": [
+      "chin ups",
+      "chinups",
+      "dominadas en supino"
+    ],
+    "muscle": "back",
+    "secondary": [
+      "biceps",
+      "forearms"
+    ],
+    "regions": [
+      "pull",
+      "grip"
+    ],
+    "joints": [
+      "shoulder",
+      "elbow",
+      "hand"
+    ],
+    "equipment": "bodyweight",
+    "common": true,
+    "pattern": "pull_vertical",
+    "mechanic": "compound",
+    "level": "intermediate",
+    "tracking": "bodyweight",
+    "unilateral": false,
+    "cues": [
+      "Palmas hacia ti, manos al ancho de los hombros.",
+      "Sube hasta pasar la barbilla y baja hasta estirar."
+    ],
+    "avoid": [
+      "Quedarte a medias abajo."
+    ]
+  },
+  {
+    "id": "lat_pulldown",
+    "kind": "exercise",
+    "since": 2,
+    "names": {
+      "es": "Jalón al pecho",
+      "en": "Lat pulldown"
+    },
+    "aliases": [
+      "jalón",
+      "jalones",
+      "polea al pecho",
+      "pulldown",
+      "jalón dorsal"
+    ],
+    "muscle": "back",
+    "secondary": [
+      "biceps",
+      "forearms"
+    ],
+    "regions": [
+      "pull"
+    ],
+    "joints": [
+      "shoulder",
+      "elbow"
+    ],
+    "equipment": "cable",
+    "common": true,
+    "pattern": "pull_vertical",
+    "mechanic": "compound",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Pecho arriba, torso apenas inclinado hacia atrás.",
+      "Jala la barra a la parte alta del pecho llevando los codos abajo.",
+      "Regresa hasta estirar los brazos."
+    ],
+    "avoid": [
+      "Jalar detrás de la nuca.",
+      "Echarte hacia atrás para usar el peso del cuerpo."
+    ]
+  },
+  {
+    "id": "barbell_row",
+    "kind": "exercise",
+    "since": 2,
+    "names": {
+      "es": "Remo con barra",
+      "en": "Barbell row"
+    },
+    "aliases": [
+      "remo inclinado con barra",
+      "barbell rows",
+      "remo pendlay"
+    ],
+    "muscle": "back",
+    "secondary": [
+      "biceps",
+      "lower_back",
+      "traps",
+      "forearms"
+    ],
+    "regions": [
+      "pull",
+      "grip"
+    ],
+    "joints": [
+      "lower_back",
+      "elbow",
+      "hand"
+    ],
+    "equipment": "barbell",
+    "common": true,
+    "pattern": "pull_horizontal",
+    "mechanic": "compound",
+    "level": "intermediate",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Cadera atrás, torso casi paralelo al piso, espalda firme.",
+      "Jala la barra al ombligo llevando los codos atrás.",
+      "Baja controlado."
+    ],
+    "avoid": [
+      "Levantar el torso en cada repetición.",
+      "Redondear la espalda baja."
+    ]
+  },
+  {
+    "id": "dumbbell_row",
+    "kind": "exercise",
+    "since": 2,
+    "names": {
+      "es": "Remo con mancuerna",
+      "en": "Dumbbell row"
+    },
+    "aliases": [
+      "serrucho",
+      "remo a una mano",
+      "dumbbell rows"
+    ],
+    "muscle": "back",
+    "secondary": [
+      "biceps",
+      "forearms",
+      "traps"
+    ],
+    "regions": [
+      "pull",
+      "grip"
+    ],
+    "joints": [
+      "elbow",
+      "hand"
+    ],
+    "equipment": "dumbbell",
+    "load": "per_side",
+    "common": true,
+    "pattern": "pull_horizontal",
+    "mechanic": "compound",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": true,
+    "cues": [
+      "Una mano y una rodilla en el banco, espalda plana.",
+      "Jala la mancuerna a la cadera, como arrancando una podadora.",
+      "Baja hasta estirar."
+    ],
+    "avoid": [
+      "Girar el torso para subir el peso."
+    ]
+  },
+  {
+    "id": "seated_cable_row",
+    "kind": "exercise",
+    "since": 2,
+    "names": {
+      "es": "Remo en polea",
+      "en": "Seated cable row"
+    },
+    "aliases": [
+      "remo sentado",
+      "gironda",
+      "remo en polea baja",
+      "cable row"
+    ],
+    "muscle": "back",
+    "secondary": [
+      "biceps",
+      "traps",
+      "forearms"
+    ],
+    "regions": [
+      "pull"
+    ],
+    "joints": [
+      "elbow"
+    ],
+    "equipment": "cable",
+    "common": true,
+    "pattern": "pull_horizontal",
+    "mechanic": "compound",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Torso derecho, rodillas apenas flexionadas.",
+      "Jala al abdomen juntando las escápulas.",
+      "Regresa hasta estirar sin encorvarte."
+    ],
+    "avoid": [
+      "Columpiarte adelante y atrás."
+    ]
+  },
+  {
+    "id": "face_pull",
+    "kind": "exercise",
+    "since": 2,
+    "names": {
+      "es": "Jalón a la cara",
+      "en": "Face pull"
+    },
+    "aliases": [
+      "face pulls",
+      "facepull"
+    ],
+    "muscle": "shoulders",
+    "secondary": [
+      "traps",
+      "back"
+    ],
+    "regions": [
+      "pull"
+    ],
+    "joints": [
+      "shoulder"
+    ],
+    "equipment": "cable",
+    "common": true,
+    "pattern": "pull_horizontal",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Polea a la altura de la cara, con cuerda.",
+      "Jala hacia la frente separando las manos, con los codos altos.",
+      "Termina con los nudillos mirando atrás."
+    ],
+    "avoid": [
+      "Usar tanto peso que te jale hacia adelante."
+    ]
+  },
+  {
+    "id": "barbell_curl",
+    "kind": "exercise",
+    "since": 2,
+    "names": {
+      "es": "Curl con barra",
+      "en": "Barbell curl"
+    },
+    "aliases": [
+      "bíceps con barra",
+      "curl de bíceps con barra",
+      "barbell curls"
+    ],
+    "muscle": "biceps",
+    "secondary": [
+      "forearms"
+    ],
+    "regions": [
+      "pull",
+      "grip"
+    ],
+    "joints": [
+      "elbow",
+      "wrist"
+    ],
+    "equipment": "barbell",
+    "common": true,
+    "pattern": "isolation",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Codos pegados a los costados.",
+      "Sube sin mover los codos y baja lento hasta estirar."
+    ],
+    "avoid": [
+      "Columpiar la espalda."
+    ]
+  },
+  {
+    "id": "dumbbell_curl",
+    "kind": "exercise",
+    "since": 2,
+    "names": {
+      "es": "Curl con mancuernas",
+      "en": "Dumbbell curl"
+    },
+    "aliases": [
+      "curl alterno",
+      "bíceps con mancuernas",
+      "curl de bíceps con mancuernas"
+    ],
+    "muscle": "biceps",
+    "secondary": [
+      "forearms"
+    ],
+    "regions": [
+      "pull",
+      "grip"
+    ],
+    "joints": [
+      "elbow"
+    ],
+    "equipment": "dumbbell",
+    "load": "per_hand",
+    "common": true,
+    "pattern": "isolation",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Gira la palma hacia arriba mientras subes.",
+      "Baja lento hasta estirar el brazo."
+    ],
+    "avoid": [
+      "Subir el codo para terminar la repetición."
+    ]
+  },
+  {
+    "id": "hammer_curl",
+    "kind": "exercise",
+    "since": 2,
+    "names": {
+      "es": "Curl martillo",
+      "en": "Hammer curl"
+    },
+    "aliases": [
+      "martillo",
+      "martillos",
+      "hammer curls"
+    ],
+    "muscle": "forearms",
+    "secondary": [
+      "biceps"
+    ],
+    "regions": [
+      "pull",
+      "grip"
+    ],
+    "joints": [
+      "elbow",
+      "wrist"
+    ],
+    "equipment": "dumbbell",
+    "load": "per_hand",
+    "common": true,
+    "pattern": "isolation",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Palmas viéndose una a la otra todo el recorrido.",
+      "Codos quietos."
+    ],
+    "avoid": [
+      "Balancear el cuerpo."
+    ]
+  },
+  {
+    "id": "shrug",
+    "kind": "exercise",
+    "since": 2,
+    "names": {
+      "es": "Encogimientos",
+      "en": "Shrugs"
+    },
+    "aliases": [
+      "encogimientos de hombros",
+      "trapecio",
+      "shrug"
+    ],
+    "muscle": "traps",
+    "secondary": [
+      "forearms"
+    ],
+    "regions": [
+      "pull",
+      "grip",
+      "neck"
+    ],
+    "joints": [
+      "neck",
+      "hand"
+    ],
+    "equipment": "dumbbell",
+    "load": "per_hand",
+    "common": true,
+    "pattern": "isolation",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Brazos estirados.",
+      "Sube los hombros hacia las orejas.",
+      "Pausa arriba y baja lento."
+    ],
+    "avoid": [
+      "Girar los hombros en círculos."
+    ]
+  },
+  {
+    "id": "plank",
+    "kind": "exercise",
+    "since": 2,
+    "names": {
+      "es": "Plancha",
+      "en": "Plank"
+    },
+    "aliases": [
+      "planchas",
+      "planks",
+      "plancha abdominal"
+    ],
+    "muscle": "abs",
+    "secondary": [
+      "shoulders",
+      "glutes"
+    ],
+    "regions": [
+      "core"
+    ],
+    "joints": [
+      "lower_back",
+      "shoulder"
+    ],
+    "equipment": "bodyweight",
+    "common": true,
+    "pattern": "core",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "time",
+    "unilateral": false,
+    "cues": [
+      "Codos bajo los hombros, cuerpo en línea.",
+      "Aprieta glúteo y abdomen, como si fueran a golpearte.",
+      "Mejor poco tiempo bien hecho que mucho colgado."
+    ],
+    "avoid": [
+      "Dejar caer la cadera o subirla de más."
+    ]
+  },
+  {
+    "id": "crunch",
+    "kind": "exercise",
+    "since": 2,
+    "names": {
+      "es": "Abdominales",
+      "en": "Crunches"
+    },
+    "aliases": [
+      "abdominal",
+      "crunch",
+      "abs"
+    ],
+    "muscle": "abs",
+    "secondary": [],
+    "regions": [
+      "core"
+    ],
+    "joints": [
+      "neck"
+    ],
+    "equipment": "bodyweight",
+    "common": true,
+    "pattern": "core",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "bodyweight",
+    "unilateral": false,
+    "cues": [
+      "Lleva las costillas hacia la cadera sin despegar la espalda baja.",
+      "Sube corto y aprieta arriba."
+    ],
+    "avoid": [
+      "Jalarte el cuello con las manos."
+    ]
+  },
+  {
+    "id": "hanging_leg_raise",
+    "kind": "exercise",
+    "since": 2,
+    "names": {
+      "es": "Elevación de piernas colgado",
+      "en": "Hanging leg raise"
+    },
+    "aliases": [
+      "elevaciones de piernas colgado",
+      "elevaciones de piernas",
+      "leg raises"
+    ],
+    "muscle": "abs",
+    "secondary": [
+      "forearms"
+    ],
+    "regions": [
+      "core",
+      "grip"
+    ],
+    "joints": [
+      "shoulder",
+      "hand"
+    ],
+    "equipment": "bodyweight",
+    "common": true,
+    "pattern": "core",
+    "mechanic": "isolation",
+    "level": "intermediate",
+    "tracking": "bodyweight",
+    "unilateral": false,
+    "cues": [
+      "Colgado, sin columpiarte.",
+      "Sube las piernas enrollando la cadera al final.",
+      "Baja lento."
+    ],
+    "avoid": [
+      "Tomar vuelo.",
+      "Subir las piernas sin enrollar la pelvis."
+    ]
+  },
+  {
+    "id": "ab_wheel",
+    "kind": "exercise",
+    "since": 2,
+    "names": {
+      "es": "Rueda abdominal",
+      "en": "Ab wheel rollout"
+    },
+    "aliases": [
+      "rueda",
+      "ab wheel",
+      "rollouts"
+    ],
+    "muscle": "abs",
+    "secondary": [
+      "shoulders",
+      "back"
+    ],
+    "regions": [
+      "core"
+    ],
+    "joints": [
+      "lower_back",
+      "shoulder"
+    ],
+    "equipment": "other",
+    "common": true,
+    "pattern": "core",
+    "mechanic": "isolation",
+    "level": "advanced",
+    "tracking": "bodyweight",
+    "unilateral": false,
+    "cues": [
+      "De rodillas, abdomen apretado y espalda apenas redonda.",
+      "Rueda hasta donde no se te hunda la espalda baja.",
+      "Regresa jalando con el abdomen."
+    ],
+    "avoid": [
+      "Dejar caer la cadera y arquear la espalda baja."
+    ]
+  },
+  {
+    "id": "machine_chest_press",
+    "kind": "exercise",
+    "since": 3,
+    "names": {
+      "es": "Press de pecho en máquina",
+      "en": "Machine chest press"
+    },
+    "aliases": [
+      "press en máquina",
+      "chest press",
+      "press pecho máquina",
+      "máquina de pecho",
+      "press de pecho"
+    ],
+    "muscle": "chest",
+    "secondary": [
+      "triceps",
+      "shoulders"
+    ],
+    "regions": [
+      "push"
+    ],
+    "joints": [
+      "shoulder",
+      "elbow"
+    ],
+    "equipment": "machine",
+    "pattern": "push_horizontal",
+    "mechanic": "compound",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Ajusta el asiento para que los agarres queden a media altura del pecho.",
+      "Escápulas contra el respaldo.",
+      "Empuja sin despegarlas."
+    ],
+    "avoid": [
+      "Despegar los hombros del respaldo al empujar."
+    ]
+  },
+  {
+    "id": "decline_bench_press",
+    "kind": "exercise",
+    "since": 3,
+    "names": {
+      "es": "Press declinado",
+      "en": "Decline bench press"
+    },
+    "aliases": [
+      "banca declinada",
+      "press banca declinado",
+      "decline press",
+      "declinado",
+      "decline bench"
+    ],
+    "muscle": "chest",
+    "secondary": [
+      "triceps",
+      "shoulders"
+    ],
+    "regions": [
+      "push"
+    ],
+    "joints": [
+      "shoulder",
+      "elbow",
+      "wrist"
+    ],
+    "equipment": "barbell",
+    "pattern": "push_horizontal",
+    "mechanic": "compound",
+    "level": "intermediate",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Pies bien asegurados.",
+      "Baja la barra a la parte baja del pecho y empuja derecho."
+    ],
+    "avoid": [
+      "Rebotar la barra."
+    ]
+  },
+  {
+    "id": "smith_bench_press",
+    "kind": "exercise",
+    "since": 3,
+    "names": {
+      "es": "Press banca en Smith",
+      "en": "Smith machine bench press"
+    },
+    "aliases": [
+      "banca en smith",
+      "press banca smith",
+      "smith bench",
+      "press en smith",
+      "banca en multipower"
+    ],
+    "muscle": "chest",
+    "secondary": [
+      "triceps",
+      "shoulders"
+    ],
+    "regions": [
+      "push"
+    ],
+    "joints": [
+      "shoulder",
+      "elbow",
+      "wrist"
+    ],
+    "equipment": "smith",
+    "pattern": "push_horizontal",
+    "mechanic": "compound",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Acomoda el banco para que la barra baje al pecho medio.",
+      "Escápulas juntas, pies firmes."
+    ],
+    "avoid": [
+      "Poner el banco donde la barra cae hacia el cuello."
+    ]
+  },
+  {
+    "id": "arnold_press",
+    "kind": "exercise",
+    "since": 3,
+    "names": {
+      "es": "Press Arnold",
+      "en": "Arnold press"
+    },
+    "aliases": [
+      "arnold",
+      "press arnold",
+      "arnolds"
+    ],
+    "muscle": "shoulders",
+    "secondary": [
+      "triceps",
+      "traps"
+    ],
+    "regions": [
+      "push"
+    ],
+    "joints": [
+      "shoulder",
+      "elbow"
+    ],
+    "equipment": "dumbbell",
+    "load": "per_hand",
+    "pattern": "push_vertical",
+    "mechanic": "compound",
+    "level": "intermediate",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Empieza con las palmas hacia ti, frente a la cara.",
+      "Gira las muñecas mientras subes hasta terminar con las palmas al frente.",
+      "Baja deshaciendo el giro."
+    ],
+    "avoid": [
+      "Arquear la espalda."
+    ]
+  },
+  {
+    "id": "machine_shoulder_press",
+    "kind": "exercise",
+    "since": 3,
+    "names": {
+      "es": "Press de hombro en máquina",
+      "en": "Machine shoulder press"
+    },
+    "aliases": [
+      "press militar en máquina",
+      "press de hombro máquina",
+      "shoulder press machine",
+      "máquina de hombro"
+    ],
+    "muscle": "shoulders",
+    "secondary": [
+      "triceps"
+    ],
+    "regions": [
+      "push"
+    ],
+    "joints": [
+      "shoulder",
+      "elbow"
+    ],
+    "equipment": "machine",
+    "pattern": "push_vertical",
+    "mechanic": "compound",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Ajusta el asiento para que los agarres queden a la altura del hombro.",
+      "Empuja hasta estirar, con la espalda en el respaldo."
+    ],
+    "avoid": [
+      "Despegar la espalda del respaldo."
+    ]
+  },
+  {
+    "id": "cable_lateral_raise",
+    "kind": "exercise",
+    "since": 3,
+    "names": {
+      "es": "Elevación lateral en polea",
+      "en": "Cable lateral raise"
+    },
+    "aliases": [
+      "laterales en polea",
+      "elevaciones laterales en polea",
+      "lateral en polea",
+      "cable lateral"
+    ],
+    "muscle": "shoulders",
+    "secondary": [
+      "traps"
+    ],
+    "regions": [
+      "push"
+    ],
+    "joints": [
+      "shoulder"
+    ],
+    "equipment": "cable",
+    "load": "per_side",
+    "pattern": "isolation",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": true,
+    "cues": [
+      "Polea baja.",
+      "La mano cruza por delante del cuerpo.",
+      "Sube hasta la altura del hombro con el codo apenas flexionado.",
+      "La polea mantiene la tensión desde abajo."
+    ],
+    "avoid": [
+      "Encoger el hombro."
+    ]
+  },
+  {
+    "id": "front_raise",
+    "kind": "exercise",
+    "since": 3,
+    "names": {
+      "es": "Elevación frontal",
+      "en": "Front raise"
+    },
+    "aliases": [
+      "frontales",
+      "elevaciones frontales",
+      "front raises",
+      "frontales con mancuerna"
+    ],
+    "muscle": "shoulders",
+    "secondary": [
+      "chest"
+    ],
+    "regions": [
+      "push"
+    ],
+    "joints": [
+      "shoulder"
+    ],
+    "equipment": "dumbbell",
+    "load": "per_hand",
+    "pattern": "isolation",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Sube al frente hasta la altura de los ojos y baja lento.",
+      "Si ya haces mucho press, casi no hace falta."
+    ],
+    "avoid": [
+      "Balancearte."
+    ]
+  },
+  {
+    "id": "rear_delt_fly",
+    "kind": "exercise",
+    "since": 3,
+    "names": {
+      "es": "Pájaros",
+      "en": "Rear delt fly"
+    },
+    "aliases": [
+      "pajaros",
+      "pájaro",
+      "deltoide posterior",
+      "reverse fly",
+      "aperturas inversas",
+      "peck deck inverso",
+      "rear delt",
+      "elevación posterior",
+      "posteriores con mancuerna",
+      "rear delt raise"
+    ],
+    "muscle": "shoulders",
+    "secondary": [
+      "traps",
+      "back"
+    ],
+    "regions": [
+      "pull"
+    ],
+    "joints": [
+      "shoulder"
+    ],
+    "equipment": "dumbbell",
+    "load": "per_hand",
+    "pattern": "isolation",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Torso inclinado, casi paralelo al piso.",
+      "Abre los brazos hacia los lados, con los codos apenas flexionados.",
+      "Ligero y controlado."
+    ],
+    "avoid": [
+      "Levantar el torso para tomar vuelo."
+    ]
+  },
+  {
+    "id": "upright_row",
+    "kind": "exercise",
+    "since": 3,
+    "names": {
+      "es": "Remo al mentón",
+      "en": "Upright row"
+    },
+    "aliases": [
+      "remo al menton",
+      "remo alto",
+      "upright rows",
+      "remo al cuello",
+      "remo vertical"
+    ],
+    "muscle": "shoulders",
+    "secondary": [
+      "traps",
+      "biceps"
+    ],
+    "regions": [
+      "push",
+      "neck"
+    ],
+    "joints": [
+      "shoulder",
+      "elbow",
+      "wrist"
+    ],
+    "equipment": "barbell",
+    "pattern": "pull_vertical",
+    "mechanic": "compound",
+    "level": "intermediate",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Agarre al ancho de los hombros o más.",
+      "Sube los codos hasta la altura del hombro, no más."
+    ],
+    "avoid": [
+      "Agarre cerrado y codos por encima del hombro: ahí es donde molesta."
+    ]
+  },
+  {
+    "id": "close_grip_bench_press",
+    "kind": "exercise",
+    "since": 3,
+    "names": {
+      "es": "Press cerrado",
+      "en": "Close-grip bench press"
+    },
+    "aliases": [
+      "press banca cerrado",
+      "banca agarre cerrado",
+      "close grip",
+      "banca cerrada",
+      "agarre cerrado",
+      "close grip bench"
+    ],
+    "muscle": "triceps",
+    "secondary": [
+      "chest",
+      "shoulders"
+    ],
+    "regions": [
+      "push"
+    ],
+    "joints": [
+      "shoulder",
+      "elbow",
+      "wrist"
+    ],
+    "equipment": "barbell",
+    "pattern": "push_horizontal",
+    "mechanic": "compound",
+    "level": "intermediate",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Manos al ancho de los hombros, no más cerradas.",
+      "Codos cerca del cuerpo.",
+      "Baja a la parte baja del pecho."
+    ],
+    "avoid": [
+      "Un agarre tan cerrado que lastima las muñecas."
+    ]
+  },
+  {
+    "id": "triceps_kickback",
+    "kind": "exercise",
+    "since": 3,
+    "names": {
+      "es": "Patada de tríceps",
+      "en": "Triceps kickback"
+    },
+    "aliases": [
+      "patada de triceps",
+      "patadas de tríceps",
+      "kickback",
+      "kickbacks",
+      "kickback de tríceps",
+      "triceps kickbacks"
+    ],
+    "muscle": "triceps",
+    "secondary": [],
+    "regions": [
+      "push"
+    ],
+    "joints": [
+      "elbow"
+    ],
+    "equipment": "dumbbell",
+    "load": "per_side",
+    "pattern": "isolation",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": true,
+    "cues": [
+      "Torso inclinado, brazo pegado al cuerpo y paralelo al piso.",
+      "Estira el codo, aprieta un segundo y regresa."
+    ],
+    "avoid": [
+      "Balancear el brazo."
+    ]
+  },
+  {
+    "id": "bench_dips",
+    "kind": "exercise",
+    "since": 3,
+    "names": {
+      "es": "Fondos en banco",
+      "en": "Bench dips"
+    },
+    "aliases": [
+      "fondos en banca",
+      "fondos de banco",
+      "fondos entre bancos",
+      "fondos de tríceps en banco"
+    ],
+    "muscle": "triceps",
+    "secondary": [
+      "shoulders",
+      "chest"
+    ],
+    "regions": [
+      "push"
+    ],
+    "joints": [
+      "shoulder",
+      "elbow",
+      "wrist"
+    ],
+    "equipment": "bodyweight",
+    "pattern": "push_vertical",
+    "mechanic": "compound",
+    "level": "beginner",
+    "tracking": "bodyweight",
+    "unilateral": false,
+    "cues": [
+      "Manos en el borde del banco, espalda cerca de él.",
+      "Baja hasta que los codos lleguen a 90 grados y sube."
+    ],
+    "avoid": [
+      "Bajar de más: el hombro queda en mala posición."
+    ]
+  },
+  {
+    "id": "incline_chest_fly",
+    "kind": "exercise",
+    "since": 3,
+    "names": {
+      "es": "Aperturas inclinadas",
+      "en": "Incline dumbbell fly"
+    },
+    "aliases": [
+      "aperturas en banco inclinado",
+      "incline fly"
+    ],
+    "muscle": "chest",
+    "secondary": [
+      "shoulders"
+    ],
+    "regions": [
+      "push"
+    ],
+    "joints": [
+      "shoulder"
+    ],
+    "equipment": "dumbbell",
+    "load": "per_hand",
+    "pattern": "isolation",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Banco a 30 grados, una mancuerna en cada mano, palmas frente a frente.",
+      "Abre los brazos con los codos un poco doblados hasta sentir el pecho estirado.",
+      "Cierra arriba como si abrazaras un barril."
+    ],
+    "avoid": [
+      "Bajar más de lo que aguanta el hombro.",
+      "Estirar los codos por completo: el peso se va al hombro."
+    ]
+  },
+  {
+    "id": "t_bar_row",
+    "kind": "exercise",
+    "since": 3,
+    "names": {
+      "es": "Remo en T",
+      "en": "T-bar row"
+    },
+    "aliases": [
+      "remo t",
+      "remo en t",
+      "t bar",
+      "landmine row",
+      "barra T"
+    ],
+    "muscle": "back",
+    "secondary": [
+      "biceps",
+      "lower_back",
+      "traps",
+      "forearms"
+    ],
+    "regions": [
+      "pull",
+      "grip"
+    ],
+    "joints": [
+      "lower_back",
+      "elbow",
+      "hand"
+    ],
+    "equipment": "barbell",
+    "pattern": "pull_horizontal",
+    "mechanic": "compound",
+    "level": "intermediate",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Cadera atrás, espalda firme.",
+      "Jala al abdomen con los codos cerca del cuerpo."
+    ],
+    "avoid": [
+      "Levantarte con cada repetición."
+    ]
+  },
+  {
+    "id": "machine_row",
+    "kind": "exercise",
+    "since": 3,
+    "names": {
+      "es": "Remo en máquina",
+      "en": "Machine row"
+    },
+    "aliases": [
+      "remo maquina",
+      "remo en maquina",
+      "row machine",
+      "remo hammer",
+      "máquina de remo",
+      "remo sentado en máquina"
+    ],
+    "muscle": "back",
+    "secondary": [
+      "biceps",
+      "traps"
+    ],
+    "regions": [
+      "pull"
+    ],
+    "joints": [
+      "elbow",
+      "shoulder"
+    ],
+    "equipment": "machine",
+    "pattern": "pull_horizontal",
+    "mechanic": "compound",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Pecho contra el cojín.",
+      "Jala hasta que los codos pasen el torso y regresa hasta estirar."
+    ],
+    "avoid": [
+      "Echarte hacia atrás."
+    ]
+  },
+  {
+    "id": "straight_arm_pulldown",
+    "kind": "exercise",
+    "since": 3,
+    "names": {
+      "es": "Pullover en polea",
+      "en": "Straight-arm pulldown"
+    },
+    "aliases": [
+      "pullover polea",
+      "jalón con brazos rectos",
+      "straight arm pulldown",
+      "jalón brazos rectos"
+    ],
+    "muscle": "back",
+    "secondary": [
+      "triceps",
+      "abs"
+    ],
+    "regions": [
+      "pull"
+    ],
+    "joints": [
+      "shoulder"
+    ],
+    "equipment": "cable",
+    "pattern": "isolation",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Brazos casi rectos, torso apenas inclinado.",
+      "Lleva la barra a los muslos en arco y regresa hasta el estirón del dorsal."
+    ],
+    "avoid": [
+      "Doblar los codos y volverlo un jalón de tríceps."
+    ]
+  },
+  {
+    "id": "dumbbell_pullover",
+    "kind": "exercise",
+    "since": 3,
+    "names": {
+      "es": "Pullover con mancuerna",
+      "en": "Dumbbell pullover"
+    },
+    "aliases": [
+      "pullover",
+      "pull over",
+      "pullovers"
+    ],
+    "muscle": "back",
+    "secondary": [
+      "chest",
+      "triceps"
+    ],
+    "regions": [
+      "pull",
+      "push"
+    ],
+    "joints": [
+      "shoulder",
+      "elbow"
+    ],
+    "equipment": "dumbbell",
+    "load": "total",
+    "pattern": "isolation",
+    "mechanic": "isolation",
+    "level": "intermediate",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Acostado, la mancuerna sobre el pecho con los brazos casi rectos.",
+      "Bájala detrás de la cabeza hasta el estirón y regresa."
+    ],
+    "avoid": [
+      "Doblar los codos.",
+      "Bajar más de lo que el hombro permite."
+    ]
+  },
+  {
+    "id": "inverted_row",
+    "kind": "exercise",
+    "since": 3,
+    "names": {
+      "es": "Remo invertido",
+      "en": "Inverted row"
+    },
+    "aliases": [
+      "remo australiano",
+      "dominadas australianas",
+      "inverted rows",
+      "dominada australiana",
+      "remo en TRX",
+      "remo en anillas"
+    ],
+    "muscle": "back",
+    "secondary": [
+      "biceps",
+      "traps",
+      "forearms",
+      "abs"
+    ],
+    "regions": [
+      "pull",
+      "grip"
+    ],
+    "joints": [
+      "shoulder",
+      "elbow",
+      "hand"
+    ],
+    "equipment": "bodyweight",
+    "pattern": "pull_horizontal",
+    "mechanic": "compound",
+    "level": "beginner",
+    "tracking": "bodyweight",
+    "unilateral": false,
+    "cues": [
+      "Bajo una barra a la altura de la cintura, cuerpo en línea.",
+      "Jala el pecho a la barra juntando las escápulas.",
+      "Con los pies más adelante, más difícil."
+    ],
+    "avoid": [
+      "Dejar caer la cadera."
+    ]
+  },
+  {
+    "id": "close_grip_pulldown",
+    "kind": "exercise",
+    "since": 3,
+    "names": {
+      "es": "Jalón con agarre cerrado",
+      "en": "Close-grip pulldown"
+    },
+    "aliases": [
+      "jalón cerrado",
+      "jalón con triángulo",
+      "jalón agarre neutro",
+      "close grip pulldown"
+    ],
+    "muscle": "back",
+    "secondary": [
+      "biceps",
+      "forearms"
+    ],
+    "regions": [
+      "pull"
+    ],
+    "joints": [
+      "shoulder",
+      "elbow"
+    ],
+    "equipment": "cable",
+    "pattern": "pull_vertical",
+    "mechanic": "compound",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Con el triángulo o un agarre neutro.",
+      "Jala al pecho llevando los codos hacia las costillas.",
+      "Regresa hasta estirar."
+    ],
+    "avoid": [
+      "Echarte hacia atrás y volverlo remo."
+    ]
+  },
+  {
+    "id": "rack_pull",
+    "kind": "exercise",
+    "since": 3,
+    "names": {
+      "es": "Rack pull",
+      "en": "Rack pull"
+    },
+    "aliases": [
+      "peso muerto parcial",
+      "rack pulls",
+      "jalón desde rack"
+    ],
+    "muscle": "back",
+    "secondary": [
+      "glutes",
+      "hamstrings",
+      "traps",
+      "forearms"
+    ],
+    "regions": [
+      "pull",
+      "grip",
+      "core"
+    ],
+    "joints": [
+      "lower_back",
+      "hip",
+      "hand"
+    ],
+    "equipment": "barbell",
+    "pattern": "hinge",
+    "mechanic": "compound",
+    "level": "intermediate",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "La barra en el rack, a la altura de las rodillas o un poco abajo.",
+      "Espalda recta y la barra pegada a las piernas.",
+      "Empuja con la cadera hasta quedar de pie y aprieta el glúteo arriba."
+    ],
+    "avoid": [
+      "Redondear la espalda al jalar.",
+      "Echarte para atrás al final."
+    ]
+  },
+  {
+    "id": "towel_pull_up",
+    "kind": "exercise",
+    "since": 3,
+    "names": {
+      "es": "Dominadas con toalla",
+      "en": "Towel pull-up"
+    },
+    "aliases": [
+      "dominadas en toalla",
+      "dominadas con gi",
+      "dominadas con kimono",
+      "towel pull ups",
+      "dominada con toalla",
+      "dominada con kimono",
+      "towel pull up"
+    ],
+    "muscle": "back",
+    "secondary": [
+      "forearms",
+      "biceps"
+    ],
+    "regions": [
+      "pull",
+      "grip"
+    ],
+    "joints": [
+      "shoulder",
+      "elbow",
+      "hand"
+    ],
+    "equipment": "bodyweight",
+    "pattern": "pull_vertical",
+    "mechanic": "compound",
+    "level": "advanced",
+    "tracking": "bodyweight",
+    "unilateral": false,
+    "cues": [
+      "Cuelga un gi o dos toallas de la barra y agárralos como una solapa.",
+      "El mismo recorrido que la dominada.",
+      "El agarre se cansa antes que la espalda: de eso se trata."
+    ],
+    "avoid": [
+      "Hacerla el día antes de rolar fuerte."
+    ]
+  },
+  {
+    "id": "rope_climb",
+    "kind": "exercise",
+    "since": 3,
+    "names": {
+      "es": "Subir la cuerda",
+      "en": "Rope climb"
+    },
+    "aliases": [
+      "cuerda",
+      "trepar cuerda",
+      "rope climbs",
+      "subida de cuerda",
+      "trepar la cuerda"
+    ],
+    "muscle": "back",
+    "secondary": [
+      "biceps",
+      "forearms",
+      "abs"
+    ],
+    "regions": [
+      "pull",
+      "grip"
+    ],
+    "joints": [
+      "shoulder",
+      "elbow",
+      "hand"
+    ],
+    "equipment": "other",
+    "pattern": "pull_vertical",
+    "mechanic": "compound",
+    "level": "advanced",
+    "tracking": "bodyweight",
+    "unilateral": false,
+    "cues": [
+      "Empieza usando los pies para anclarte.",
+      "Jala mano sobre mano, sin soltarte de golpe.",
+      "Baja con control."
+    ],
+    "avoid": [
+      "Bajar deslizando las manos."
+    ]
+  },
+  {
+    "id": "preacher_curl",
+    "kind": "exercise",
+    "since": 3,
+    "names": {
+      "es": "Curl predicador",
+      "en": "Preacher curl"
+    },
+    "aliases": [
+      "curl scott",
+      "predicador",
+      "curl en banco scott",
+      "preacher curls",
+      "banco scott"
+    ],
+    "muscle": "biceps",
+    "secondary": [
+      "forearms"
+    ],
+    "regions": [
+      "pull"
+    ],
+    "joints": [
+      "elbow"
+    ],
+    "equipment": "barbell",
+    "pattern": "isolation",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Axilas pegadas al cojín.",
+      "Baja lento casi hasta estirar y sube sin despegar los brazos."
+    ],
+    "avoid": [
+      "Soltar el peso abajo: ahí sufre el codo."
+    ]
+  },
+  {
+    "id": "cable_curl",
+    "kind": "exercise",
+    "since": 3,
+    "names": {
+      "es": "Curl en polea",
+      "en": "Cable curl"
+    },
+    "aliases": [
+      "curl polea",
+      "curl con cable",
+      "cable curls",
+      "bíceps en polea",
+      "curl de bíceps en polea"
+    ],
+    "muscle": "biceps",
+    "secondary": [
+      "forearms"
+    ],
+    "regions": [
+      "pull",
+      "grip"
+    ],
+    "joints": [
+      "elbow"
+    ],
+    "equipment": "cable",
+    "pattern": "isolation",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Polea baja, codos pegados.",
+      "La tensión no se pierde arriba ni abajo: aprovéchala."
+    ],
+    "avoid": [
+      "Echar el cuerpo hacia atrás."
+    ]
+  },
+  {
+    "id": "incline_dumbbell_curl",
+    "kind": "exercise",
+    "since": 3,
+    "names": {
+      "es": "Curl inclinado",
+      "en": "Incline dumbbell curl"
+    },
+    "aliases": [
+      "curl en banco inclinado",
+      "curl inclinado con mancuernas",
+      "incline curls",
+      "incline curl"
+    ],
+    "muscle": "biceps",
+    "secondary": [
+      "forearms"
+    ],
+    "regions": [
+      "pull",
+      "grip"
+    ],
+    "joints": [
+      "elbow",
+      "shoulder"
+    ],
+    "equipment": "dumbbell",
+    "load": "per_hand",
+    "pattern": "isolation",
+    "mechanic": "isolation",
+    "level": "intermediate",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Banco a 45 o 60 grados, brazos colgando detrás del cuerpo.",
+      "Sube sin adelantar los codos.",
+      "Trabaja el bíceps estirado."
+    ],
+    "avoid": [
+      "Adelantar los hombros."
+    ]
+  },
+  {
+    "id": "concentration_curl",
+    "kind": "exercise",
+    "since": 3,
+    "names": {
+      "es": "Curl concentrado",
+      "en": "Concentration curl"
+    },
+    "aliases": [
+      "concentrado",
+      "concentration curls",
+      "concentrados"
+    ],
+    "muscle": "biceps",
+    "secondary": [],
+    "regions": [
+      "pull"
+    ],
+    "joints": [
+      "elbow"
+    ],
+    "equipment": "dumbbell",
+    "load": "per_side",
+    "pattern": "isolation",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": true,
+    "cues": [
+      "Sentado, con el codo apoyado en la cara interna del muslo.",
+      "Sube apretando y baja lento."
+    ],
+    "avoid": [
+      "Ayudarte con el hombro."
+    ]
+  },
+  {
+    "id": "ez_bar_curl",
+    "kind": "exercise",
+    "since": 3,
+    "names": {
+      "es": "Curl con barra Z",
+      "en": "EZ-bar curl"
+    },
+    "aliases": [
+      "curl barra z",
+      "curl con barra ez",
+      "ez curl",
+      "barra Z",
+      "curl Z"
+    ],
+    "muscle": "biceps",
+    "secondary": [
+      "forearms"
+    ],
+    "regions": [
+      "pull",
+      "grip"
+    ],
+    "joints": [
+      "elbow",
+      "wrist"
+    ],
+    "equipment": "barbell",
+    "pattern": "isolation",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "El agarre inclinado cuida las muñecas.",
+      "Codos pegados.",
+      "Sube y baja completo."
+    ],
+    "avoid": [
+      "Columpiarte."
+    ]
+  },
+  {
+    "id": "reverse_curl",
+    "kind": "exercise",
+    "since": 3,
+    "names": {
+      "es": "Curl invertido",
+      "en": "Reverse curl"
+    },
+    "aliases": [
+      "curl inverso",
+      "curl agarre prono",
+      "reverse curls",
+      "curl prono"
+    ],
+    "muscle": "forearms",
+    "secondary": [
+      "biceps"
+    ],
+    "regions": [
+      "grip",
+      "pull"
+    ],
+    "joints": [
+      "elbow",
+      "wrist"
+    ],
+    "equipment": "barbell",
+    "pattern": "isolation",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Palmas hacia abajo, codos pegados.",
+      "Sube sin doblar las muñecas."
+    ],
+    "avoid": [
+      "Usar el peso de tu curl normal."
+    ]
+  },
+  {
+    "id": "wrist_curl",
+    "kind": "exercise",
+    "since": 3,
+    "names": {
+      "es": "Curl de muñeca",
+      "en": "Wrist curl"
+    },
+    "aliases": [
+      "curl de muñecas",
+      "flexión de muñeca",
+      "wrist curls",
+      "antebrazo",
+      "antebrazos",
+      "curl de antebrazo",
+      "muñecas"
+    ],
+    "muscle": "forearms",
+    "secondary": [],
+    "regions": [
+      "grip"
+    ],
+    "joints": [
+      "wrist",
+      "hand"
+    ],
+    "equipment": "dumbbell",
+    "load": "per_hand",
+    "pattern": "isolation",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Antebrazos apoyados, palmas arriba.",
+      "Deja rodar el peso a los dedos y enrolla la muñeca."
+    ],
+    "avoid": [
+      "Mover los antebrazos."
+    ]
+  },
+  {
+    "id": "farmer_walk",
+    "kind": "exercise",
+    "since": 3,
+    "names": {
+      "es": "Paseo del granjero",
+      "en": "Farmer walk"
+    },
+    "aliases": [
+      "farmer walk",
+      "farmers walk",
+      "caminata del granjero",
+      "granjero",
+      "farmer carry"
+    ],
+    "muscle": "forearms",
+    "secondary": [
+      "traps",
+      "abs",
+      "calves"
+    ],
+    "regions": [
+      "grip",
+      "pull",
+      "core"
+    ],
+    "joints": [
+      "hand",
+      "shoulder",
+      "lower_back"
+    ],
+    "equipment": "dumbbell",
+    "load": "per_hand",
+    "pattern": "carry",
+    "mechanic": "compound",
+    "level": "beginner",
+    "tracking": "time",
+    "unilateral": false,
+    "cues": [
+      "Una carga pesada en cada mano, hombros atrás.",
+      "Camina derecho, con pasos cortos.",
+      "Por tiempo o por distancia."
+    ],
+    "avoid": [
+      "Encorvarte.",
+      "Dejar que las cargas te golpeen las piernas."
+    ]
+  },
+  {
+    "id": "dead_hang",
+    "kind": "exercise",
+    "since": 3,
+    "names": {
+      "es": "Colgarse de la barra",
+      "en": "Dead hang"
+    },
+    "aliases": [
+      "dead hang",
+      "colgado",
+      "colgarse",
+      "suspensión en barra",
+      "dead hangs"
+    ],
+    "muscle": "forearms",
+    "secondary": [
+      "back",
+      "shoulders"
+    ],
+    "regions": [
+      "grip"
+    ],
+    "joints": [
+      "hand",
+      "shoulder"
+    ],
+    "equipment": "bodyweight",
+    "pattern": "carry",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "time",
+    "unilateral": false,
+    "cues": [
+      "Colgado con los brazos estirados y los hombros activos.",
+      "Aguanta sin columpiarte.",
+      "Agarre y hombro sanos con casi nada de fatiga."
+    ],
+    "avoid": [
+      "Colgarte flojo, con los hombros en las orejas."
+    ]
+  },
+  {
+    "id": "plate_pinch",
+    "kind": "exercise",
+    "since": 3,
+    "names": {
+      "es": "Pinza de discos",
+      "en": "Plate pinch"
+    },
+    "aliases": [
+      "pinza con discos",
+      "plate pinch",
+      "agarrar discos",
+      "pinza",
+      "pinzas con disco",
+      "pinch grip"
+    ],
+    "muscle": "forearms",
+    "secondary": [],
+    "regions": [
+      "grip"
+    ],
+    "joints": [
+      "hand"
+    ],
+    "equipment": "other",
+    "load": "per_hand",
+    "pattern": "carry",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "time",
+    "unilateral": true,
+    "cues": [
+      "Dos discos lisos juntos, sostenidos solo con los dedos y el pulgar.",
+      "Aguanta por tiempo."
+    ],
+    "avoid": [
+      "Apoyar los discos en la pierna."
+    ]
+  },
+  {
+    "id": "hand_gripper",
+    "kind": "exercise",
+    "since": 3,
+    "names": {
+      "es": "Apretador de mano",
+      "en": "Hand gripper"
+    },
+    "aliases": [
+      "gripper",
+      "apretador",
+      "hand grip",
+      "grippers"
+    ],
+    "muscle": "forearms",
+    "secondary": [],
+    "regions": [
+      "grip"
+    ],
+    "joints": [
+      "hand"
+    ],
+    "equipment": "other",
+    "pattern": "isolation",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "bodyweight",
+    "unilateral": true,
+    "cues": [
+      "El mango fijo en la base del pulgar y los dedos en el otro.",
+      "Cierra hasta que se toquen los mangos y sostén un segundo.",
+      "Abre despacio."
+    ],
+    "avoid": [
+      "Ayudarte con la otra mano para cerrar.",
+      "Hacerlo con los dedos lastimados: el tapete ya los carga."
+    ]
+  },
+  {
+    "id": "neck_flexion",
+    "kind": "exercise",
+    "since": 3,
+    "names": {
+      "es": "Flexión de cuello",
+      "en": "Neck flexion"
+    },
+    "aliases": [
+      "cuello adelante",
+      "neck curl",
+      "flexiones de cuello",
+      "cuello con disco"
+    ],
+    "muscle": "neck",
+    "secondary": [],
+    "regions": [
+      "neck"
+    ],
+    "joints": [
+      "neck"
+    ],
+    "equipment": "other",
+    "pattern": "isolation",
+    "mechanic": "isolation",
+    "level": "intermediate",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Boca arriba en un banco, la cabeza fuera, con un disco ligero sobre la frente.",
+      "Lleva el mentón al pecho y regresa lento.",
+      "Muchas repeticiones con poco peso."
+    ],
+    "avoid": [
+      "Subir el peso rápido: el cuello progresa despacio."
+    ]
+  },
+  {
+    "id": "neck_extension",
+    "kind": "exercise",
+    "since": 3,
+    "names": {
+      "es": "Extensión de cuello",
+      "en": "Neck extension"
+    },
+    "aliases": [
+      "cuello atrás",
+      "arnés de cuello",
+      "neck harness",
+      "extensiones de cuello",
+      "cuello hacia atrás",
+      "neck extensions"
+    ],
+    "muscle": "neck",
+    "secondary": [
+      "traps"
+    ],
+    "regions": [
+      "neck"
+    ],
+    "joints": [
+      "neck"
+    ],
+    "equipment": "other",
+    "pattern": "isolation",
+    "mechanic": "isolation",
+    "level": "intermediate",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Boca abajo en un banco, la cabeza fuera, con un disco ligero detrás de la cabeza.",
+      "Sube la cabeza hasta la línea del cuerpo y baja lento."
+    ],
+    "avoid": [
+      "Extender de más al final."
+    ]
+  },
+  {
+    "id": "neck_bridge",
+    "kind": "exercise",
+    "since": 3,
+    "names": {
+      "es": "Puente de cuello",
+      "en": "Neck bridge"
+    },
+    "aliases": [
+      "puente de luchador",
+      "wrestler bridge",
+      "puentes de cuello"
+    ],
+    "muscle": "neck",
+    "secondary": [
+      "traps",
+      "lower_back"
+    ],
+    "regions": [
+      "neck",
+      "core"
+    ],
+    "joints": [
+      "neck",
+      "lower_back"
+    ],
+    "equipment": "bodyweight",
+    "pattern": "isolation",
+    "mechanic": "isolation",
+    "level": "advanced",
+    "tracking": "time",
+    "unilateral": false,
+    "cues": [
+      "Boca arriba, con los pies firmes y cerca de la cadera.",
+      "Sube la cadera y apoya el peso en la parte alta de la cabeza.",
+      "Al principio, ayúdate con las manos en el piso."
+    ],
+    "avoid": [
+      "Hacerlo con dolor de cuello o mareo.",
+      "Mover la cabeza de golpe: siempre despacio."
+    ]
+  },
+  {
+    "id": "sumo_deadlift",
+    "kind": "exercise",
+    "since": 3,
+    "names": {
+      "es": "Peso muerto sumo",
+      "en": "Sumo deadlift"
+    },
+    "aliases": [
+      "sumo",
+      "muerto sumo",
+      "sumo deadlifts"
+    ],
+    "muscle": "glutes",
+    "secondary": [
+      "adductors",
+      "quads",
+      "hamstrings",
+      "lower_back",
+      "forearms"
+    ],
+    "regions": [
+      "legs",
+      "pull",
+      "grip",
+      "core"
+    ],
+    "joints": [
+      "lower_back",
+      "hip",
+      "knee",
+      "hand"
+    ],
+    "equipment": "barbell",
+    "pattern": "hinge",
+    "mechanic": "compound",
+    "level": "advanced",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Pies abiertos, puntas hacia afuera, manos por dentro de las rodillas.",
+      "Torso más vertical que en el convencional.",
+      "Abre las rodillas hacia los pies.",
+      "Empuja el piso hacia los lados."
+    ],
+    "avoid": [
+      "Que las rodillas se cierren.",
+      "Subir primero la cadera."
+    ]
+  },
+  {
+    "id": "trap_bar_deadlift",
+    "kind": "exercise",
+    "since": 3,
+    "names": {
+      "es": "Peso muerto con barra hexagonal",
+      "en": "Trap bar deadlift"
+    },
+    "aliases": [
+      "barra hexagonal",
+      "trap bar",
+      "hex bar",
+      "peso muerto hexagonal",
+      "hexagonal"
+    ],
+    "muscle": "quads",
+    "secondary": [
+      "glutes",
+      "hamstrings",
+      "lower_back",
+      "traps",
+      "forearms"
+    ],
+    "regions": [
+      "legs",
+      "pull",
+      "grip",
+      "core"
+    ],
+    "joints": [
+      "hip",
+      "knee",
+      "lower_back",
+      "hand"
+    ],
+    "equipment": "barbell",
+    "pattern": "hinge",
+    "mechanic": "compound",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Párate en el centro, cadera atrás y pecho arriba.",
+      "Empuja el piso y sube derecho.",
+      "Más fácil de aprender que el peso muerto con barra recta."
+    ],
+    "avoid": [
+      "Redondear la espalda.",
+      "Bajar la cadera hasta volverlo sentadilla."
+    ]
+  },
+  {
+    "id": "good_morning",
+    "kind": "exercise",
+    "since": 3,
+    "names": {
+      "es": "Buenos días",
+      "en": "Good morning"
+    },
+    "aliases": [
+      "buenos dias",
+      "good mornings",
+      "buenos días con barra"
+    ],
+    "muscle": "hamstrings",
+    "secondary": [
+      "lower_back",
+      "glutes"
+    ],
+    "regions": [
+      "legs",
+      "core"
+    ],
+    "joints": [
+      "lower_back",
+      "hip"
+    ],
+    "equipment": "barbell",
+    "pattern": "hinge",
+    "mechanic": "compound",
+    "level": "advanced",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Barra sobre los trapecios, rodillas apenas flexionadas.",
+      "Lleva la cadera atrás hasta que el torso quede casi paralelo al piso.",
+      "Empieza ligero: aquí manda la técnica."
+    ],
+    "avoid": [
+      "Redondear la espalda.",
+      "Cargarlo como si fuera sentadilla."
+    ]
+  },
+  {
+    "id": "back_extension",
+    "kind": "exercise",
+    "since": 3,
+    "names": {
+      "es": "Hiperextensiones",
+      "en": "Back extension"
+    },
+    "aliases": [
+      "hiperextensión",
+      "extensiones de espalda",
+      "lumbares",
+      "banco romano",
+      "extensión lumbar",
+      "back extensions"
+    ],
+    "muscle": "lower_back",
+    "secondary": [
+      "glutes",
+      "hamstrings"
+    ],
+    "regions": [
+      "core",
+      "legs"
+    ],
+    "joints": [
+      "lower_back",
+      "hip"
+    ],
+    "equipment": "bodyweight",
+    "pattern": "hinge",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "bodyweight",
+    "unilateral": false,
+    "cues": [
+      "El cojín va debajo de la cadera, para poder doblarla.",
+      "Baja con la espalda firme y sube hasta alinear el cuerpo.",
+      "Con la espalda un poco redonda y el mentón al pecho carga más el glúteo."
+    ],
+    "avoid": [
+      "Subir de más y arquear la espalda."
+    ]
+  },
+  {
+    "id": "step_up",
+    "kind": "exercise",
+    "since": 3,
+    "names": {
+      "es": "Subida al cajón",
+      "en": "Step-up"
+    },
+    "aliases": [
+      "step up",
+      "step ups",
+      "subidas al cajón",
+      "subidas al banco",
+      "subida al banco"
+    ],
+    "muscle": "quads",
+    "secondary": [
+      "glutes",
+      "hamstrings"
+    ],
+    "regions": [
+      "legs"
+    ],
+    "joints": [
+      "knee",
+      "hip",
+      "ankle"
+    ],
+    "equipment": "dumbbell",
+    "load": "per_hand",
+    "pattern": "lunge",
+    "mechanic": "compound",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": true,
+    "cues": [
+      "Todo el pie sobre el cajón.",
+      "Sube empujando con la pierna de arriba y baja lento con la misma."
+    ],
+    "avoid": [
+      "Impulsarte con la pierna de abajo."
+    ]
+  },
+  {
+    "id": "nordic_curl",
+    "kind": "exercise",
+    "since": 3,
+    "names": {
+      "es": "Curl nórdico",
+      "en": "Nordic curl"
+    },
+    "aliases": [
+      "nordico",
+      "nórdicos",
+      "nordic curls",
+      "nordic",
+      "nordics",
+      "femoral nórdico"
+    ],
+    "muscle": "hamstrings",
+    "secondary": [
+      "glutes",
+      "calves"
+    ],
+    "regions": [
+      "legs"
+    ],
+    "joints": [
+      "knee"
+    ],
+    "equipment": "bodyweight",
+    "pattern": "isolation",
+    "mechanic": "isolation",
+    "level": "advanced",
+    "tracking": "bodyweight",
+    "unilateral": false,
+    "cues": [
+      "De rodillas, con los tobillos fijos.",
+      "Baja lo más lento que puedas con la cadera extendida.",
+      "Atrápate con las manos y regresa ayudándote."
+    ],
+    "avoid": [
+      "Doblar la cadera para acortar el recorrido."
+    ]
+  },
+  {
+    "id": "glute_bridge",
+    "kind": "exercise",
+    "since": 3,
+    "names": {
+      "es": "Puente de glúteo",
+      "en": "Glute bridge"
+    },
+    "aliases": [
+      "puente de gluteo",
+      "puentes de glúteo",
+      "glute bridges",
+      "puente",
+      "elevación de cadera"
+    ],
+    "muscle": "glutes",
+    "secondary": [
+      "hamstrings"
+    ],
+    "regions": [
+      "legs"
+    ],
+    "joints": [
+      "hip"
+    ],
+    "equipment": "bodyweight",
+    "pattern": "hinge",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "bodyweight",
+    "unilateral": false,
+    "cues": [
+      "Boca arriba, talones cerca de la cadera.",
+      "Sube hasta alinear rodillas, cadera y hombros, y aprieta un segundo."
+    ],
+    "avoid": [
+      "Arquear la espalda baja en vez de usar el glúteo."
+    ]
+  },
+  {
+    "id": "hip_abduction",
+    "kind": "exercise",
+    "since": 3,
+    "names": {
+      "es": "Abductores",
+      "en": "Hip abduction"
+    },
+    "aliases": [
+      "abductor",
+      "máquina de abductores",
+      "abducción de cadera",
+      "hip abductions",
+      "abducción en máquina"
+    ],
+    "muscle": "glutes",
+    "secondary": [],
+    "regions": [
+      "legs"
+    ],
+    "joints": [
+      "hip"
+    ],
+    "equipment": "machine",
+    "pattern": "isolation",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Espalda en el respaldo.",
+      "Abre contra la resistencia, pausa y regresa lento."
+    ],
+    "avoid": [
+      "Usar impulso y soltar el regreso."
+    ]
+  },
+  {
+    "id": "hip_adduction",
+    "kind": "exercise",
+    "since": 3,
+    "names": {
+      "es": "Aductores",
+      "en": "Hip adduction"
+    },
+    "aliases": [
+      "aductor",
+      "máquina de aductores",
+      "aducción de cadera",
+      "hip adductions",
+      "aducción en máquina"
+    ],
+    "muscle": "adductors",
+    "secondary": [],
+    "regions": [
+      "legs"
+    ],
+    "joints": [
+      "hip"
+    ],
+    "equipment": "machine",
+    "pattern": "isolation",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Abre hasta un estirón cómodo.",
+      "Cierra apretando y regresa lento."
+    ],
+    "avoid": [
+      "Soltar el peso al abrir."
+    ]
+  },
+  {
+    "id": "cable_kickback",
+    "kind": "exercise",
+    "since": 3,
+    "names": {
+      "es": "Patada de glúteo en polea",
+      "en": "Cable glute kickback"
+    },
+    "aliases": [
+      "patada de glúteo",
+      "glute kickback",
+      "glute kickbacks",
+      "patadas de glúteo",
+      "kickback de glúteo"
+    ],
+    "muscle": "glutes",
+    "secondary": [
+      "hamstrings"
+    ],
+    "regions": [
+      "legs"
+    ],
+    "joints": [
+      "hip",
+      "lower_back"
+    ],
+    "equipment": "cable",
+    "load": "per_side",
+    "pattern": "isolation",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": true,
+    "cues": [
+      "Tobillera en la polea baja, torso apenas inclinado.",
+      "Lleva la pierna atrás sin mover la espalda.",
+      "Recorrido corto, bien apretado."
+    ],
+    "avoid": [
+      "Arquear la espalda baja para subir más."
+    ]
+  },
+  {
+    "id": "seated_calf_raise",
+    "kind": "exercise",
+    "since": 3,
+    "names": {
+      "es": "Pantorrilla sentado",
+      "en": "Seated calf raise"
+    },
+    "aliases": [
+      "gemelos sentado",
+      "pantorrillas sentado",
+      "sóleo",
+      "costurera"
+    ],
+    "muscle": "calves",
+    "secondary": [],
+    "regions": [
+      "legs"
+    ],
+    "joints": [
+      "ankle"
+    ],
+    "equipment": "machine",
+    "pattern": "isolation",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Rodillas a 90 grados bajo el cojín.",
+      "Baja al estirón completo, pausa y sube."
+    ],
+    "avoid": [
+      "Rebotar."
+    ]
+  },
+  {
+    "id": "kettlebell_swing",
+    "kind": "exercise",
+    "since": 3,
+    "names": {
+      "es": "Swing con pesa rusa",
+      "en": "Kettlebell swing"
+    },
+    "aliases": [
+      "swing",
+      "swings",
+      "kettlebell swings",
+      "pesa rusa",
+      "balanceo con pesa rusa"
+    ],
+    "muscle": "glutes",
+    "secondary": [
+      "hamstrings",
+      "lower_back",
+      "forearms",
+      "abs"
+    ],
+    "regions": [
+      "legs",
+      "core",
+      "grip"
+    ],
+    "joints": [
+      "hip",
+      "lower_back",
+      "hand"
+    ],
+    "equipment": "kettlebell",
+    "pattern": "hinge",
+    "mechanic": "compound",
+    "level": "intermediate",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Es una bisagra de cadera, no una sentadilla.",
+      "Lleva la pesa atrás entre las piernas y truena la cadera al frente.",
+      "Los brazos solo guían: la pesa llega al pecho."
+    ],
+    "avoid": [
+      "Subirla con los hombros.",
+      "Arquear la espalda arriba."
+    ]
+  },
+  {
+    "id": "smith_squat",
+    "kind": "exercise",
+    "since": 3,
+    "names": {
+      "es": "Sentadilla en Smith",
+      "en": "Smith machine squat"
+    },
+    "aliases": [
+      "sentadilla smith",
+      "smith squat",
+      "sentadillas en smith",
+      "sentadilla en multipower"
+    ],
+    "muscle": "quads",
+    "secondary": [
+      "glutes",
+      "hamstrings"
+    ],
+    "regions": [
+      "legs"
+    ],
+    "joints": [
+      "knee",
+      "hip",
+      "lower_back"
+    ],
+    "equipment": "smith",
+    "pattern": "squat",
+    "mechanic": "compound",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Pies un poco adelante de la barra.",
+      "Baja hasta que la cadera pase la rodilla y sube empujando con todo el pie."
+    ],
+    "avoid": [
+      "Pararte justo debajo de la barra y despegar los talones."
+    ]
+  },
+  {
+    "id": "walking_lunge",
+    "kind": "exercise",
+    "since": 3,
+    "names": {
+      "es": "Desplantes caminando",
+      "en": "Walking lunge"
+    },
+    "aliases": [
+      "zancadas caminando",
+      "walking lunges",
+      "desplantes en caminata",
+      "desplantes caminados"
+    ],
+    "muscle": "quads",
+    "secondary": [
+      "glutes",
+      "hamstrings",
+      "adductors"
+    ],
+    "regions": [
+      "legs"
+    ],
+    "joints": [
+      "knee",
+      "hip",
+      "ankle"
+    ],
+    "equipment": "dumbbell",
+    "load": "per_hand",
+    "pattern": "lunge",
+    "mechanic": "compound",
+    "level": "intermediate",
+    "tracking": "weight",
+    "unilateral": true,
+    "cues": [
+      "Pasos largos, uno tras otro.",
+      "La rodilla de atrás casi toca el piso.",
+      "Torso derecho."
+    ],
+    "avoid": [
+      "Pasos cortos y rápidos, sin bajar."
+    ]
+  },
+  {
+    "id": "cable_crunch",
+    "kind": "exercise",
+    "since": 3,
+    "names": {
+      "es": "Crunch en polea",
+      "en": "Cable crunch"
+    },
+    "aliases": [
+      "abdominales en polea",
+      "crunch polea",
+      "cable crunches",
+      "crunch con cuerda"
+    ],
+    "muscle": "abs",
+    "secondary": [],
+    "regions": [
+      "core"
+    ],
+    "joints": [
+      "lower_back",
+      "neck"
+    ],
+    "equipment": "cable",
+    "pattern": "core",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "De rodillas, con la cuerda a los lados de la cabeza.",
+      "Enrolla el torso llevando los codos a las rodillas.",
+      "La cadera no se mueve."
+    ],
+    "avoid": [
+      "Jalar con los brazos o sentarte en los talones."
+    ]
+  },
+  {
+    "id": "russian_twist",
+    "kind": "exercise",
+    "since": 3,
+    "names": {
+      "es": "Giros rusos",
+      "en": "Russian twist"
+    },
+    "aliases": [
+      "russian twists",
+      "twist ruso",
+      "giro ruso"
+    ],
+    "muscle": "abs",
+    "secondary": [],
+    "regions": [
+      "core"
+    ],
+    "joints": [
+      "lower_back"
+    ],
+    "equipment": "bodyweight",
+    "pattern": "core",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "bodyweight",
+    "unilateral": false,
+    "cues": [
+      "Sentado, torso inclinado atrás con la espalda recta.",
+      "Gira los hombros de lado a lado, no solo los brazos."
+    ],
+    "avoid": [
+      "Redondear la espalda baja.",
+      "Ir rápido moviendo solo las manos."
+    ]
+  },
+  {
+    "id": "side_plank",
+    "kind": "exercise",
+    "since": 3,
+    "names": {
+      "es": "Plancha lateral",
+      "en": "Side plank"
+    },
+    "aliases": [
+      "side planks",
+      "plancha de lado",
+      "planchas laterales"
+    ],
+    "muscle": "abs",
+    "secondary": [
+      "shoulders",
+      "glutes"
+    ],
+    "regions": [
+      "core"
+    ],
+    "joints": [
+      "shoulder",
+      "lower_back"
+    ],
+    "equipment": "bodyweight",
+    "pattern": "core",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "time",
+    "unilateral": true,
+    "cues": [
+      "Codo bajo el hombro, cuerpo en línea.",
+      "Cadera arriba y adelante."
+    ],
+    "avoid": [
+      "Dejar caer la cadera o echarla hacia atrás."
+    ]
+  },
+  {
+    "id": "lying_leg_raise",
+    "kind": "exercise",
+    "since": 3,
+    "names": {
+      "es": "Elevación de piernas acostado",
+      "en": "Lying leg raise"
+    },
+    "aliases": [
+      "piernas acostado",
+      "lying leg raises",
+      "elevaciones acostado",
+      "elevaciones de piernas en el piso",
+      "piernas arriba acostado"
+    ],
+    "muscle": "abs",
+    "secondary": [],
+    "regions": [
+      "core"
+    ],
+    "joints": [
+      "lower_back",
+      "hip"
+    ],
+    "equipment": "bodyweight",
+    "pattern": "core",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "bodyweight",
+    "unilateral": false,
+    "cues": [
+      "Espalda baja pegada al piso.",
+      "Baja las piernas hasta donde la espalda no se despegue y vuelve a subir."
+    ],
+    "avoid": [
+      "Arquear la espalda baja al bajar las piernas."
+    ]
+  },
+  {
+    "id": "dead_bug",
+    "kind": "exercise",
+    "since": 3,
+    "names": {
+      "es": "Dead bug",
+      "en": "Dead bug"
+    },
+    "aliases": [
+      "bicho muerto",
+      "dead bugs"
+    ],
+    "muscle": "abs",
+    "secondary": [],
+    "regions": [
+      "core"
+    ],
+    "joints": [
+      "lower_back"
+    ],
+    "equipment": "bodyweight",
+    "pattern": "core",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "bodyweight",
+    "unilateral": true,
+    "cues": [
+      "Boca arriba, brazos al techo, rodillas a 90 grados.",
+      "Baja un brazo y la pierna contraria sin despegar la espalda baja.",
+      "Lento: se trata de que el tronco no se mueva."
+    ],
+    "avoid": [
+      "Arquear la espalda al estirar la pierna."
+    ]
+  },
+  {
+    "id": "pallof_press",
+    "kind": "exercise",
+    "since": 3,
+    "names": {
+      "es": "Press Pallof",
+      "en": "Pallof press"
+    },
+    "aliases": [
+      "pallof",
+      "antirrotación",
+      "antirrotación en polea",
+      "pallof presses"
+    ],
+    "muscle": "abs",
+    "secondary": [
+      "shoulders",
+      "glutes"
+    ],
+    "regions": [
+      "core"
+    ],
+    "joints": [
+      "lower_back",
+      "shoulder"
+    ],
+    "equipment": "cable",
+    "pattern": "core",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": true,
+    "cues": [
+      "De lado a la polea, manos frente al pecho.",
+      "Estira los brazos al frente sin dejar que la polea te gire.",
+      "Aguanta dos segundos y regresa."
+    ],
+    "avoid": [
+      "Girar la cadera o los hombros."
+    ]
+  },
+  {
+    "id": "sit_up",
+    "kind": "exercise",
+    "since": 3,
+    "names": {
+      "es": "Sit up",
+      "en": "Sit-up"
+    },
+    "aliases": [
+      "sit ups",
+      "situps",
+      "abdominales completos",
+      "abdominales con pies fijos"
+    ],
+    "muscle": "abs",
+    "secondary": [],
+    "regions": [
+      "core"
+    ],
+    "joints": [
+      "lower_back",
+      "hip",
+      "neck"
+    ],
+    "equipment": "bodyweight",
+    "pattern": "core",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "bodyweight",
+    "unilateral": false,
+    "cues": [
+      "Rodillas flexionadas, pies en el piso.",
+      "Sube enrollando el torso hasta quedar sentado y baja lento."
+    ],
+    "avoid": [
+      "Jalar el cuello.",
+      "Rebotar la espalda en el piso."
+    ]
+  },
+  {
+    "id": "bodyweight_squat",
+    "kind": "exercise",
+    "since": 5,
+    "names": {
+      "es": "Sentadilla sin peso",
+      "en": "Bodyweight squat"
+    },
+    "aliases": [
+      "sentadilla libre",
+      "air squat",
+      "air squats",
+      "sentadilla con peso corporal"
+    ],
+    "muscle": "quads",
+    "secondary": [
+      "glutes"
+    ],
+    "regions": [
+      "legs"
+    ],
+    "joints": [
+      "knee",
+      "hip"
+    ],
+    "equipment": "bodyweight",
+    "pattern": "squat",
+    "mechanic": "compound",
+    "level": "beginner",
+    "tracking": "bodyweight",
+    "unilateral": false,
+    "cues": [
+      "Pies al ancho de los hombros, brazos al frente.",
+      "Baja como sentándote entre los talones, con el pecho arriba.",
+      "Sube completo."
+    ],
+    "avoid": [
+      "Meter las rodillas.",
+      "Quedarte a medio recorrido."
+    ]
+  },
+  {
+    "id": "pistol_squat",
+    "kind": "exercise",
+    "since": 5,
+    "names": {
+      "es": "Sentadilla a una pierna",
+      "en": "Pistol squat"
+    },
+    "aliases": [
+      "pistol",
+      "pistols",
+      "sentadilla pistola"
+    ],
+    "muscle": "quads",
+    "secondary": [
+      "glutes",
+      "abs",
+      "adductors"
+    ],
+    "regions": [
+      "legs",
+      "core"
+    ],
+    "joints": [
+      "knee",
+      "hip",
+      "ankle"
+    ],
+    "equipment": "bodyweight",
+    "pattern": "squat",
+    "mechanic": "compound",
+    "level": "advanced",
+    "tracking": "bodyweight",
+    "unilateral": true,
+    "cues": [
+      "Una pierna al frente, brazos adelante para el equilibrio.",
+      "Baja lento hasta abajo y sube sin impulso.",
+      "Empieza bajando a un banco o agarrado de algo."
+    ],
+    "avoid": [
+      "Dejarte caer al fondo.",
+      "Que la rodilla se meta."
+    ]
+  },
+  {
+    "id": "zercher_squat",
+    "kind": "exercise",
+    "since": 5,
+    "names": {
+      "es": "Sentadilla Zercher",
+      "en": "Zercher squat"
+    },
+    "aliases": [
+      "zercher"
+    ],
+    "muscle": "quads",
+    "secondary": [
+      "glutes",
+      "abs",
+      "biceps",
+      "lower_back"
+    ],
+    "regions": [
+      "legs",
+      "core"
+    ],
+    "joints": [
+      "knee",
+      "hip",
+      "elbow",
+      "lower_back"
+    ],
+    "equipment": "barbell",
+    "pattern": "squat",
+    "mechanic": "compound",
+    "level": "advanced",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "La barra va en el pliegue de los codos, pegada al cuerpo.",
+      "Baja con el torso derecho y los codos entre las rodillas.",
+      "Se carga como se carga a un rival: útil para quien lucha."
+    ],
+    "avoid": [
+      "Dejar que la barra se aleje y te redondee la espalda."
+    ]
+  },
+  {
+    "id": "reverse_lunge",
+    "kind": "exercise",
+    "since": 5,
+    "names": {
+      "es": "Desplante hacia atrás",
+      "en": "Reverse lunge"
+    },
+    "aliases": [
+      "desplante atrás",
+      "desplantes atrás",
+      "zancada atrás",
+      "reverse lunges"
+    ],
+    "muscle": "quads",
+    "secondary": [
+      "glutes",
+      "hamstrings"
+    ],
+    "regions": [
+      "legs"
+    ],
+    "joints": [
+      "knee",
+      "hip",
+      "ankle"
+    ],
+    "equipment": "dumbbell",
+    "load": "per_hand",
+    "pattern": "lunge",
+    "mechanic": "compound",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": true,
+    "cues": [
+      "Da el paso hacia atrás y baja derecho.",
+      "El peso se queda en la pierna de adelante.",
+      "Más amable con la rodilla que el desplante al frente."
+    ],
+    "avoid": [
+      "Dar un paso corto.",
+      "Inclinarte y empujar con la pierna de atrás."
+    ]
+  },
+  {
+    "id": "wall_sit",
+    "kind": "exercise",
+    "since": 5,
+    "names": {
+      "es": "Sentadilla isométrica en pared",
+      "en": "Wall sit"
+    },
+    "aliases": [
+      "la silla",
+      "silla en la pared",
+      "wall sits"
+    ],
+    "muscle": "quads",
+    "secondary": [
+      "glutes"
+    ],
+    "regions": [
+      "legs"
+    ],
+    "joints": [
+      "knee"
+    ],
+    "equipment": "bodyweight",
+    "pattern": "squat",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "time",
+    "unilateral": false,
+    "cues": [
+      "Espalda en la pared, rodillas a 90 grados sobre los tobillos.",
+      "Aguanta sin apoyar las manos en los muslos."
+    ],
+    "avoid": [
+      "Subir la cadera para descansar."
+    ]
+  },
+  {
+    "id": "sled_push",
+    "kind": "exercise",
+    "since": 5,
+    "names": {
+      "es": "Empuje de trineo",
+      "en": "Sled push"
+    },
+    "aliases": [
+      "trineo",
+      "prowler",
+      "empujar el trineo"
+    ],
+    "muscle": "quads",
+    "secondary": [
+      "glutes",
+      "calves",
+      "abs"
+    ],
+    "regions": [
+      "legs",
+      "core"
+    ],
+    "joints": [
+      "knee",
+      "hip",
+      "ankle"
+    ],
+    "equipment": "other",
+    "pattern": "carry",
+    "mechanic": "compound",
+    "level": "beginner",
+    "tracking": "time",
+    "unilateral": false,
+    "cues": [
+      "Brazos firmes, cuerpo inclinado, espalda recta.",
+      "Pasos cortos y fuertes.",
+      "Carga la pierna sin dejarla adolorida: sirve cerca del combate."
+    ],
+    "avoid": [
+      "Redondear la espalda.",
+      "Dar pasos largos que te frenan."
+    ]
+  },
+  {
+    "id": "jump_squat",
+    "kind": "exercise",
+    "since": 5,
+    "names": {
+      "es": "Sentadilla con salto",
+      "en": "Jump squat"
+    },
+    "aliases": [
+      "sentadillas con salto",
+      "jump squats",
+      "saltos con sentadilla"
+    ],
+    "muscle": "quads",
+    "secondary": [
+      "glutes",
+      "calves"
+    ],
+    "regions": [
+      "legs"
+    ],
+    "joints": [
+      "knee",
+      "hip",
+      "ankle"
+    ],
+    "equipment": "bodyweight",
+    "pattern": "power",
+    "mechanic": "compound",
+    "level": "intermediate",
+    "tracking": "bodyweight",
+    "unilateral": false,
+    "cues": [
+      "Baja a media sentadilla y salta lo más alto que puedas.",
+      "Cae suave, con las rodillas flexionadas, y acomódate antes del siguiente.",
+      "Pocas repeticiones y todas rápidas."
+    ],
+    "avoid": [
+      "Hacerla cansado: la potencia se entrena fresco."
+    ]
+  },
+  {
+    "id": "box_jump",
+    "kind": "exercise",
+    "since": 5,
+    "names": {
+      "es": "Salto al cajón",
+      "en": "Box jump"
+    },
+    "aliases": [
+      "saltos al cajón",
+      "box jumps",
+      "salto al banco"
+    ],
+    "muscle": "quads",
+    "secondary": [
+      "glutes",
+      "calves"
+    ],
+    "regions": [
+      "legs"
+    ],
+    "joints": [
+      "knee",
+      "hip",
+      "ankle"
+    ],
+    "equipment": "other",
+    "pattern": "power",
+    "mechanic": "compound",
+    "level": "intermediate",
+    "tracking": "bodyweight",
+    "unilateral": false,
+    "cues": [
+      "Toma vuelo con los brazos y cae suave, con todo el pie sobre el cajón.",
+      "Baja caminando, no saltando.",
+      "Pocas repeticiones, con descanso completo."
+    ],
+    "avoid": [
+      "Elegir un cajón tan alto que solo llegas encogiendo las piernas."
+    ]
+  },
+  {
+    "id": "thruster",
+    "kind": "exercise",
+    "since": 5,
+    "names": {
+      "es": "Thruster",
+      "en": "Thruster"
+    },
+    "aliases": [
+      "thrusters",
+      "sentadilla con press"
+    ],
+    "muscle": "quads",
+    "secondary": [
+      "shoulders",
+      "glutes",
+      "triceps",
+      "abs"
+    ],
+    "regions": [
+      "legs",
+      "push",
+      "core"
+    ],
+    "joints": [
+      "knee",
+      "hip",
+      "shoulder",
+      "wrist"
+    ],
+    "equipment": "barbell",
+    "pattern": "power",
+    "mechanic": "compound",
+    "level": "intermediate",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Sentadilla frontal completa y, con el impulso de la subida, empuja la barra arriba.",
+      "Es un solo movimiento, sin pausa en medio."
+    ],
+    "avoid": [
+      "Empujar con los brazos antes de terminar de subir."
+    ]
+  },
+  {
+    "id": "dumbbell_romanian_deadlift",
+    "kind": "exercise",
+    "since": 5,
+    "names": {
+      "es": "Peso muerto rumano con mancuernas",
+      "en": "Dumbbell Romanian deadlift"
+    },
+    "aliases": [
+      "rumano con mancuernas",
+      "rumanos con mancuernas",
+      "dumbbell RDL"
+    ],
+    "muscle": "hamstrings",
+    "secondary": [
+      "glutes",
+      "lower_back",
+      "forearms"
+    ],
+    "regions": [
+      "legs",
+      "pull",
+      "grip"
+    ],
+    "joints": [
+      "lower_back",
+      "hip",
+      "hand"
+    ],
+    "equipment": "dumbbell",
+    "load": "per_hand",
+    "pattern": "hinge",
+    "mechanic": "compound",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Mancuernas frente a los muslos.",
+      "Lleva la cadera hacia atrás.",
+      "Baja pegado a las piernas hasta el estirón del femoral.",
+      "Sube apretando el glúteo."
+    ],
+    "avoid": [
+      "Doblar las rodillas de más.",
+      "Redondear la espalda."
+    ]
+  },
+  {
+    "id": "single_leg_rdl",
+    "kind": "exercise",
+    "since": 5,
+    "names": {
+      "es": "Peso muerto a una pierna",
+      "en": "Single-leg Romanian deadlift"
+    },
+    "aliases": [
+      "rumano a una pierna",
+      "peso muerto unilateral",
+      "single leg RDL",
+      "single leg deadlift"
+    ],
+    "muscle": "hamstrings",
+    "secondary": [
+      "glutes",
+      "lower_back",
+      "abs"
+    ],
+    "regions": [
+      "legs",
+      "core"
+    ],
+    "joints": [
+      "lower_back",
+      "hip",
+      "ankle"
+    ],
+    "equipment": "dumbbell",
+    "load": "per_hand",
+    "pattern": "hinge",
+    "mechanic": "compound",
+    "level": "intermediate",
+    "tracking": "weight",
+    "unilateral": true,
+    "cues": [
+      "La pierna libre sube atrás mientras el torso baja, como una balanza.",
+      "La cadera queda cuadrada al piso.",
+      "Rodilla de apoyo apenas flexionada."
+    ],
+    "avoid": [
+      "Abrir la cadera hacia un lado.",
+      "Redondear la espalda para alcanzar el piso."
+    ]
+  },
+  {
+    "id": "cable_pull_through",
+    "kind": "exercise",
+    "since": 5,
+    "names": {
+      "es": "Pull through en polea",
+      "en": "Cable pull-through"
+    },
+    "aliases": [
+      "pull through",
+      "pull throughs"
+    ],
+    "muscle": "glutes",
+    "secondary": [
+      "hamstrings",
+      "lower_back"
+    ],
+    "regions": [
+      "legs"
+    ],
+    "joints": [
+      "hip",
+      "lower_back"
+    ],
+    "equipment": "cable",
+    "pattern": "hinge",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "De espaldas a la polea baja, con la cuerda entre las piernas.",
+      "Cadera atrás y luego al frente, apretando el glúteo.",
+      "Enseña la bisagra de cadera sin cargar la espalda."
+    ],
+    "avoid": [
+      "Jalar con los brazos."
+    ]
+  },
+  {
+    "id": "single_leg_hip_thrust",
+    "kind": "exercise",
+    "since": 5,
+    "names": {
+      "es": "Hip thrust a una pierna",
+      "en": "Single-leg hip thrust"
+    },
+    "aliases": [
+      "puente a una pierna",
+      "hip thrust unilateral",
+      "single leg hip thrust"
+    ],
+    "muscle": "glutes",
+    "secondary": [
+      "hamstrings",
+      "abs"
+    ],
+    "regions": [
+      "legs"
+    ],
+    "joints": [
+      "hip"
+    ],
+    "equipment": "bodyweight",
+    "pattern": "hinge",
+    "mechanic": "isolation",
+    "level": "intermediate",
+    "tracking": "bodyweight",
+    "unilateral": true,
+    "cues": [
+      "Espalda alta en el banco, una pierna en el aire.",
+      "Sube con la cadera nivelada y aprieta arriba."
+    ],
+    "avoid": [
+      "Dejar caer un lado de la cadera."
+    ]
+  },
+  {
+    "id": "banded_lateral_walk",
+    "kind": "exercise",
+    "since": 5,
+    "names": {
+      "es": "Caminata lateral con liga",
+      "en": "Banded lateral walk"
+    },
+    "aliases": [
+      "caminata con liga",
+      "pasos laterales con liga",
+      "monster walk",
+      "caminata de monstruo"
+    ],
+    "muscle": "glutes",
+    "secondary": [],
+    "regions": [
+      "legs"
+    ],
+    "joints": [
+      "hip",
+      "knee"
+    ],
+    "equipment": "band",
+    "pattern": "isolation",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "bodyweight",
+    "unilateral": false,
+    "cues": [
+      "Liga arriba de las rodillas o en los tobillos, en media sentadilla.",
+      "Pasos laterales cortos, sin juntar los pies.",
+      "Buen calentamiento antes de pierna."
+    ],
+    "avoid": [
+      "Balancear el torso de lado a lado."
+    ]
+  },
+  {
+    "id": "copenhagen_plank",
+    "kind": "exercise",
+    "since": 5,
+    "names": {
+      "es": "Plancha Copenhague",
+      "en": "Copenhagen plank"
+    },
+    "aliases": [
+      "copenhague",
+      "copenhagen",
+      "plancha de aductor"
+    ],
+    "muscle": "adductors",
+    "secondary": [
+      "abs"
+    ],
+    "regions": [
+      "legs",
+      "core"
+    ],
+    "joints": [
+      "hip",
+      "knee",
+      "shoulder"
+    ],
+    "equipment": "bodyweight",
+    "pattern": "core",
+    "mechanic": "isolation",
+    "level": "advanced",
+    "tracking": "time",
+    "unilateral": true,
+    "cues": [
+      "De lado, con la pierna de arriba apoyada en un banco.",
+      "Sube la cadera hasta alinear el cuerpo y aguanta.",
+      "Empieza apoyando la rodilla.",
+      "Después, el tobillo."
+    ],
+    "avoid": [
+      "Dejar caer la cadera."
+    ]
+  },
+  {
+    "id": "cossack_squat",
+    "kind": "exercise",
+    "since": 5,
+    "names": {
+      "es": "Sentadilla cosaca",
+      "en": "Cossack squat"
+    },
+    "aliases": [
+      "cosaca",
+      "cosacas",
+      "cossack"
+    ],
+    "muscle": "adductors",
+    "secondary": [
+      "quads",
+      "glutes"
+    ],
+    "regions": [
+      "legs"
+    ],
+    "joints": [
+      "hip",
+      "knee",
+      "ankle"
+    ],
+    "equipment": "bodyweight",
+    "pattern": "squat",
+    "mechanic": "compound",
+    "level": "intermediate",
+    "tracking": "bodyweight",
+    "unilateral": true,
+    "cues": [
+      "Piernas muy abiertas.",
+      "Baja hacia un lado con la otra pierna estirada.",
+      "Talón de apoyo en el piso, pecho arriba.",
+      "Abre la cadera: sirve para la guardia."
+    ],
+    "avoid": [
+      "Despegar el talón.",
+      "Forzar una profundidad que todavía no tienes."
+    ]
+  },
+  {
+    "id": "single_leg_calf_raise",
+    "kind": "exercise",
+    "since": 5,
+    "names": {
+      "es": "Elevación de talón a una pierna",
+      "en": "Single-leg calf raise"
+    },
+    "aliases": [
+      "pantorrilla a una pierna",
+      "gemelo a una pierna"
+    ],
+    "muscle": "calves",
+    "secondary": [],
+    "regions": [
+      "legs"
+    ],
+    "joints": [
+      "ankle"
+    ],
+    "equipment": "bodyweight",
+    "pattern": "isolation",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "bodyweight",
+    "unilateral": true,
+    "cues": [
+      "En un escalón, agarrado de algo para el equilibrio.",
+      "Baja el talón por debajo del escalón y sube alto."
+    ],
+    "avoid": [
+      "Hacer un recorrido corto y rápido."
+    ]
+  },
+  {
+    "id": "tibialis_raise",
+    "kind": "exercise",
+    "since": 5,
+    "names": {
+      "es": "Elevación de tibial",
+      "en": "Tibialis raise"
+    },
+    "aliases": [
+      "tibial",
+      "tibiales",
+      "tib raise"
+    ],
+    "muscle": "calves",
+    "secondary": [],
+    "regions": [
+      "legs"
+    ],
+    "joints": [
+      "ankle"
+    ],
+    "equipment": "bodyweight",
+    "pattern": "isolation",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "bodyweight",
+    "unilateral": false,
+    "cues": [
+      "Espalda en la pared, pies adelante.",
+      "Sube las puntas hacia las espinillas y baja lento.",
+      "Cuida espinillas y tobillos de quien corre o patea."
+    ],
+    "avoid": [
+      "Doblar las rodillas para ayudarte."
+    ]
+  },
+  {
+    "id": "floor_press",
+    "kind": "exercise",
+    "since": 5,
+    "names": {
+      "es": "Press en el suelo",
+      "en": "Floor press"
+    },
+    "aliases": [
+      "press de piso",
+      "press en el piso"
+    ],
+    "muscle": "chest",
+    "secondary": [
+      "triceps",
+      "shoulders"
+    ],
+    "regions": [
+      "push"
+    ],
+    "joints": [
+      "shoulder",
+      "elbow"
+    ],
+    "equipment": "dumbbell",
+    "load": "per_hand",
+    "pattern": "push_horizontal",
+    "mechanic": "compound",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Acostado en el piso, rodillas flexionadas.",
+      "Baja hasta que los brazos toquen el piso, pausa y empuja.",
+      "Amable con el hombro, y no pide banco."
+    ],
+    "avoid": [
+      "Dejar caer los codos contra el piso."
+    ]
+  },
+  {
+    "id": "incline_push_up",
+    "kind": "exercise",
+    "since": 5,
+    "names": {
+      "es": "Lagartija con manos elevadas",
+      "en": "Incline push-up"
+    },
+    "aliases": [
+      "lagartija inclinada",
+      "lagartijas inclinadas",
+      "flexión inclinada",
+      "incline push ups"
+    ],
+    "muscle": "chest",
+    "secondary": [
+      "triceps",
+      "shoulders",
+      "abs"
+    ],
+    "regions": [
+      "push",
+      "core"
+    ],
+    "joints": [
+      "shoulder",
+      "wrist"
+    ],
+    "equipment": "bodyweight",
+    "pattern": "push_horizontal",
+    "mechanic": "compound",
+    "level": "beginner",
+    "tracking": "bodyweight",
+    "unilateral": false,
+    "cues": [
+      "Manos sobre un banco o una mesa firme, cuerpo en línea.",
+      "Baja el pecho al borde y empuja.",
+      "Mientras más bajo el apoyo, más difícil."
+    ],
+    "avoid": [
+      "Dejar caer la cadera."
+    ]
+  },
+  {
+    "id": "decline_push_up",
+    "kind": "exercise",
+    "since": 5,
+    "names": {
+      "es": "Lagartija con pies elevados",
+      "en": "Decline push-up"
+    },
+    "aliases": [
+      "lagartija declinada",
+      "lagartijas declinadas",
+      "flexión declinada",
+      "decline push ups"
+    ],
+    "muscle": "chest",
+    "secondary": [
+      "shoulders",
+      "triceps",
+      "abs"
+    ],
+    "regions": [
+      "push",
+      "core"
+    ],
+    "joints": [
+      "shoulder",
+      "wrist"
+    ],
+    "equipment": "bodyweight",
+    "pattern": "push_horizontal",
+    "mechanic": "compound",
+    "level": "intermediate",
+    "tracking": "bodyweight",
+    "unilateral": false,
+    "cues": [
+      "Pies sobre un banco, manos en el piso.",
+      "Cuerpo en línea.",
+      "Baja el pecho entre las manos."
+    ],
+    "avoid": [
+      "Hundir la espalda baja."
+    ]
+  },
+  {
+    "id": "landmine_press",
+    "kind": "exercise",
+    "since": 5,
+    "names": {
+      "es": "Press landmine",
+      "en": "Landmine press"
+    },
+    "aliases": [
+      "landmine",
+      "press con barra en esquina",
+      "press mina"
+    ],
+    "muscle": "shoulders",
+    "secondary": [
+      "chest",
+      "triceps",
+      "abs"
+    ],
+    "regions": [
+      "push",
+      "core"
+    ],
+    "joints": [
+      "shoulder",
+      "elbow"
+    ],
+    "equipment": "barbell",
+    "pattern": "push_vertical",
+    "mechanic": "compound",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": true,
+    "cues": [
+      "Un extremo de la barra fijo en el piso.",
+      "El otro, en una mano a la altura del hombro.",
+      "Empuja arriba y al frente, inclinándote un poco hacia la barra.",
+      "Amable con el hombro: sirve si el press militar molesta."
+    ],
+    "avoid": [
+      "Girar el torso para empujar."
+    ]
+  },
+  {
+    "id": "push_press",
+    "kind": "exercise",
+    "since": 5,
+    "names": {
+      "es": "Push press",
+      "en": "Push press"
+    },
+    "aliases": [
+      "press con impulso",
+      "push presses"
+    ],
+    "muscle": "shoulders",
+    "secondary": [
+      "triceps",
+      "quads",
+      "glutes",
+      "abs"
+    ],
+    "regions": [
+      "push",
+      "legs",
+      "core"
+    ],
+    "joints": [
+      "shoulder",
+      "elbow",
+      "wrist",
+      "knee",
+      "lower_back"
+    ],
+    "equipment": "barbell",
+    "pattern": "power",
+    "mechanic": "compound",
+    "level": "intermediate",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Flexiona un poco las rodillas y sube de golpe: las piernas lanzan la barra.",
+      "Termina de estirar con los brazos y baja controlado."
+    ],
+    "avoid": [
+      "Irte hacia adelante en la flexión.",
+      "Arquear la espalda arriba."
+    ]
+  },
+  {
+    "id": "reverse_pec_deck",
+    "kind": "exercise",
+    "since": 5,
+    "names": {
+      "es": "Deltoide posterior en máquina",
+      "en": "Reverse pec deck"
+    },
+    "aliases": [
+      "pec deck invertido",
+      "posterior en máquina",
+      "contractora invertida"
+    ],
+    "muscle": "shoulders",
+    "secondary": [
+      "traps",
+      "back"
+    ],
+    "regions": [
+      "pull"
+    ],
+    "joints": [
+      "shoulder"
+    ],
+    "equipment": "machine",
+    "pattern": "isolation",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "De frente al respaldo, brazos a la altura de los hombros.",
+      "Abre hasta la línea de los hombros y regresa lento."
+    ],
+    "avoid": [
+      "Juntar las escápulas de golpe, con impulso."
+    ]
+  },
+  {
+    "id": "pike_push_up",
+    "kind": "exercise",
+    "since": 5,
+    "names": {
+      "es": "Lagartija en pica",
+      "en": "Pike push-up"
+    },
+    "aliases": [
+      "lagartija pica",
+      "flexión en pica",
+      "pike push ups"
+    ],
+    "muscle": "shoulders",
+    "secondary": [
+      "triceps",
+      "chest"
+    ],
+    "regions": [
+      "push"
+    ],
+    "joints": [
+      "shoulder",
+      "wrist"
+    ],
+    "equipment": "bodyweight",
+    "pattern": "push_vertical",
+    "mechanic": "compound",
+    "level": "intermediate",
+    "tracking": "bodyweight",
+    "unilateral": false,
+    "cues": [
+      "Cadera arriba, cuerpo en V invertida.",
+      "Baja la cabeza adelante de las manos y empuja.",
+      "Es el press de hombro de quien entrena sin equipo."
+    ],
+    "avoid": [
+      "Convertirla en una lagartija normal."
+    ]
+  },
+  {
+    "id": "handstand_push_up",
+    "kind": "exercise",
+    "since": 5,
+    "names": {
+      "es": "Lagartija en parada de manos",
+      "en": "Handstand push-up"
+    },
+    "aliases": [
+      "lagartija de pino",
+      "lagartija invertida",
+      "handstand push ups",
+      "HSPU"
+    ],
+    "muscle": "shoulders",
+    "secondary": [
+      "triceps",
+      "traps",
+      "abs"
+    ],
+    "regions": [
+      "push",
+      "core"
+    ],
+    "joints": [
+      "shoulder",
+      "wrist",
+      "neck"
+    ],
+    "equipment": "bodyweight",
+    "pattern": "push_vertical",
+    "mechanic": "compound",
+    "level": "advanced",
+    "tracking": "bodyweight",
+    "unilateral": false,
+    "cues": [
+      "Contra la pared, manos un poco más abiertas que los hombros.",
+      "Baja la cabeza al piso con control y empuja.",
+      "Antes, domina la lagartija en pica con los pies elevados."
+    ],
+    "avoid": [
+      "Dejarte caer sobre la cabeza.",
+      "Arquear mucho la espalda."
+    ]
+  },
+  {
+    "id": "band_pull_apart",
+    "kind": "exercise",
+    "since": 5,
+    "names": {
+      "es": "Separación de liga",
+      "en": "Band pull-apart"
+    },
+    "aliases": [
+      "pull apart",
+      "pull aparts",
+      "abrir la liga"
+    ],
+    "muscle": "shoulders",
+    "secondary": [
+      "traps",
+      "back"
+    ],
+    "regions": [
+      "pull"
+    ],
+    "joints": [
+      "shoulder"
+    ],
+    "equipment": "band",
+    "pattern": "isolation",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "bodyweight",
+    "unilateral": false,
+    "cues": [
+      "Brazos al frente, liga a la altura del pecho.",
+      "Ábrela hasta que toque el pecho, juntando las escápulas.",
+      "Muchas repeticiones ligeras: es salud de hombro."
+    ],
+    "avoid": [
+      "Encoger los hombros."
+    ]
+  },
+  {
+    "id": "shoulder_external_rotation",
+    "kind": "exercise",
+    "since": 5,
+    "names": {
+      "es": "Rotación externa de hombro",
+      "en": "Shoulder external rotation"
+    },
+    "aliases": [
+      "rotación externa",
+      "rotadores",
+      "manguito rotador",
+      "external rotation"
+    ],
+    "muscle": "shoulders",
+    "secondary": [],
+    "regions": [
+      "pull"
+    ],
+    "joints": [
+      "shoulder"
+    ],
+    "equipment": "cable",
+    "load": "per_side",
+    "pattern": "isolation",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": true,
+    "cues": [
+      "Codo pegado al costado, a 90 grados.",
+      "Gira el antebrazo hacia afuera sin despegar el codo.",
+      "Ligero: es un músculo chico."
+    ],
+    "avoid": [
+      "Usar mucho peso y compensar girando el torso."
+    ]
+  },
+  {
+    "id": "turkish_get_up",
+    "kind": "exercise",
+    "since": 5,
+    "names": {
+      "es": "Levantada turca",
+      "en": "Turkish get-up"
+    },
+    "aliases": [
+      "get up",
+      "turkish get up",
+      "levantamiento turco",
+      "TGU"
+    ],
+    "muscle": "shoulders",
+    "secondary": [
+      "abs",
+      "glutes",
+      "quads"
+    ],
+    "regions": [
+      "core",
+      "push",
+      "legs"
+    ],
+    "joints": [
+      "shoulder",
+      "wrist",
+      "hip",
+      "knee"
+    ],
+    "equipment": "kettlebell",
+    "pattern": "carry",
+    "mechanic": "compound",
+    "level": "advanced",
+    "tracking": "weight",
+    "unilateral": true,
+    "cues": [
+      "Del piso a de pie con la pesa siempre sobre el hombro y el brazo estirado.",
+      "No le quites la vista a la pesa.",
+      "Cada paso es una posición: hazlo lento."
+    ],
+    "avoid": [
+      "Apresurarlo.",
+      "Doblar el codo."
+    ]
+  },
+  {
+    "id": "battle_ropes",
+    "kind": "exercise",
+    "since": 5,
+    "names": {
+      "es": "Cuerdas de batalla",
+      "en": "Battle ropes"
+    },
+    "aliases": [
+      "battle rope",
+      "ondas con cuerda",
+      "cuerdas de combate"
+    ],
+    "muscle": "shoulders",
+    "secondary": [
+      "abs",
+      "forearms",
+      "back"
+    ],
+    "regions": [
+      "push",
+      "core",
+      "grip"
+    ],
+    "joints": [
+      "shoulder",
+      "hand"
+    ],
+    "equipment": "other",
+    "pattern": "power",
+    "mechanic": "compound",
+    "level": "beginner",
+    "tracking": "time",
+    "unilateral": false,
+    "cues": [
+      "Media sentadilla, espalda firme.",
+      "Ondas alternas o dobles, a ritmo constante.",
+      "Por tiempo: de 20 a 30 segundos fuertes."
+    ],
+    "avoid": [
+      "Redondear la espalda."
+    ]
+  },
+  {
+    "id": "diamond_push_up",
+    "kind": "exercise",
+    "since": 5,
+    "names": {
+      "es": "Lagartija diamante",
+      "en": "Diamond push-up"
+    },
+    "aliases": [
+      "lagartijas diamante",
+      "lagartija cerrada",
+      "flexión diamante",
+      "diamond push ups"
+    ],
+    "muscle": "triceps",
+    "secondary": [
+      "chest",
+      "shoulders",
+      "abs"
+    ],
+    "regions": [
+      "push",
+      "core"
+    ],
+    "joints": [
+      "elbow",
+      "shoulder",
+      "wrist"
+    ],
+    "equipment": "bodyweight",
+    "pattern": "push_horizontal",
+    "mechanic": "compound",
+    "level": "intermediate",
+    "tracking": "bodyweight",
+    "unilateral": false,
+    "cues": [
+      "Manos juntas bajo el pecho.",
+      "Codos pegados al cuerpo al bajar."
+    ],
+    "avoid": [
+      "Abrir los codos.",
+      "Dejar caer la cadera."
+    ]
+  },
+  {
+    "id": "cable_overhead_triceps_extension",
+    "kind": "exercise",
+    "since": 5,
+    "names": {
+      "es": "Extensión de tríceps sobre la cabeza en polea",
+      "en": "Cable overhead triceps extension"
+    },
+    "aliases": [
+      "tríceps sobre la cabeza en polea",
+      "extensión sobre la cabeza con cuerda",
+      "overhead cable extension"
+    ],
+    "muscle": "triceps",
+    "secondary": [],
+    "regions": [
+      "push"
+    ],
+    "joints": [
+      "elbow",
+      "shoulder"
+    ],
+    "equipment": "cable",
+    "pattern": "isolation",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "De espaldas a la polea, con la cuerda detrás de la cabeza.",
+      "Estira al frente y arriba con los codos quietos.",
+      "Regresa hasta el estirón."
+    ],
+    "avoid": [
+      "Abrir los codos.",
+      "Arquear la espalda."
+    ]
+  },
+  {
+    "id": "assisted_pull_up",
+    "kind": "exercise",
+    "since": 5,
+    "names": {
+      "es": "Dominada asistida",
+      "en": "Assisted pull-up"
+    },
+    "aliases": [
+      "dominadas asistidas",
+      "dominada con liga",
+      "dominadas con liga",
+      "assisted pull ups"
+    ],
+    "muscle": "back",
+    "secondary": [
+      "biceps",
+      "forearms"
+    ],
+    "regions": [
+      "pull",
+      "grip"
+    ],
+    "joints": [
+      "shoulder",
+      "elbow",
+      "hand"
+    ],
+    "equipment": "machine",
+    "pattern": "pull_vertical",
+    "mechanic": "compound",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "En máquina o con una liga en la barra.",
+      "El mismo recorrido que la dominada: de brazos estirados a barbilla arriba.",
+      "Quítale ayuda poco a poco."
+    ],
+    "avoid": [
+      "Quedarte para siempre con la misma ayuda."
+    ]
+  },
+  {
+    "id": "chest_supported_row",
+    "kind": "exercise",
+    "since": 5,
+    "names": {
+      "es": "Remo con pecho apoyado",
+      "en": "Chest-supported row"
+    },
+    "aliases": [
+      "remo en banco inclinado",
+      "remo apoyado",
+      "chest supported row",
+      "seal row"
+    ],
+    "muscle": "back",
+    "secondary": [
+      "biceps",
+      "traps",
+      "forearms"
+    ],
+    "regions": [
+      "pull"
+    ],
+    "joints": [
+      "elbow",
+      "shoulder"
+    ],
+    "equipment": "dumbbell",
+    "load": "per_hand",
+    "pattern": "pull_horizontal",
+    "mechanic": "compound",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Pecho contra un banco inclinado.",
+      "Jala los codos atrás y junta las escápulas.",
+      "No carga la espalda baja: útil si viene cansada."
+    ],
+    "avoid": [
+      "Despegar el pecho del banco."
+    ]
+  },
+  {
+    "id": "band_row",
+    "kind": "exercise",
+    "since": 5,
+    "names": {
+      "es": "Remo con liga",
+      "en": "Band row"
+    },
+    "aliases": [
+      "remo con banda",
+      "remo con liga sentado",
+      "banded row"
+    ],
+    "muscle": "back",
+    "secondary": [
+      "biceps",
+      "traps"
+    ],
+    "regions": [
+      "pull"
+    ],
+    "joints": [
+      "elbow",
+      "shoulder"
+    ],
+    "equipment": "band",
+    "pattern": "pull_horizontal",
+    "mechanic": "compound",
+    "level": "beginner",
+    "tracking": "bodyweight",
+    "unilateral": false,
+    "cues": [
+      "Liga fija a la altura del abdomen o en los pies.",
+      "Jala los codos atrás, pausa y regresa lento."
+    ],
+    "avoid": [
+      "Dejar que la liga te regrese de golpe."
+    ]
+  },
+  {
+    "id": "reverse_hyper",
+    "kind": "exercise",
+    "since": 5,
+    "names": {
+      "es": "Hiperextensión inversa",
+      "en": "Reverse hyperextension"
+    },
+    "aliases": [
+      "reverse hyper",
+      "hiper inversa",
+      "reverse hypers"
+    ],
+    "muscle": "lower_back",
+    "secondary": [
+      "glutes",
+      "hamstrings"
+    ],
+    "regions": [
+      "core",
+      "legs"
+    ],
+    "joints": [
+      "lower_back",
+      "hip"
+    ],
+    "equipment": "machine",
+    "pattern": "hinge",
+    "mechanic": "isolation",
+    "level": "intermediate",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Torso sobre el cojín, piernas colgando.",
+      "Sube las piernas hasta alinearlas con el torso, apretando el glúteo."
+    ],
+    "avoid": [
+      "Columpiar el peso."
+    ]
+  },
+  {
+    "id": "superman",
+    "kind": "exercise",
+    "since": 5,
+    "names": {
+      "es": "Superman",
+      "en": "Superman"
+    },
+    "aliases": [
+      "supermans",
+      "extensión de espalda en el piso"
+    ],
+    "muscle": "lower_back",
+    "secondary": [
+      "glutes"
+    ],
+    "regions": [
+      "core"
+    ],
+    "joints": [
+      "lower_back"
+    ],
+    "equipment": "bodyweight",
+    "pattern": "core",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "bodyweight",
+    "unilateral": false,
+    "cues": [
+      "Boca abajo, brazos al frente.",
+      "Despega brazos y piernas unos centímetros, aguanta dos segundos y baja."
+    ],
+    "avoid": [
+      "Jalar el cuello hacia atrás.",
+      "Subir de golpe."
+    ]
+  },
+  {
+    "id": "bird_dog",
+    "kind": "exercise",
+    "since": 5,
+    "names": {
+      "es": "Bird dog",
+      "en": "Bird dog"
+    },
+    "aliases": [
+      "perro de caza",
+      "perro pájaro",
+      "bird dogs"
+    ],
+    "muscle": "lower_back",
+    "secondary": [
+      "abs",
+      "glutes"
+    ],
+    "regions": [
+      "core"
+    ],
+    "joints": [
+      "lower_back",
+      "shoulder",
+      "hip"
+    ],
+    "equipment": "bodyweight",
+    "pattern": "core",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "bodyweight",
+    "unilateral": true,
+    "cues": [
+      "En cuatro puntos, estira un brazo y la pierna contraria.",
+      "La cadera no gira ni se cae: como si llevaras un vaso en la espalda.",
+      "Aguanta dos segundos y cambia."
+    ],
+    "avoid": [
+      "Arquear la espalda al subir la pierna."
+    ]
+  },
+  {
+    "id": "reverse_wrist_curl",
+    "kind": "exercise",
+    "since": 5,
+    "names": {
+      "es": "Extensión de muñeca",
+      "en": "Reverse wrist curl"
+    },
+    "aliases": [
+      "curl de muñeca invertido",
+      "extensiones de muñeca",
+      "reverse wrist curls"
+    ],
+    "muscle": "forearms",
+    "secondary": [],
+    "regions": [
+      "grip"
+    ],
+    "joints": [
+      "wrist"
+    ],
+    "equipment": "dumbbell",
+    "load": "per_hand",
+    "pattern": "isolation",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Antebrazos apoyados, palmas abajo.",
+      "Sube el dorso de la mano y baja lento.",
+      "Compensa todo el trabajo de agarre y cuida el codo."
+    ],
+    "avoid": [
+      "Cargarlo como el curl de muñeca."
+    ]
+  },
+  {
+    "id": "reverse_crunch",
+    "kind": "exercise",
+    "since": 5,
+    "names": {
+      "es": "Crunch inverso",
+      "en": "Reverse crunch"
+    },
+    "aliases": [
+      "abdominales inversos",
+      "crunch invertido",
+      "reverse crunches"
+    ],
+    "muscle": "abs",
+    "secondary": [],
+    "regions": [
+      "core"
+    ],
+    "joints": [
+      "lower_back"
+    ],
+    "equipment": "bodyweight",
+    "pattern": "core",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "bodyweight",
+    "unilateral": false,
+    "cues": [
+      "Boca arriba, rodillas flexionadas.",
+      "Despega la cadera del piso enrollando la pelvis hacia el pecho.",
+      "Baja lento."
+    ],
+    "avoid": [
+      "Columpiar las piernas."
+    ]
+  },
+  {
+    "id": "hanging_knee_raise",
+    "kind": "exercise",
+    "since": 5,
+    "names": {
+      "es": "Elevación de rodillas colgado",
+      "en": "Hanging knee raise"
+    },
+    "aliases": [
+      "rodillas al pecho colgado",
+      "elevaciones de rodillas",
+      "knee raises"
+    ],
+    "muscle": "abs",
+    "secondary": [
+      "forearms"
+    ],
+    "regions": [
+      "core",
+      "grip"
+    ],
+    "joints": [
+      "shoulder",
+      "hand"
+    ],
+    "equipment": "bodyweight",
+    "pattern": "core",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "bodyweight",
+    "unilateral": false,
+    "cues": [
+      "Colgado, sube las rodillas al pecho enrollando la cadera.",
+      "Baja sin columpiarte.",
+      "Es el paso previo a la elevación de piernas."
+    ],
+    "avoid": [
+      "Tomar vuelo."
+    ]
+  },
+  {
+    "id": "bicycle_crunch",
+    "kind": "exercise",
+    "since": 5,
+    "names": {
+      "es": "Crunch bicicleta",
+      "en": "Bicycle crunch"
+    },
+    "aliases": [
+      "abdominales de bicicleta",
+      "bicicletas en el piso",
+      "bicycle crunches"
+    ],
+    "muscle": "abs",
+    "secondary": [],
+    "regions": [
+      "core"
+    ],
+    "joints": [
+      "lower_back",
+      "neck"
+    ],
+    "equipment": "bodyweight",
+    "pattern": "core",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "bodyweight",
+    "unilateral": false,
+    "cues": [
+      "Lleva el hombro, no el codo, hacia la rodilla contraria.",
+      "Lento y con la espalda baja pegada al piso."
+    ],
+    "avoid": [
+      "Jalar el cuello.",
+      "Pedalear a toda velocidad."
+    ]
+  },
+  {
+    "id": "hollow_hold",
+    "kind": "exercise",
+    "since": 5,
+    "names": {
+      "es": "Posición hueca",
+      "en": "Hollow hold"
+    },
+    "aliases": [
+      "hollow",
+      "hollow body",
+      "banana",
+      "hueco"
+    ],
+    "muscle": "abs",
+    "secondary": [],
+    "regions": [
+      "core"
+    ],
+    "joints": [
+      "lower_back"
+    ],
+    "equipment": "bodyweight",
+    "pattern": "core",
+    "mechanic": "isolation",
+    "level": "intermediate",
+    "tracking": "time",
+    "unilateral": false,
+    "cues": [
+      "Boca arriba, con la espalda baja aplastando el piso.",
+      "Despega hombros y piernas, con los brazos atrás de la cabeza.",
+      "Si la espalda se despega, sube más las piernas."
+    ],
+    "avoid": [
+      "Aguantar con la espalda baja arqueada."
+    ]
+  },
+  {
+    "id": "wood_chop",
+    "kind": "exercise",
+    "since": 5,
+    "names": {
+      "es": "Leñador en polea",
+      "en": "Cable wood chop"
+    },
+    "aliases": [
+      "leñador",
+      "leñadores",
+      "woodchop",
+      "wood chops",
+      "giro en polea"
+    ],
+    "muscle": "abs",
+    "secondary": [
+      "shoulders",
+      "glutes"
+    ],
+    "regions": [
+      "core"
+    ],
+    "joints": [
+      "lower_back",
+      "shoulder",
+      "hip"
+    ],
+    "equipment": "cable",
+    "load": "per_side",
+    "pattern": "core",
+    "mechanic": "compound",
+    "level": "intermediate",
+    "tracking": "weight",
+    "unilateral": true,
+    "cues": [
+      "Jala en diagonal girando desde la cadera y pivoteando el pie de atrás.",
+      "Brazos casi rectos: la fuerza viene del tronco.",
+      "Es el mismo giro de un golpe o un derribo."
+    ],
+    "avoid": [
+      "Girar solo con los brazos.",
+      "Torcer la espalda baja con los pies clavados."
+    ]
+  },
+  {
+    "id": "mountain_climber",
+    "kind": "exercise",
+    "since": 5,
+    "names": {
+      "es": "Escaladores",
+      "en": "Mountain climbers"
+    },
+    "aliases": [
+      "escalador",
+      "mountain climber",
+      "escaladas"
+    ],
+    "muscle": "abs",
+    "secondary": [
+      "shoulders",
+      "quads"
+    ],
+    "regions": [
+      "core",
+      "legs"
+    ],
+    "joints": [
+      "shoulder",
+      "wrist",
+      "hip"
+    ],
+    "equipment": "bodyweight",
+    "pattern": "core",
+    "mechanic": "compound",
+    "level": "beginner",
+    "tracking": "time",
+    "unilateral": false,
+    "cues": [
+      "Posición de lagartija, hombros sobre las manos.",
+      "Lleva las rodillas al pecho alternando, con la cadera baja."
+    ],
+    "avoid": [
+      "Subir la cadera.",
+      "Rebotar sin control."
+    ]
+  },
+  {
+    "id": "v_up",
+    "kind": "exercise",
+    "since": 5,
+    "names": {
+      "es": "V-ups",
+      "en": "V-up"
+    },
+    "aliases": [
+      "navajas",
+      "abdominales en V",
+      "v ups",
+      "jackknife"
+    ],
+    "muscle": "abs",
+    "secondary": [],
+    "regions": [
+      "core"
+    ],
+    "joints": [
+      "lower_back",
+      "hip"
+    ],
+    "equipment": "bodyweight",
+    "pattern": "core",
+    "mechanic": "isolation",
+    "level": "intermediate",
+    "tracking": "bodyweight",
+    "unilateral": false,
+    "cues": [
+      "Boca arriba, estirado.",
+      "Sube piernas y torso a la vez hasta tocarte los pies.",
+      "Baja con control."
+    ],
+    "avoid": [
+      "Dejarte caer.",
+      "Jalar con el cuello."
+    ]
+  },
+  {
+    "id": "suitcase_carry",
+    "kind": "exercise",
+    "since": 5,
+    "names": {
+      "es": "Paseo de maleta",
+      "en": "Suitcase carry"
+    },
+    "aliases": [
+      "maleta",
+      "caminata con una mancuerna",
+      "suitcase walk"
+    ],
+    "muscle": "abs",
+    "secondary": [
+      "forearms",
+      "traps",
+      "glutes"
+    ],
+    "regions": [
+      "core",
+      "grip"
+    ],
+    "joints": [
+      "hand",
+      "lower_back",
+      "shoulder"
+    ],
+    "equipment": "dumbbell",
+    "load": "per_side",
+    "pattern": "carry",
+    "mechanic": "compound",
+    "level": "beginner",
+    "tracking": "time",
+    "unilateral": true,
+    "cues": [
+      "Una sola carga, en una mano.",
+      "Camina derecho, sin inclinarte hacia ningún lado.",
+      "Enseña al tronco a resistir que lo doblen."
+    ],
+    "avoid": [
+      "Inclinarte hacia el lado contrario para compensar."
+    ]
+  },
+  {
+    "id": "l_sit",
+    "kind": "exercise",
+    "since": 5,
+    "names": {
+      "es": "L-sit",
+      "en": "L-sit"
+    },
+    "aliases": [
+      "l sit",
+      "escuadra",
+      "sentada en L"
+    ],
+    "muscle": "abs",
+    "secondary": [
+      "triceps",
+      "shoulders",
+      "quads"
+    ],
+    "regions": [
+      "core",
+      "push"
+    ],
+    "joints": [
+      "shoulder",
+      "wrist",
+      "hip"
+    ],
+    "equipment": "bodyweight",
+    "pattern": "core",
+    "mechanic": "isolation",
+    "level": "advanced",
+    "tracking": "time",
+    "unilateral": false,
+    "cues": [
+      "Manos en paralelas o en el piso, brazos estirados y hombros abajo.",
+      "Piernas rectas al frente.",
+      "Empieza con las rodillas flexionadas."
+    ],
+    "avoid": [
+      "Hundirte entre los hombros."
+    ]
+  },
+  {
+    "id": "medicine_ball_slam",
+    "kind": "exercise",
+    "since": 5,
+    "names": {
+      "es": "Azote de balón medicinal",
+      "en": "Medicine ball slam"
+    },
+    "aliases": [
+      "azotes de balón",
+      "slam",
+      "slams",
+      "ball slam"
+    ],
+    "muscle": "abs",
+    "secondary": [
+      "back",
+      "shoulders",
+      "glutes"
+    ],
+    "regions": [
+      "core",
+      "pull"
+    ],
+    "joints": [
+      "shoulder",
+      "lower_back"
+    ],
+    "equipment": "medicine_ball",
+    "pattern": "power",
+    "mechanic": "compound",
+    "level": "beginner",
+    "tracking": "bodyweight",
+    "unilateral": false,
+    "cues": [
+      "Sube el balón sobre la cabeza y azótalo contra el piso con todo el cuerpo.",
+      "Recógelo con las piernas, no con la espalda.",
+      "Pocas repeticiones, todas a máxima intención."
+    ],
+    "avoid": [
+      "Redondear la espalda al recoger."
+    ]
+  },
+  {
+    "id": "rotational_ball_throw",
+    "kind": "exercise",
+    "since": 5,
+    "names": {
+      "es": "Lanzamiento rotacional de balón",
+      "en": "Rotational medicine ball throw"
+    },
+    "aliases": [
+      "lanzamiento rotacional",
+      "lanzamientos de balón",
+      "rotational throw",
+      "lanzamiento lateral"
+    ],
+    "muscle": "abs",
+    "secondary": [
+      "glutes",
+      "shoulders"
+    ],
+    "regions": [
+      "core"
+    ],
+    "joints": [
+      "lower_back",
+      "hip",
+      "shoulder"
+    ],
+    "equipment": "medicine_ball",
+    "pattern": "power",
+    "mechanic": "compound",
+    "level": "intermediate",
+    "tracking": "bodyweight",
+    "unilateral": true,
+    "cues": [
+      "De lado a la pared.",
+      "Gira desde la cadera y suelta el balón contra ella.",
+      "El pie de atrás pivotea, como en un golpe.",
+      "Pocas repeticiones, rápidas y con descanso."
+    ],
+    "avoid": [
+      "Lanzar solo con los brazos."
+    ]
+  },
+  {
+    "id": "bear_crawl",
+    "kind": "exercise",
+    "since": 5,
+    "names": {
+      "es": "Caminata de oso",
+      "en": "Bear crawl"
+    },
+    "aliases": [
+      "oso",
+      "gateo de oso",
+      "bear crawls"
+    ],
+    "muscle": "abs",
+    "secondary": [
+      "shoulders",
+      "quads"
+    ],
+    "regions": [
+      "core",
+      "push",
+      "legs"
+    ],
+    "joints": [
+      "shoulder",
+      "wrist",
+      "knee"
+    ],
+    "equipment": "bodyweight",
+    "pattern": "carry",
+    "mechanic": "compound",
+    "level": "beginner",
+    "tracking": "time",
+    "unilateral": false,
+    "cues": [
+      "En cuatro puntos, con las rodillas a un par de centímetros del piso.",
+      "Avanza mano y pie contrarios, con la espalda plana."
+    ],
+    "avoid": [
+      "Subir la cadera.",
+      "Avanzar con pasos largos y sin control."
+    ]
+  },
+  {
+    "id": "neck_isometric",
+    "kind": "exercise",
+    "since": 5,
+    "names": {
+      "es": "Isométrico de cuello",
+      "en": "Neck isometric"
+    },
+    "aliases": [
+      "isométricos de cuello",
+      "cuello isométrico",
+      "neck isometrics"
+    ],
+    "muscle": "neck",
+    "secondary": [
+      "traps"
+    ],
+    "regions": [
+      "neck"
+    ],
+    "joints": [
+      "neck"
+    ],
+    "equipment": "bodyweight",
+    "pattern": "isolation",
+    "mechanic": "isolation",
+    "level": "beginner",
+    "tracking": "time",
+    "unilateral": false,
+    "cues": [
+      "Empuja la cabeza contra tu mano (al frente, atrás y a cada lado) sin que se mueva.",
+      "Fuerza media, de 10 a 15 segundos por lado.",
+      "Es el comienzo seguro para fortalecer el cuello."
+    ],
+    "avoid": [
+      "Empujar con todo desde el primer día."
+    ]
+  },
+  {
+    "id": "power_clean",
+    "kind": "exercise",
+    "since": 5,
+    "names": {
+      "es": "Cargada de potencia",
+      "en": "Power clean"
+    },
+    "aliases": [
+      "cargada",
+      "cargadas",
+      "clean",
+      "cleans",
+      "power cleans"
+    ],
+    "muscle": "glutes",
+    "secondary": [
+      "hamstrings",
+      "quads",
+      "traps",
+      "back",
+      "forearms"
+    ],
+    "regions": [
+      "legs",
+      "pull",
+      "grip"
+    ],
+    "joints": [
+      "lower_back",
+      "hip",
+      "knee",
+      "wrist",
+      "shoulder"
+    ],
+    "equipment": "barbell",
+    "pattern": "power",
+    "mechanic": "compound",
+    "level": "advanced",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "Del piso a los hombros en un solo jalón.",
+      "Brazos largos hasta que la cadera termine de extenderse.",
+      "Luego mete los codos rápido.",
+      "Pocas repeticiones por serie. La técnica se aprende con alguien que sepa."
+    ],
+    "avoid": [
+      "Jalar con los brazos desde el piso.",
+      "Recibirla con los codos abajo."
+    ]
+  },
+  {
+    "id": "kettlebell_clean_press",
+    "kind": "exercise",
+    "since": 5,
+    "names": {
+      "es": "Cargada y press con pesa rusa",
+      "en": "Kettlebell clean and press"
+    },
+    "aliases": [
+      "clean and press",
+      "cargada y press",
+      "clean y press con pesa"
+    ],
+    "muscle": "shoulders",
+    "secondary": [
+      "glutes",
+      "triceps",
+      "abs",
+      "forearms"
+    ],
+    "regions": [
+      "push",
+      "legs",
+      "core",
+      "grip"
+    ],
+    "joints": [
+      "shoulder",
+      "elbow",
+      "wrist",
+      "lower_back"
+    ],
+    "equipment": "kettlebell",
+    "load": "per_side",
+    "pattern": "power",
+    "mechanic": "compound",
+    "level": "intermediate",
+    "tracking": "weight",
+    "unilateral": true,
+    "cues": [
+      "Lleva la pesa al hombro con un golpe de cadera, pegada al cuerpo.",
+      "Desde ahí, empuja arriba con el abdomen firme."
+    ],
+    "avoid": [
+      "Dejar que la pesa te golpee el antebrazo: debe girar alrededor de la mano."
+    ]
+  },
+  {
+    "id": "burpee",
+    "kind": "exercise",
+    "since": 5,
+    "names": {
+      "es": "Burpees",
+      "en": "Burpee"
+    },
+    "aliases": [
+      "burpis",
+      "burpee con salto"
+    ],
+    "muscle": "chest",
+    "secondary": [
+      "quads",
+      "shoulders",
+      "abs",
+      "triceps"
+    ],
+    "regions": [
+      "push",
+      "legs",
+      "core"
+    ],
+    "joints": [
+      "shoulder",
+      "wrist",
+      "knee",
+      "lower_back"
+    ],
+    "equipment": "bodyweight",
+    "pattern": "power",
+    "mechanic": "compound",
+    "level": "beginner",
+    "tracking": "bodyweight",
+    "unilateral": false,
+    "cues": [
+      "Al piso, pecho abajo, arriba y salto.",
+      "A ritmo constante: que la décima se vea como la primera."
+    ],
+    "avoid": [
+      "Hundir la espalda baja al caer."
+    ]
+  },
+  {
+    "id": "landmine_rotation",
+    "kind": "exercise",
+    "since": 6,
+    "names": {
+      "es": "Rotación en landmine",
+      "en": "Landmine rotation"
+    },
+    "aliases": [
+      "landmine rotation",
+      "rotacion en landmine",
+      "rotación con barra en esquina",
+      "landmine giro",
+      "giro con landmine"
+    ],
+    "muscle": "abs",
+    "secondary": [
+      "shoulders",
+      "glutes"
+    ],
+    "regions": [
+      "core"
+    ],
+    "joints": [
+      "lower_back",
+      "shoulder",
+      "hip"
+    ],
+    "equipment": "barbell",
+    "pattern": "core",
+    "mechanic": "compound",
+    "level": "intermediate",
+    "tracking": "weight",
+    "unilateral": false,
+    "cues": [
+      "La punta de la barra en una esquina o en su soporte; tú sostienes el otro extremo arriba con los brazos largos.",
+      "Gira desde los pies y la cadera, no solo con los brazos: es el giro de una barrida.",
+      "Lleva la barra de un lado al otro, controlada."
+    ],
+    "avoid": [
+      "Torcer la espalda baja sin girar la cadera.",
+      "Doblar los brazos para moverla."
+    ]
+  },
+  {
+    "id": "sled_drag",
+    "kind": "exercise",
+    "since": 6,
+    "names": {
+      "es": "Arrastre de trineo hacia atrás",
+      "en": "Backward sled drag"
+    },
+    "aliases": [
+      "sled drag",
+      "arrastre de trineo",
+      "jalar el trineo",
+      "trineo hacia atras",
+      "caminar hacia atrás con trineo"
+    ],
+    "muscle": "quads",
+    "secondary": [
+      "calves",
+      "glutes"
+    ],
+    "regions": [
+      "legs",
+      "grip"
+    ],
+    "joints": [
+      "knee",
+      "ankle"
+    ],
+    "equipment": "other",
+    "pattern": "carry",
+    "mechanic": "compound",
+    "level": "beginner",
+    "tracking": "time",
+    "unilateral": false,
+    "cues": [
+      "Toma las correas con los brazos largos y camina hacia atrás.",
+      "Pasos cortos, empujando con la punta del pie y la rodilla hacia adelante.",
+      "Casi no deja dolor muscular: sirve para cuidar las rodillas y cerca del combate."
+    ],
+    "avoid": [
+      "Inclinarte hacia atrás y jalar con la espalda.",
+      "Dar pasos largos."
+    ]
+  },
+  {
+    "id": "toes_to_bar",
+    "kind": "exercise",
+    "since": 6,
+    "names": {
+      "es": "Pies a la barra",
+      "en": "Toes to bar"
+    },
+    "aliases": [
+      "toes to bar",
+      "toes-to-bar",
+      "pies a la barra",
+      "puntas a la barra",
+      "t2b"
+    ],
+    "muscle": "abs",
+    "secondary": [
+      "forearms",
+      "back"
+    ],
+    "regions": [
+      "core",
+      "grip"
+    ],
+    "joints": [
+      "shoulder",
+      "hand",
+      "hip"
+    ],
+    "equipment": "bodyweight",
+    "pattern": "core",
+    "mechanic": "compound",
+    "level": "advanced",
+    "tracking": "bodyweight",
+    "unilateral": false,
+    "cues": [
+      "Colgado de la barra, con los brazos firmes y los hombros activos.",
+      "Sube los pies hasta tocar la barra redondeando la espalda baja.",
+      "Baja controlado, sin columpiarte."
+    ],
+    "avoid": [
+      "Agarrar impulso con un columpio.",
+      "Soltar los hombros al colgar."
+    ]
+  },
+  {
+    "id": "reverse_nordic",
+    "kind": "exercise",
+    "since": 6,
+    "names": {
+      "es": "Nórdico inverso",
+      "en": "Reverse Nordic"
+    },
+    "aliases": [
+      "reverse nordic",
+      "nordico inverso",
+      "nórdico al revés",
+      "reverse nordics"
+    ],
+    "muscle": "quads",
+    "secondary": [
+      "abs"
+    ],
+    "regions": [
+      "legs"
+    ],
+    "joints": [
+      "knee"
+    ],
+    "equipment": "bodyweight",
+    "pattern": "isolation",
+    "mechanic": "isolation",
+    "level": "intermediate",
+    "tracking": "bodyweight",
+    "unilateral": false,
+    "cues": [
+      "De rodillas, con el cuerpo recto de las rodillas a la cabeza.",
+      "Inclínate hacia atrás despacio sin doblar la cadera.",
+      "Regresa con los cuádriceps; empieza con poco recorrido."
+    ],
+    "avoid": [
+      "Doblar la cadera para hacerlo más fácil.",
+      "Bajar más de lo que puedes controlar."
+    ]
+  },
+  {
+    "id": "zercher_carry",
+    "kind": "exercise",
+    "since": 6,
+    "names": {
+      "es": "Caminata Zercher",
+      "en": "Zercher carry"
+    },
+    "aliases": [
+      "zercher carry",
+      "caminata zercher",
+      "zercher caminando",
+      "cargar zercher"
+    ],
+    "muscle": "abs",
+    "secondary": [
+      "back",
+      "biceps",
+      "quads"
+    ],
+    "regions": [
+      "core",
+      "pull"
+    ],
+    "joints": [
+      "elbow",
+      "lower_back"
+    ],
+    "equipment": "barbell",
+    "pattern": "carry",
+    "mechanic": "compound",
+    "level": "intermediate",
+    "tracking": "time",
+    "unilateral": false,
+    "cues": [
+      "La barra en el pliegue de los codos, abrazada contra el pecho.",
+      "Camina derecho con el abdomen firme, como si cargaras a tu rival.",
+      "Ponle una funda o una toalla a la barra si te lastima los brazos."
+    ],
+    "avoid": [
+      "Encorvarte hacia adelante.",
+      "Aflojar el abrazo y dejar que la barra baje."
+    ]
+  },
+  {
+    "id": "bear_hug_carry",
+    "kind": "exercise",
+    "since": 6,
+    "names": {
+      "es": "Caminata abrazando un costal",
+      "en": "Bear hug carry"
+    },
+    "aliases": [
+      "bear hug carry",
+      "abrazo de oso",
+      "caminata con costal",
+      "costal abrazado",
+      "sandbag carry"
+    ],
+    "muscle": "abs",
+    "secondary": [
+      "back",
+      "biceps",
+      "forearms"
+    ],
+    "regions": [
+      "core",
+      "pull",
+      "grip"
+    ],
+    "joints": [
+      "lower_back",
+      "elbow"
+    ],
+    "equipment": "other",
+    "pattern": "carry",
+    "mechanic": "compound",
+    "level": "beginner",
+    "tracking": "time",
+    "unilateral": false,
+    "cues": [
+      "Abraza un costal o saco de arena pesado contra el pecho.",
+      "Camina derecho y aprieta como si controlaras a tu rival.",
+      "Por tiempo o por distancia."
+    ],
+    "avoid": [
+      "Inclinarte hacia atrás y cargarlo con la espalda baja."
+    ]
+  },
+  {
+    "id": "lateral_lunge",
+    "kind": "exercise",
+    "since": 6,
+    "names": {
+      "es": "Zancada lateral",
+      "en": "Lateral lunge"
+    },
+    "aliases": [
+      "lateral lunge",
+      "zancada lateral",
+      "desplante lateral",
+      "side lunge",
+      "lunge lateral"
+    ],
+    "muscle": "adductors",
+    "secondary": [
+      "quads",
+      "glutes"
+    ],
+    "regions": [
+      "legs"
+    ],
+    "joints": [
+      "knee",
+      "hip"
+    ],
+    "equipment": "dumbbell",
+    "load": "total",
+    "pattern": "lunge",
+    "mechanic": "compound",
+    "level": "beginner",
+    "tracking": "weight",
+    "unilateral": true,
+    "cues": [
+      "Da un paso grande hacia un lado y siéntate sobre esa pierna, con la mancuerna al pecho.",
+      "La otra pierna queda estirada: ahí trabaja el aductor.",
+      "Empuja con el talón para volver al centro."
+    ],
+    "avoid": [
+      "Que la rodilla se vaya hacia adentro.",
+      "Levantar el talón de la pierna que trabaja."
+    ]
+  }
+]

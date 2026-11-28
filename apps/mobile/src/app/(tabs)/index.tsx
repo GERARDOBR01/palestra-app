@@ -1,0 +1,704 @@
+// Hoy: qué toca hoy y un botón para empezar. Nada más compite con eso (decisiones 0014 y 0015): arriba la semana en sellos,
+// lo pendiente solo si hay algo, la persona del día y su botón. Deslizarla recorre las otras opciones.
+// Cómo llegas y «Me duele», a un toque: lo que duele sale de la rutina al momento (decisión 0017). Si hoy es distinto,
+// el entrenador. El detalle de los dolores y el próximo jiu jitsu viven en Tú.
+// Las reglas deciden (packages/core): aquí solo se pintan. Funciona sin señal con lo último guardado y lo del buzón.
+import type { Joint } from '@palestra/catalog';
+import {
+  activityTitle,
+  addDays,
+  bjjDefaults,
+  bjjToConfirm,
+  BJJ_KIND_NAME,
+  capitalize,
+  closingLine,
+  dateOf,
+  exerciseList,
+  FOCUS,
+  healthNotice,
+  isMatDay,
+  JOINT,
+  localDate,
+  longDate,
+  matDays,
+  energyFromBody,
+  matReminder,
+  nearness,
+  parseBjjNote,
+  nextInPlan,
+  progressOf,
+  recommend,
+  sessionFocus,
+  weekStamps,
+  withPlan,
+  type Activity,
+  type Belt,
+  type DayOption,
+  type DayStamp as Day,
+  type Draft,
+  type Energy,
+} from '@palestra/core';
+import { randomUUID } from 'expo-crypto';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { Pressable, RefreshControl, ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { DayStamp } from '@/components/DayStamp';
+import { Disc } from '@/components/Disc';
+import { Icon } from '@/components/Icon';
+import { Persona } from '@/components/Persona';
+import { useTabRoom } from '@/components/TabBar';
+import { ask, BottomSheet, Button, Card, Group, LinkRow, Muted, SelectList, StatusBand, Toggles } from '@/components/ui';
+import { FIGURE_BOX, type Pose } from '@/figures';
+import { ENERGY } from '@/lib/profile-options';
+import { putPain } from '@/lib/pains';
+import { useCached } from '@/lib/cache';
+import { dayKey, readDraft } from '@/lib/draft';
+import { dayContext, fetchDay, toLogged, withPending, type PainRow, type PendingParse } from '@/lib/history';
+import { readBody } from '@/lib/health';
+import { useOutbox } from '@/lib/outbox';
+import { readPrefs, useArt, usePrefs, WELCOME_VERSION } from '@/lib/prefs';
+import { useSession } from '@/lib/session';
+import { useTemplates } from '@/lib/templates';
+import { describe, type Upload } from '@/lib/upload-steps';
+import { useUploads } from '@/lib/uploads';
+import { makeStyles, space, toneOf, type, useTheme, type Tone } from '@/theme';
+
+/** La hora de un día local como ISO, para anotar algo de ayer sin hora. */
+function atLocal(date: string, hour: number): string {
+  const [y, m, d] = date.split('-').map(Number) as [number, number, number];
+  return new Date(y, m - 1, d, hour).toISOString();
+}
+
+export default function Hoy() {
+  const styles = useStyles();
+  const { color, scheme } = useTheme();
+  const insets = useSafeAreaInsets();
+  const room = useTabRoom();
+  const userId = useSession().session?.user.id;
+  const { pending: queue, finished, retryNow, retry, discard } = useUploads();
+  const outbox = useOutbox();
+  const [refreshing, setRefreshing] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
+  const [draft, setDraft] = useState<Draft | null>(null);
+  const [pick, setPick] = useState(0);
+  const routines = useTemplates();
+  const reloadRoutines = routines.reload;
+  // Tus preferencias se leen al volver: la bienvenida o Tú las pudieron cambiar.
+  const [prefs, change] = usePrefs();
+  const [mine, setMine] = useState(prefs);
+
+  // Lo último que se supo se pinta al instante, aunque no haya señal; lo nuevo llega por detrás.
+  const day = useCached(userId ? dayKey(userId) : null, fetchDay);
+  const load = day.reload;
+  const uploading = queue.filter((u) => u.failed_at === null);
+  const stuck = queue.filter((u) => u.failed_at !== null);
+
+  // Al volver a esta pantalla, cuando un audio termina de procesarse o cuando algo del buzón llega a la nube.
+  useFocusEffect(
+    useCallback(() => {
+      setNow(Date.now());
+      if (userId) setDraft(readDraft(userId));
+      if (userId) {
+        const p = readPrefs(userId);
+        setMine(p);
+        // La primera vez, o si la bienvenida cambió desde la que viste: para saber cómo entrenas.
+        if (!p.onboarded || p.welcome < WELCOME_VERSION) router.push('/bienvenida');
+      }
+      reloadRoutines();
+      if (finished >= 0 && outbox.delivered >= 0) load();
+    }, [load, finished, outbox.delivered, userId, reloadRoutines]),
+  );
+  // Para que «reintento en 30 s» avance solo.
+  useEffect(() => {
+    if (!uploading.length) return;
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [uploading.length]);
+
+  async function refresh() {
+    setRefreshing(true);
+    retryNow();
+    await load();
+    setRefreshing(false);
+  }
+
+  const today = localDate(new Date(now));
+  // Tu sueño y tu pulso (Health Connect), si lo conectaste en Tú: llenan «Cómo llegas» si no lo dijiste tú.
+  const [body, setBody] = useState<{ energy: Energy; reason: string } | null>(null);
+  useEffect(() => {
+    let off = false;
+    (mine.health ? readBody(today) : Promise.resolve(null)).then((b) => !off && setBody(b ? energyFromBody(b) : null));
+    return () => {
+      off = true;
+    };
+  }, [mine.health, today]);
+  const data = useMemo(() => (day.data ? withPending(day.data, outbox.entries) : null), [day.data, outbox.entries]);
+  // Tus días fijos de jiu jitsu cuentan como el próximo, salvo que marques otro a mano.
+  const ctx = useMemo(() => {
+    if (!data) return null;
+    // Y tus días de gym (bienvenida o Tú): un día que no es de gym va a descanso.
+    const base = dayContext(data, new Date(now), { schedule: mine.bjj, answered: mine.bjjAnswered });
+    // Lo que tú digas manda; si no dijiste nada, lo que dice tu cuerpo.
+    return { ...base, energy: base.energy ?? body?.energy ?? null, gymDays: mine.gymDays };
+  }, [data, now, mine.bjj, mine.bjjAnswered, mine.gymDays, body]);
+  const bodySays = body && !data?.energy[today] ? body : null;
+  // Si tienes rutinas en tu plan, la que sigue toma el lugar del gym (decisión 0018).
+  const options = useMemo(() => (ctx ? withPlan(recommend(ctx), nextInPlan(routines.templates, ctx.pains), ctx.pains) : []), [ctx, routines.templates]);
+  const notice = ctx ? healthNotice({ activities: ctx.activities, pains: ctx.pains, today }) : null;
+  const askBjj = ctx ? bjjToConfirm(ctx.nextBjj, ctx.activities, today) : null;
+  const doneToday = ctx?.activities.filter((a) => dateOf(a) === today) ?? [];
+  // Ya fuiste a jiu jitsu y quieres gym también: solo las opciones de gym (vienen suaves, ver recommend).
+  const [alsoGym, setAlsoGym] = useState(false);
+  const gymOptions = options.filter((o) => o.focus);
+  const shownOptions = alsoGym ? gymOptions : options;
+  const shown = shownOptions.length ? shownOptions[pick % shownOptions.length]! : null;
+  const matDay = !!ctx && isMatDay(ctx.nextBjj, ctx.activities, today);
+  const toReview = data?.toReview ?? [];
+
+  const plan = { nextBjj: ctx?.nextBjj ?? null, schedule: mine.bjj };
+  const near = ctx ? nearness(today, matDays(ctx.activities, plan, today, addDays(today, -2), addDays(today, 2))) : 0.5;
+  const tone = toneOf(near, scheme);
+  // Lo que te falta mejorar en el tapete, el día de tu clase y el día antes (core/bjjlog.ts).
+  const reminder = ctx ? matReminder(ctx.activities, plan, today) : null;
+
+  function answerBjj(went: boolean) {
+    if (!askBjj) return;
+    if (went) {
+      const d = bjjDefaults(askBjj.kind);
+      const id = randomUUID();
+      outbox.put('bjj_session', `bjj:${id}`, {
+        id,
+        performed_at: atLocal(askBjj.date, 20),
+        kind: askBjj.kind,
+        duration_min: d.minutes,
+        rpe: d.rpe,
+        note: null,
+      });
+    }
+    outbox.put('next_bjj', 'next_bjj', { next_bjj_on: null, next_bjj_kind: null });
+    // Si era de tus días fijos, ya no se vuelve a preguntar.
+    change({ bjjAnswered: askBjj.date });
+    setMine((p) => ({ ...p, bjjAnswered: askBjj.date }));
+  }
+
+  const finishedToday = !draft && doneToday.length > 0 && !!data && !alsoGym;
+
+  return (
+    <View style={styles.screen}>
+      <ScrollView
+        contentContainerStyle={[styles.content, { paddingTop: insets.top + space.lg, paddingBottom: room }]}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={color.accent} colors={[color.accent]} progressViewOffset={insets.top} />}
+      >
+        <View style={styles.head}>
+          <Text style={styles.date}>{capitalize(longDate(today))}</Text>
+          <Text accessibilityRole="header" style={styles.large}>
+            {finishedToday ? 'Listo' : 'Hoy'}
+          </Text>
+          <Week days={weekStamps(ctx?.activities ?? [], plan, today)} />
+        </View>
+
+        <View style={styles.status}>
+          {day.offline && <Muted>Sin conexión: ves lo último que se guardó.</Muted>}
+          {day.error && <Text style={styles.error}>{day.error}</Text>}
+          {stuck.length > 0 && <Stuck item={stuck[0]!} more={stuck.length - 1} now={now} onRetry={retry} onDiscard={discard} />}
+          {outbox.failed.length > 0 && (
+            <Card>
+              <Text style={styles.cardTitle}>No se pudo guardar algo</Text>
+              <Muted>{outbox.failed[0]!.last_error ?? 'La nube no lo aceptó.'}</Muted>
+              <View style={styles.actions}>
+                <Button label="Reintentar" onPress={() => outbox.retry(outbox.failed[0]!.id)} style={styles.small} />
+                <Button variant="secondary" label="Descartar" onPress={() => outbox.discard(outbox.failed[0]!.id)} style={styles.small} />
+              </View>
+            </Card>
+          )}
+          {toReview.length > 0 ? (
+            <Review items={toReview} alsoUploading={uploading.length > 0} />
+          ) : uploading.length > 0 ? (
+            <Card>
+              <Text style={styles.cardTitle}>{uploading[0]!.step === 'parse' ? 'Escuchando tu nota' : 'Guardando tu nota'}</Text>
+              <Muted>{uploading[0]!.last_error ? describe(uploading[0]!, now) : 'Puedes cerrar la app: el audio ya está guardado en el teléfono.'}</Muted>
+              {uploading[0]!.last_error && <Button variant="secondary" label="Reintentar ahora" onPress={retryNow} style={styles.small} />}
+            </Card>
+          ) : null}
+          {askBjj && (
+            <Card>
+              <Text style={styles.cardTitle}>{capitalize(askBjj.question)}</Text>
+              <Muted>{capitalize(BJJ_KIND_NAME[askBjj.kind])}. Se anota con lo típico; lo corriges en Diario.</Muted>
+              <View style={styles.actions}>
+                <Button label="Sí" tone={toneOf(1, scheme)} onPress={() => answerBjj(true)} style={styles.small} />
+                <Button variant="secondary" label="No fui" onPress={() => answerBjj(false)} style={styles.small} />
+              </View>
+            </Card>
+          )}
+        </View>
+
+        {draft ? (
+          <InProgress draft={draft} tone={tone} />
+        ) : finishedToday ? (
+          <Finished
+            done={doneToday}
+            closing={closingLine(data.gym.map(toLogged))}
+            exercises={exerciseList(data.gym.filter((g) => localDate(new Date(g.performed_at)) === today).flatMap((g) => g.gym_exercises.map((e) => e.exercise_id)))}
+            tone={tone}
+            belt={mine.belt}
+            reminder={reminder}
+            // Hay quien hace técnica en la mañana y pesas en la tarde: el gym sigue a un toque, en suave.
+            onGym={
+              !doneToday.some((a) => a.type === 'gym') && gymOptions.length > 0
+                ? () => {
+                    setPick(0);
+                    setAlsoGym(true);
+                  }
+                : null
+            }
+          />
+        ) : shown ? (
+          <Today
+            options={shownOptions}
+            at={pick % shownOptions.length}
+            onAt={setPick}
+            matDay={matDay && !alsoGym}
+            near={near}
+            belt={mine.belt}
+            notice={notice}
+            reminder={reminder}
+            sheet={mine.mode === 'sheet'}
+            energy={data?.energy[today] ?? bodySays?.energy ?? null}
+            bodyNote={bodySays?.reason ?? null}
+            onEnergy={(e) => {
+              outbox.put('checkin', `checkin:${today}`, { day: today, energy: e });
+              setPick(0);
+            }}
+            pains={data?.pains ?? []}
+            onPain={(joint, on) => {
+              // «Duele» aparta lo que carga esa zona; la recomendación se rehace con el buzón encima, al momento.
+              putPain(outbox.put, data?.pains.find((p) => p.joint === joint), joint, on ? 2 : 0, today);
+              setPick(0);
+            }}
+          />
+        ) : null}
+
+        {!draft && (
+          <View style={styles.routines}>
+            <Group style={styles.routineGroup}>
+              <LinkRow
+                label="Tus rutinas"
+                value={routineCount(routines.templates.filter((t) => t.in_plan).length, routines.templates.length)}
+                onPress={() => router.push('/rutinas')}
+              />
+            </Group>
+          </View>
+        )}
+      </ScrollView>
+      <StatusBand color={color.bg} />
+    </View>
+  );
+}
+
+/** El ancho de la persona: lo que dé la pantalla sin que el botón principal se vaya debajo de la barra. */
+function useHero(extra = 0) {
+  const { width, height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  // Lo demás de Hoy: encabezado y semana, textos, botones y barra (`extra`: lo del tapete, si sale).
+  const room = height - insets.top - insets.bottom - 540 - extra;
+  const tall = Math.max(190, Math.min((width * FIGURE_BOX.height) / FIGURE_BOX.width, room));
+  return { page: width, tall, wide: (tall * FIGURE_BOX.width) / FIGURE_BOX.height };
+}
+
+const JOINTS = Object.keys(JOINT) as Joint[];
+
+/** «3 en tu plan», «2 guardadas» o «Arma la tuya». */
+const routineCount = (inPlan: number, all: number) =>
+  inPlan ? `${inPlan} en tu plan` : all ? `${all} ${all === 1 ? 'guardada' : 'guardadas'}` : 'Arma la tuya';
+
+/** La pose de una opción. En día de jiu jitsu, el «descanso» son los dos agarrados. */
+const poseOf = (o: DayOption, matDay: boolean): Pose => o.focus ?? (matDay ? 'bjj' : 'rest');
+
+/**
+ * Lo que toca hoy: la persona, el título, por qué, y el botón para empezar. Deslizar (o tocar los puntos) recorre las
+ * demás opciones. El aviso de salud (si hay) va como una razón más.
+ */
+function Today({
+  options,
+  at,
+  onAt,
+  matDay,
+  near,
+  belt,
+  notice,
+  reminder,
+  bodyNote,
+  sheet,
+  energy,
+  onEnergy,
+  pains,
+  onPain,
+}: {
+  options: DayOption[];
+  at: number;
+  onAt: (n: number) => void;
+  matDay: boolean;
+  near: number;
+  belt: Belt;
+  notice: string | null;
+  /** Lo de la próxima en el tapete, hoy o mañana. */
+  reminder: Reminder | null;
+  /** Lo que dice tu cuerpo (Health Connect), si no dijiste cómo llegas. */
+  bodyNote: string | null;
+  sheet: boolean;
+  /** Cómo llegas hoy, si ya lo dijiste. Opcional: sin tocarlo, «normal». */
+  energy: Energy | null;
+  onEnergy: (e: Energy) => void;
+  /** Lo que duele ahora (con el buzón encima). */
+  pains: PainRow[];
+  onPain: (joint: Joint, on: boolean) => void;
+}) {
+  const styles = useStyles();
+  const { scheme } = useTheme();
+  const hero = useHero((reminder ? 52 : 0) + (bodyNote ? 52 : 0));
+  const pager = useRef<ComponentRef<typeof ScrollView>>(null);
+  const [asking, setAsking] = useState(false);
+  const [hurting, setHurting] = useState(false);
+  // Solo «Duele» o «Fuerte» apartan ejercicios; una molestia se ve en Dolores.
+  const hurt = pains.filter((p) => p.level >= 2).map((p) => p.joint);
+  // Sin `hurt[0]!`: el compilador de React puede evaluarlo antes de la condición (ya tumbó Diario una vez).
+  const firstHurt: Joint | undefined = hurt[0];
+  const hurtLabel = hurt.length > 1 ? `${hurt.length} zonas` : firstHurt ? capitalize(JOINT[firstHurt].name) : 'Me duele';
+  const option = options[at]!;
+  const pose = poseOf(option, matDay);
+  const tone = toneOf(near, scheme);
+  const label = option.kind === 'rest' ? 'Hoy' : option.kind === 'light' ? 'Hoy toca, suave' : 'Hoy toca';
+
+  // Si cambia lo que toca (cómo llegas, algo nuevo anotado), la persona vuelve a la primera.
+  useEffect(() => {
+    pager.current?.scrollTo({ x: at * hero.page, animated: true });
+  }, [at, hero.page]);
+
+  return (
+    <View>
+      <ScrollView
+        ref={pager}
+        horizontal
+        pagingEnabled
+        showsHorizontalScrollIndicator={false}
+        scrollEnabled={options.length > 1}
+        onMomentumScrollEnd={(e) => onAt(Math.max(0, Math.min(options.length - 1, Math.round(e.nativeEvent.contentOffset.x / hero.page))))}
+      >
+        {options.map((o) => (
+          <View key={o.template ?? o.focus ?? 'descanso'} style={[styles.page, { width: hero.page }]}>
+            <Persona pose={poseOf(o, matDay)} tone={o.kind === 'rest' && !matDay ? toneOf(near, scheme, 'rest') : tone} width={hero.wide} belt={belt} />
+          </View>
+        ))}
+      </ScrollView>
+
+      <View style={styles.side}>
+        <View style={styles.labelRow}>
+          <Text style={[styles.label, { color: tone.text }]}>{label}</Text>
+          {options.length > 1 && (
+            <Pressable accessibilityRole="button" accessibilityLabel="Otra opción" hitSlop={20} onPress={() => onAt((at + 1) % options.length)} style={styles.dots}>
+              {options.map((o, k) => (
+                <View key={o.template ?? o.focus ?? 'descanso'} style={[styles.dot, k === at && styles.dotOn]} />
+              ))}
+            </Pressable>
+          )}
+        </View>
+        <Text accessibilityRole="header" style={styles.title}>
+          {pose === 'bjj' ? 'Jiu jitsu' : option.title}
+        </Text>
+        {option.reasons.length > 0 && <Text style={styles.reason}>{option.reasons.join(' ')}</Text>}
+        {notice && <Text style={styles.notice}>{notice}</Text>}
+        {bodyNote && <MatNote label="Según Health Connect" text={bodyNote} tone={tone} />}
+        {reminder && <MatNote label={reminder.when === 'today' ? 'Hoy en el tapete' : 'Mañana en el tapete'} text={reminder.text} tone={tone} />}
+
+        <View style={styles.todayActions}>
+          {option.focus ? (
+            <Button
+              label={sheet ? 'Ver la hoja' : 'Empezar entreno'}
+              tone={tone}
+              onPress={() =>
+                router.push({
+                  pathname: '/entreno',
+                  params: option.template
+                    ? { rutina: option.template, suave: option.kind === 'light' ? '1' : '0' }
+                    : { focus: option.focus ?? 'push', suave: option.kind === 'light' ? '1' : '0' },
+                })
+              }
+            />
+          ) : pose === 'bjj' ? (
+            <Button label="Anotar jiu jitsu" tone={tone} onPress={() => router.push({ pathname: '/jiu-jitsu', params: { modo: 'anotar' } })} />
+          ) : null}
+          <View style={styles.pills}>
+            {/* Un toque, opcional: cansado hace el día suave (recommend). Como el «readiness» de JuggernautAI, sin cuestionario. */}
+            <Button
+              variant="secondary"
+              icon="updown"
+              label={energy ? `Llegas ${ENERGY.find((e) => e.value === energy)!.label.toLowerCase()}` : 'Cómo llegas'}
+              onPress={() => setAsking(true)}
+              style={styles.pill}
+            />
+            {/* Me duele: un toque y lo que carga esa zona sale de la rutina. Lo que define a Palestra. */}
+            <Button
+              variant="secondary"
+              icon="hurt"
+              label={hurtLabel}
+              onPress={() => setHurting(true)}
+              style={styles.pill}
+            />
+          </View>
+          <Button variant="ghost" label="Hoy es distinto" onPress={() => router.push('/entrenador')} style={styles.other} />
+        </View>
+      </View>
+
+      <BottomSheet visible={asking} title="Cómo llegas hoy" onClose={() => setAsking(false)}>
+        <SelectList
+          options={ENERGY}
+          value={energy}
+          onChange={(e) => {
+            setAsking(false);
+            onEnergy(e);
+          }}
+        />
+        <Muted>Cansado hace el día suave. Es opcional.</Muted>
+      </BottomSheet>
+
+      <BottomSheet visible={hurting} title="Qué te duele" onClose={() => setHurting(false)}>
+        <Toggles
+          label="Lo que te duele"
+          options={JOINTS.map((j) => ({ value: j, label: capitalize(JOINT[j].name) }))}
+          value={hurt}
+          onChange={(next) => {
+            for (const j of JOINTS) if (next.includes(j) !== hurt.includes(j)) onPain(j, next.includes(j));
+          }}
+        />
+        <Muted style={styles.hurtNote}>Lo que marques sale de la rutina hasta que lo quites. Palestra no diagnostica: si duele fuerte o dura más de una semana, que lo vea un profesional.</Muted>
+        <Button label="Listo" onPress={() => setHurting(false)} />
+      </BottomSheet>
+    </View>
+  );
+}
+
+/** Un entreno empezado y sin guardar. «Seguir» va en la barra (components/TabBar.tsx), en cualquier pestaña. */
+function InProgress({ draft, tone }: { draft: Draft; tone: Tone }) {
+  const styles = useStyles();
+  const hero = useHero();
+  const p = progressOf(draft);
+  return (
+    <View>
+      <View style={styles.page}>
+        <Persona pose={draft.focus ?? 'push'} tone={tone} width={hero.wide} />
+      </View>
+      <View style={styles.side}>
+        <Text style={[styles.label, { color: tone.text }]}>{draft.source === 'manual' ? 'Sesión escrita a mano' : 'Entreno en curso'}</Text>
+        <Text accessibilityRole="header" style={styles.title}>
+          {draft.focus ? FOCUS[draft.focus].title : exerciseList(draft.log.exercises.map((e) => e.exercise_id)) || 'Sin ejercicios aún'}
+        </Text>
+        {draft.source === 'guided' && (
+          <Text style={styles.reason}>
+            {p.done} de {p.total} series.
+          </Text>
+        )}
+      </View>
+    </View>
+  );
+}
+
+/** Ya entrenaste: el disco se cierra con la persona adentro y queda una línea, no un reporte. */
+function Finished({
+  done,
+  closing,
+  exercises,
+  tone,
+  belt,
+  reminder,
+  onGym,
+}: {
+  done: Activity[];
+  closing: string | null;
+  exercises: string;
+  tone: Tone;
+  belt: Belt;
+  reminder: Reminder | null;
+  onGym: (() => void) | null;
+}) {
+  const styles = useStyles();
+  const hero = useHero();
+  const gym = done.find((a) => a.type === 'gym');
+  const mats = done.filter((a) => a.type === 'bjj');
+  const art = useArt();
+  // Lo que anotaste hoy para la próxima; si mañana hay clase, lo dice así.
+  const next = reminder?.when === 'tomorrow' ? null : mats.map((a) => (a.type === 'bjj' ? parseBjjNote(a.note).next : '')).find(Boolean);
+  const disc = hero.tall * 0.94;
+  const wide = disc * 0.85;
+  return (
+    <View>
+      <View style={styles.page}>
+        {gym?.type === 'gym' && art === 'atardecer' ? (
+          // En atardecer, la persona del día en su escena; en emblema, sellada en el disco.
+          <Persona pose={sessionFocus(gym.exercises) ?? 'push'} tone={tone} width={hero.wide} />
+        ) : gym?.type === 'gym' ? (
+          <View style={[styles.sealed, { width: disc, height: disc }]}>
+            <Disc size={disc} tone={tone} style={styles.sealedDisc} />
+            <Persona pose={sessionFocus(gym.exercises) ?? 'push'} tone={tone} width={wide} ghost />
+          </View>
+        ) : (
+          <Persona pose="bjj" tone={tone} width={hero.wide} belt={belt} />
+        )}
+      </View>
+      <View style={styles.side}>
+        {gym ? <Text style={styles.closing}>{closing}</Text> : null}
+        {gym && exercises ? <Text style={styles.reason}>{exercises}</Text> : null}
+        {mats.map((a, k) => (
+          <Text key={k} style={gym ? [styles.label, { color: tone.text }] : styles.title}>
+            {activityTitle(a)}
+          </Text>
+        ))}
+        {reminder?.when === 'tomorrow' ? (
+          <MatNote label="Mañana en el tapete" text={reminder.text} tone={tone} />
+        ) : next ? (
+          <MatNote label="Para la próxima" text={next} tone={tone} />
+        ) : null}
+        <Text style={styles.reason}>Descansa bien. Mañana Palestra te dice qué toca.</Text>
+        {onGym && <Button variant="secondary" label="Entrenar gym también" onPress={onGym} style={styles.also} />}
+      </View>
+    </View>
+  );
+}
+
+type Reminder = { when: 'today' | 'tomorrow'; text: string };
+
+/** Lo que te falta mejorar en el tapete: una etiqueta con el color del día y tus palabras. */
+function MatNote({ label, text, tone }: { label: string; text: string; tone: Tone }) {
+  const styles = useStyles();
+  return (
+    <View style={styles.matNote} accessible accessibilityLabel={`${label}: ${text}`}>
+      <Text style={[styles.matNoteLabel, { color: tone.text }]}>{label.toUpperCase()}</Text>
+      <Text style={styles.matNoteText}>
+        {capitalize(text)}
+        {/[.!?]$/.test(text) ? '' : '.'}
+      </Text>
+    </View>
+  );
+}
+
+/** La semana de lunes a domingo en sellos. */
+function Week({ days }: { days: Day[] }) {
+  const styles = useStyles();
+  const { color, scheme } = useTheme();
+  const gym = days.filter((d) => d.done === 'gym').length;
+  const mats = days.filter((d) => d.done === 'bjj').length;
+  const said = [gym && `${gym} de gym`, mats && `${mats} de jiu jitsu`].filter(Boolean).join(' y ');
+  return (
+    <View style={styles.week} accessible accessibilityLabel={said ? `Esta semana: ${said}` : 'Esta semana aún no entrenas'}>
+      {days.map((d) => (
+        <View key={d.date} style={styles.weekDay}>
+          <Text style={[styles.letter, { color: d.today ? toneOf(d.planned ? 1 : d.near, scheme).text : color.muted }]}>{d.letter}</Text>
+          <DayStamp day={d} size={40} />
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** Un audio que se dejó de intentar: qué pasó y qué hacer. Nunca se borra sin preguntar. */
+function Stuck({
+  item,
+  more,
+  now,
+  onRetry,
+  onDiscard,
+}: {
+  item: Upload;
+  more: number;
+  now: number;
+  onRetry: (id: string) => void;
+  onDiscard: (id: string) => void;
+}) {
+  const styles = useStyles();
+  function confirmDiscard() {
+    ask('¿Descartar esta nota?', 'Se borra el audio del teléfono. Si quieres, anota la sesión a mano después.', 'Descartar', () => onDiscard(item.id));
+  }
+  return (
+    <Card>
+      <Text style={styles.cardTitle}>No se pudo enviar tu nota</Text>
+      <Muted>{describe(item, now)}</Muted>
+      {more > 0 && <Muted>Y {more === 1 ? 'otra más' : `${more} más`}.</Muted>}
+      <View style={styles.actions}>
+        <Button label="Reintentar" onPress={() => onRetry(item.id)} style={styles.small} />
+        <Button variant="secondary" label="Descartar" onPress={confirmDiscard} style={styles.small} />
+      </View>
+    </Card>
+  );
+}
+
+/** Lo que falta revisar: lleva al más reciente. */
+function Review({ items, alsoUploading }: { items: PendingParse[]; alsoUploading: boolean }) {
+  const styles = useStyles();
+  const { color } = useTheme();
+  const first = items[0]!;
+  const n = first.log_json?.exercises.length ?? 0;
+  const title = !first.log_json ? 'No te entendí esta vez' : items.length > 1 ? `Tienes ${items.length} sesiones por revisar` : 'Tu sesión está lista';
+  const detail = !first.log_json
+    ? 'Captúrala a mano; el audio quedó guardado.'
+    : `${n} ${n === 1 ? 'ejercicio' : 'ejercicios'}. Revísala y guárdala.`;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={() => router.push({ pathname: '/confirmar/[id]', params: { id: first.id } })}
+      style={({ pressed }) => pressed && styles.pressed}
+    >
+      <Card style={styles.review}>
+        <View style={styles.reviewText}>
+          <Text style={styles.cardTitle}>{title}</Text>
+          <Muted>{detail}</Muted>
+          {alsoUploading && <Muted>Y otra nota en camino.</Muted>}
+        </View>
+        <Icon name="right" color={color.faint} size={18} width={2.4} />
+      </Card>
+    </Pressable>
+  );
+}
+
+const useStyles = makeStyles(({ color }) => ({
+  screen: { flex: 1, backgroundColor: color.bg },
+  content: { flexGrow: 1 },
+  head: { paddingHorizontal: space.xl },
+  date: { ...type.label, color: color.muted },
+  large: { ...type.large, color: color.text },
+  week: { flexDirection: 'row', justifyContent: 'space-between', marginTop: space.sm, marginHorizontal: -2 },
+  weekDay: { alignItems: 'center', gap: 5 },
+  letter: { ...type.caption },
+  status: { paddingHorizontal: space.lg, gap: space.md, paddingTop: space.lg },
+  error: { ...type.sub, color: color.danger },
+  cardTitle: { ...type.headline, color: color.text },
+  actions: { flexDirection: 'row', gap: space.sm, marginTop: space.xs },
+  small: { minHeight: 44, paddingHorizontal: space.lg + 2 },
+  pressed: { opacity: 0.7 },
+  review: { flexDirection: 'row', alignItems: 'center' },
+  reviewText: { flex: 1, gap: 2 },
+  page: { alignItems: 'center', justifyContent: 'flex-end' },
+  side: { paddingHorizontal: space.xl, paddingTop: space.sm },
+  labelRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 24 },
+  label: { ...type.label },
+  dots: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: color.faint },
+  dotOn: { width: 18, backgroundColor: color.text },
+  title: { ...type.title, color: color.text },
+  reason: { ...type.callout, color: color.muted, marginTop: 3 },
+  notice: { ...type.sub, color: color.warn, marginTop: space.sm },
+  matNote: { marginTop: space.md, gap: 2 },
+  matNoteLabel: { ...type.caption, letterSpacing: 1.2 },
+  matNoteText: { ...type.callout, color: color.text },
+  todayActions: { gap: space.sm, marginTop: space.lg },
+  pills: { flexDirection: 'row', gap: space.sm },
+  other: { minHeight: 40, paddingVertical: space.xs },
+  hurtNote: { paddingTop: space.md, paddingBottom: space.md },
+  pill: { flex: 1, minHeight: 46, paddingHorizontal: space.md },
+  sealed: { alignItems: 'center', justifyContent: 'center', marginTop: space.md },
+  sealedDisc: { position: 'absolute' },
+  closing: { ...type.heading, color: color.text, marginTop: space.sm },
+  also: { marginTop: space.lg },
+  routines: { paddingHorizontal: space.lg, paddingTop: space.xxl },
+  routineGroup: { backgroundColor: color.card, borderRadius: 30, paddingTop: space.lg, paddingBottom: space.md },
+}));

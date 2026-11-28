@@ -1,0 +1,72 @@
+// Qué te duele: cada articulación con su nivel. Un dolor queda abierto hasta que lo quitas, así Palestra sabe desde
+// cuándo dura. «Duele» y «Fuerte» apartan de la rutina lo que carga esa articulación; una molestia no.
+// Cada cambio va al buzón de salida al momento: no hay botón de guardar.
+import type { Joint } from '@palestra/catalog';
+import { capitalize, JOINT, localDate, PAIN_LEVEL_NAME, type PainLevel } from '@palestra/core';
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { ScrollView } from 'react-native';
+
+import { Button, Group, Muted, SelectRow } from '@/components/ui';
+import { readCache } from '@/lib/cache';
+import { dayKey } from '@/lib/draft';
+import { withPending, type DayData, type PainRow } from '@/lib/history';
+import { useOutbox } from '@/lib/outbox';
+import { putPain } from '@/lib/pains';
+import { useSession } from '@/lib/session';
+import { makeStyles, space } from '@/theme';
+
+const JOINTS = Object.keys(JOINT) as Joint[];
+const LEVELS: { value: PainLevel | 0; label: string }[] = [
+  { value: 0, label: 'Nada' },
+  ...([1, 2, 3] as PainLevel[]).map((l) => ({ value: l, label: PAIN_LEVEL_NAME[l] })),
+];
+
+export default function Dolores() {
+  const styles = useStyles();
+  const outbox = useOutbox();
+  const userId = useSession().session!.user.id;
+  const [cached] = useState(() => readCache<DayData>(dayKey(userId))?.value ?? null);
+  // Lo que cambias aquí manda sobre lo demás: con señal, sale del buzón en un segundo y la memoria es de antes.
+  const [mine, setMine] = useState<Partial<Record<Joint, PainRow | null>>>({});
+  const base: PainRow[] = cached
+    ? withPending(cached, outbox.entries).pains
+    : outbox.entries.flatMap((e) => (e.kind === 'pain' && !e.payload.ended_on ? [e.payload] : []));
+  const pains = [...base.filter((p) => !(p.joint in mine)), ...Object.values(mine).filter((p): p is PainRow => !!p)];
+  const today = localDate(new Date());
+
+  function set(joint: Joint, level: PainLevel | 0) {
+    const row = putPain(outbox.put, pains.find((p) => p.joint === joint), joint, level, today);
+    setMine((m) => ({ ...m, [joint]: row }));
+  }
+
+  const since = (p: PainRow) => (p.started_on === today ? 'hoy' : `${p.started_on.slice(8)}/${p.started_on.slice(5, 7)}`);
+
+  return (
+    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+      <Group note="Con «Duele» o «Fuerte», la rutina aparta lo que carga esa zona. Una molestia solo se anota.">
+        {JOINTS.map((j) => {
+          const open = pains.find((p) => p.joint === j);
+          return (
+            <SelectRow
+              key={j}
+              label={capitalize(JOINT[j].name)}
+              options={LEVELS}
+              value={open?.level ?? 0}
+              onChange={(l) => set(j, l)}
+              {...(open ? { help: `Anotado desde ${since(open)}.` } : {})}
+            />
+          );
+        })}
+      </Group>
+      <Muted style={styles.foot}>Palestra no diagnostica. Si algo duele fuerte o dura más de una semana, que lo vea un profesional.</Muted>
+      <Button label="Listo" onPress={() => router.back()} />
+    </ScrollView>
+  );
+}
+
+const useStyles = makeStyles(({ color }) => ({
+  screen: { flex: 1, backgroundColor: color.grouped },
+  content: { paddingHorizontal: space.lg, paddingTop: space.md, paddingBottom: space.xxl, gap: space.xl },
+  foot: { paddingHorizontal: space.lg },
+}));

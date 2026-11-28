@@ -1,0 +1,31 @@
+{
+  "name": "palestra",
+  "private": true,
+  "license": "PolyForm-Strict-1.0.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*",
+    "evals"
+  ],
+  "scripts": {
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "mobile": "npm run start -w @palestra/mobile",
+    "eval:text": "npm run eval:text -w @palestra/evals --",
+    "eval:audio": "npm run eval:audio -w @palestra/evals --",
+    "db:push": "npx supabase db push --remote",
+    "db:status": "npx supabase migration list --remote",
+    "db:new": "npx supabase migration new",
+    "fn:build": "esbuild packages/parser/src/edge.ts --bundle --format=esm --platform=browser --target=es2022 --legal-comments=none --outfile=supabase/functions/_shared/palestra.js",
+    "fn:deploy": "npm run fn:build && npx supabase functions deploy parse-recording --use-api && npx supabase functions deploy coach --use-api && npx supabase functions deploy delete-account --use-api",
+    "lab:app": "npm run lab:app -w @palestra/evals --",
+    "lab:deploy": "npm run lab:deploy -w @palestra/evals --",
+    "lab:pull": "npm run lab:pull -w @palestra/evals --"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

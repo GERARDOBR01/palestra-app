@@ -1,0 +1,28 @@
+# Licencia, dueño y marca
+
+Palestra es **código visible, no código libre**. La licencia es la [PolyForm Strict 1.0.0](LICENSE).
+
+## Lo que puedes hacer sin pedir permiso
+
+- Leer el código y estudiarlo.
+- Correrlo para aprender, investigar o probar, sin fines comerciales.
+
+## Lo que no puedes hacer
+
+- Usarlo para ganar dinero, directa o indirectamente: venderlo, cobrar por instalarlo o adaptarlo, ofrecerlo como
+  servicio, ponerle anuncios o usarlo en un negocio, gimnasio o academia.
+- Publicar copias, versiones modificadas o apps hechas a partir de este código, aunque sean gratis.
+- Usar el nombre **Palestra**, el ícono, los dibujos o el estilo de la app para otro producto. La licencia no da ningún
+  derecho sobre la marca ni sobre el arte.
+
+## Quién es el dueño
+
+Gerardo Barrera es el único dueño del código, el nombre y el arte, y el único que puede usarlos con fines comerciales
+o dar licencias. Si quieres hacer algo que la licencia no permite, escribe a
+[palestra.dev@gmail.com](mailto:palestra.dev@gmail.com).
+
+## Contribuciones
+
+Este repo no acepta contribuciones de código. Los reportes de errores sí son bienvenidos como issues.
+
+Copyright (c) 2026 Gerardo Barrera. Todos los derechos que la licencia no concede están reservados.

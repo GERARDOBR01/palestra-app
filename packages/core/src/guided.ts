@@ -1,0 +1,231 @@
+// El entreno que se va marcando en el gym (rutina guiada) o que se escribe a mano. Es un borrador: vive en el teléfono
+// hasta que se guarda, y solo entonces se vuelve un registro (GymLog) que se manda por el buzón de salida.
+// Funciones puras: reciben un borrador y devuelven otro, nunca lo modifican.
+import type { GymLog, GymSet } from '@palestra/catalog';
+
+import type { Focus } from './body';
+import {
+  addExercise,
+  addSet,
+  emptyLog,
+  prepareConfirmation,
+  removeExercise,
+  removeSet,
+  replaceExercise,
+  updateSession,
+  updateSet,
+  type Prepared,
+} from './confirm';
+import type { PlannedExercise, Routine } from './routine';
+import { setKind, withSetKind } from './sets';
+import { normalizeSupersets, toggleSuperset } from './supersets';
+import type { Progression } from './training';
+
+export type DraftSource = 'guided' | 'manual';
+
+export interface Draft {
+  /** El id de la sesión: lo pone el teléfono. Guardar otra vez con él reemplaza, no duplica. */
+  id: string;
+  source: DraftSource;
+  /** Null si se escribe a mano. */
+  focus: Focus | null;
+  /** ISO 8601: cuándo empezó. Si es una sesión que ya existía, cuándo fue. */
+  started_at: string;
+  /** Si se está corrigiendo una sesión ya guardada: no se le suma el tiempo de ahora. */
+  editing: boolean;
+  log: GymLog;
+  /** Qué series ya se hicieron, por ejercicio. En una escrita a mano todas cuentan. */
+  done: boolean[][];
+  /** «4 de 8 con 85 kg, el lunes» por ejercicio, o null. */
+  last: (string | null)[];
+  /** Si toca subir el peso, por ejercicio. Falta en los borradores de antes de que existiera. */
+  hints?: (Progression | null)[];
+  /** Un día suave: se descansa un poco menos. */
+  light?: boolean;
+  /** La rutina tuya de donde salió (decisión 0018): al guardar, tu plan sigue con la siguiente. */
+  template?: string;
+}
+
+/** Los arreglos por ejercicio cambian juntos: lo que se hace con uno se hace con los demás. */
+function perExercise(d: Draft, log: GymLog, f: <T>(row: T[], blank: T) => T[], done = d.done.length ? f(d.done, [] as boolean[]) : d.done): Draft {
+  return { ...d, log, done, last: f(d.last, null), ...(d.hints ? { hints: f(d.hints, null) } : {}) };
+}
+
+export function draftFromRoutine(r: Routine, id: string, startedAt: string): Draft {
+  return {
+    id,
+    source: 'guided',
+    focus: r.focus,
+    started_at: startedAt,
+    editing: false,
+    log: {
+      exercises: r.exercises.map((e) => ({
+        exercise_id: e.exercise_id,
+        ...(e.superset_group !== undefined ? { superset_group: e.superset_group } : {}),
+        sets: e.sets.map((s) => ({ ...s })),
+      })),
+      unknown: [],
+    },
+    done: r.exercises.map((e) => e.sets.map(() => false)),
+    last: r.exercises.map((e) => e.last),
+    hints: r.exercises.map((e) => e.progression),
+    light: r.intensity === 'light',
+  };
+}
+
+export function emptyDraft(id: string, startedAt: string): Draft {
+  return { id, source: 'manual', focus: null, started_at: startedAt, editing: false, log: emptyLog(), done: [], last: [] };
+}
+
+/** Una sesión ya guardada (guiada o escrita), para corregirla: todas sus series cuentan. */
+export function draftFromSession(
+  s: { id: string; performed_at: string; source: DraftSource; log: GymLog },
+): Draft {
+  return {
+    id: s.id,
+    source: s.source,
+    focus: null,
+    started_at: s.performed_at,
+    editing: true,
+    log: s.log,
+    done: s.log.exercises.map((e) => e.sets.map(() => true)),
+    last: s.log.exercises.map(() => null),
+  };
+}
+
+/** En una rutina guiada se marca cada serie; en una escrita a mano todas cuentan desde que se escriben. */
+export const marksSets = (d: Draft) => d.source === 'guided' && !d.editing;
+
+export function toggleDone(d: Draft, i: number, j: number): Draft {
+  return { ...d, done: d.done.map((row, k) => (k === i ? row.map((v, n) => (n === j ? !v : v)) : row)) };
+}
+
+export function draftAddExercise(d: Draft, exerciseId: string): Draft {
+  const i = d.log.exercises.length;
+  return perExercise(d, addSet(addExercise(d.log, exerciseId), i), (row, blank) => [...row, blank], [...d.done, [!marksSets(d)]]);
+}
+
+export function draftReplaceExercise(d: Draft, i: number, exerciseId: string): Draft {
+  return perExercise(d, replaceExercise(d.log, i, exerciseId), (row, blank) => row.map((v, k) => (k === i ? blank : v)), d.done);
+}
+
+/**
+ * Cambia el ejercicio i por otro ya planeado (`planWith`): con sus propias series, lo de su última vez y si toca subir.
+ * Lo usa «Me duele» o «No me gusta» al tocar un ejercicio: las series del que se fue no le sirven al que llega.
+ * La superserie se conserva; lo marcado de ese ejercicio se borra.
+ */
+export function draftReplaceWithPlan(d: Draft, i: number, planned: PlannedExercise): Draft {
+  const old = d.log.exercises[i];
+  if (!old) return d;
+  const exercises = d.log.exercises.map((e, k) =>
+    k === i
+      ? { exercise_id: planned.exercise_id, ...(old.superset_group !== undefined ? { superset_group: old.superset_group } : {}), sets: planned.sets.map((s) => ({ ...s })) }
+      : e,
+  );
+  const marks = marksSets(d);
+  return {
+    ...d,
+    log: { ...d.log, exercises },
+    done: d.done.map((row, k) => (k === i ? planned.sets.map(() => !marks) : row)),
+    last: d.last.map((v, k) => (k === i ? planned.last : v)),
+    ...(d.hints ? { hints: d.hints.map((v, k) => (k === i ? planned.progression : v)) } : {}),
+  };
+}
+
+export function draftRemoveExercise(d: Draft, i: number): Draft {
+  const log = removeExercise(d.log, i);
+  return perExercise(d, { ...log, exercises: normalizeSupersets(log.exercises) }, (row) => row.filter((_, k) => k !== i));
+}
+
+/** Une el ejercicio i con el que sigue (superserie), o los separa. */
+export function draftToggleSuperset(d: Draft, i: number): Draft {
+  return { ...d, log: toggleSuperset(d.log, i) };
+}
+
+/** Una serie más, igual a la anterior. Sin marcar si se van marcando. */
+export function draftAddSet(d: Draft, i: number): Draft {
+  return { ...d, log: addSet(d.log, i), done: d.done.map((row, k) => (k === i ? [...row, !marksSets(d)] : row)) };
+}
+
+export function draftRemoveSet(d: Draft, i: number, j: number): Draft {
+  return { ...d, log: removeSet(d.log, i, j), done: d.done.map((row, k) => (k === i ? row.filter((_, n) => n !== j) : row)) };
+}
+
+/** Acepta la sugerencia de subir: cambia las series que faltan por hacer, las hechas se quedan como fueron. */
+export function draftApplyHint(d: Draft, i: number): Draft {
+  const hint = d.hints?.[i];
+  if (!hint) return d;
+  const exercises = d.log.exercises.map((ex, k) =>
+    k !== i
+      ? ex
+      : { ...ex, sets: ex.sets.map((s, j) => (d.done[i]?.[j] ? s : withSetKind({ ...(hint.sets[j] ?? hint.sets[hint.sets.length - 1]!) }, setKind(s)))) },
+  );
+  return { ...d, log: { ...d.log, exercises }, hints: d.hints!.map((h, k) => (k === i ? null : h)) };
+}
+
+export function draftUpdateSet(d: Draft, i: number, j: number, patch: Partial<GymSet>): Draft {
+  return { ...d, log: updateSet(d.log, i, j, patch) };
+}
+
+export function draftUpdateSession(d: Draft, patch: { session_rpe?: number; duration_min?: number }): Draft {
+  return { ...d, log: updateSession(d.log, patch) };
+}
+
+/** La hoja: salió como estaba. Todas las series quedan hechas, tal cual. */
+export function markAllDone(d: Draft): Draft {
+  return { ...d, done: d.log.exercises.map((ex) => ex.sets.map(() => true)) };
+}
+
+/** Cuántas series van hechas de cuántas. */
+export function progressOf(d: Draft): { done: number; total: number } {
+  const all = d.done.flat();
+  return { done: all.filter(Boolean).length, total: all.length };
+}
+
+/** El primer ejercicio con series por hacer, o null si ya no queda ninguno. */
+export function nextPending(d: Draft): number | null {
+  const i = d.done.findIndex((row) => row.length === 0 || row.some((v) => !v));
+  return i === -1 ? null : i;
+}
+
+/**
+ * El reloj del entreno, para verlo sin que estorbe: «Empezaste a las 7:10 · 42 min». Con la hora del teléfono.
+ * Vacío si pasaron más de 4 horas (un entreno que se quedó abierto): ahí el reloj ya no dice nada útil.
+ */
+export function sessionClock(startedAt: string, now: number): string {
+  const start = new Date(startedAt);
+  const mins = Math.max(0, Math.floor((now - start.getTime()) / 60_000));
+  if (mins > 240) return '';
+  const took = mins < 60 ? `${mins} min` : `${Math.floor(mins / 60)} h${mins % 60 ? ` ${mins % 60} min` : ''}`;
+  return `Empezaste a las ${start.getHours()}:${String(start.getMinutes()).padStart(2, '0')} · ${took}`;
+}
+
+/** Minutos desde que empezó, entre 1 y 240. */
+/** Desde cuántos minutos entre abrir y guardar se toma como la duración del entreno. */
+export const MIN_TIMED_MINUTES = 10;
+
+export function elapsedMinutes(startedAt: string, now: number): number {
+  return Math.min(240, Math.max(1, Math.round((now - Date.parse(startedAt)) / 60_000)));
+}
+
+/**
+ * Lo que se guarda: solo las series hechas y los ejercicios que tuvieron alguna. Si no se dijo la duración y el
+ * entreno fue de ahora, se usa el tiempo que pasó. Dice en palabras si falta algo.
+ */
+export function draftToLog(d: Draft, now: number): Prepared {
+  const exercises = d.log.exercises
+    .map((ex, i) => ({ ...ex, sets: ex.sets.filter((s, j) => (d.done[i]?.[j] ?? true) && Object.keys(s).length > 0) }))
+    .filter((ex) => ex.sets.length > 0);
+  if (exercises.length === 0) {
+    return { ok: false, problems: [marksSets(d) ? 'Marca al menos una serie hecha.' : 'Agrega al menos un ejercicio con una serie.'] };
+  }
+  // Si de una pareja solo se hizo uno, ya no es superserie.
+  const log: GymLog = { ...d.log, exercises: normalizeSupersets(exercises), unknown: [] };
+  // Menos de 10 minutos entre abrir y guardar no es un entreno: es anotarlo después («Salió como en la hoja» al
+  // llegar a casa). Entonces la duración queda sin decir, en vez de «1 minuto».
+  if (log.duration_min === undefined && !d.editing) {
+    const minutes = elapsedMinutes(d.started_at, now);
+    if (minutes >= MIN_TIMED_MINUTES) log.duration_min = minutes;
+  }
+  return prepareConfirmation(log);
+}

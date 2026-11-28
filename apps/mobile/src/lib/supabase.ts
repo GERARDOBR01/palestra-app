@@ -1,0 +1,53 @@
+// Cliente de Supabase de la app, como recomienda la guía de Expo: la sesión se guarda en el teléfono con
+// expo-sqlite/localStorage y el refresco del token solo corre con la app abierta.
+// Solo lleva la publishable key (pública por diseño): lo que protege los datos es RLS. Ver .env.example.
+import 'expo-sqlite/localStorage/install';
+
+import { authErrorText } from '@palestra/core';
+import { createClient, isAuthError } from '@supabase/supabase-js';
+import { AppState } from 'react-native';
+
+import { cleanKey, cleanUrl } from './env';
+
+// Se limpian: una variable mal pegada (con saltos de línea, o la llave en el lugar de la URL) hacía que
+// createClient lanzara al cargar y la app se cerrara al abrir. Si no sirven, la app abre y lo dice en «entrar».
+const url = cleanUrl(process.env.EXPO_PUBLIC_SUPABASE_URL);
+const key = cleanKey(process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
+
+/** Falso si faltan las variables de apps/mobile/.env.local: la pantalla de entrar lo dice. */
+export const supabaseConfigured = Boolean(url && key);
+
+export const supabase = createClient(url ?? 'https://falta-configurar.supabase.co', key ?? 'falta-configurar', {
+  auth: {
+    storage: localStorage,
+    autoRefreshToken: true,
+    persistSession: true,
+    detectSessionInUrl: false,
+  },
+});
+
+AppState.addEventListener('change', (state) => {
+  if (state === 'active') supabase.auth.startAutoRefresh();
+  else supabase.auth.stopAutoRefresh();
+});
+
+/** Corta una lectura a los `ms`: con mala señal es mejor mostrar lo guardado que esperar para siempre. */
+export function timeoutSignal(ms = 12_000): AbortSignal {
+  const c = new AbortController();
+  setTimeout(() => c.abort(), ms);
+  return c.signal;
+}
+
+/** El mensaje de un error de Supabase o de una Edge Function, en una línea. Los de entrar y crear cuenta, en español. */
+export async function errorMessage(e: unknown): Promise<string> {
+  if (isAuthError(e)) return authErrorText({ code: e.code, name: e.name, status: e.status, message: e.message });
+  const ctx = (e as { context?: unknown })?.context;
+  if (ctx instanceof Response) {
+    const body = (await ctx.json().catch(() => null)) as { error?: string } | null;
+    if (body?.error) return body.error;
+    return `La función respondió ${ctx.status}.`;
+  }
+  if (e instanceof Error) return e.message;
+  if (e && typeof e === 'object' && 'message' in e) return String((e as { message: unknown }).message);
+  return String(e);
+}

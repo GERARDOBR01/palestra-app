@@ -1,0 +1,67 @@
+[
+  {
+    "id": "progressive_overload",
+    "title": "Pídele un poco más",
+    "body": "El cuerpo cambia cuando le pides un poco más que la vez anterior: una repetición más, o el siguiente peso cuando ya completaste todas las series. Si llevas tres sesiones sin avanzar en un ejercicio, baja 10 % y vuelve a subir."
+  },
+  {
+    "id": "double_progression",
+    "title": "Doble progresión",
+    "body": "Trabaja en un rango, por ejemplo de 8 a 12 repeticiones. Cuando llegues al tope en todas las series, sube el peso lo mínimo y vuelve a la parte baja del rango. Es la forma más simple de avanzar sin hacer cuentas."
+  },
+  {
+    "id": "weekly_volume",
+    "title": "Cuántas series",
+    "body": "Para crecer, la mayoría avanza con unas 10 a 20 series duras por grupo a la semana. Con menos se mantiene; más solo sirve si te recuperas. Empieza por abajo y sube cuando dejes de avanzar."
+  },
+  {
+    "id": "frequency",
+    "title": "Cuántas veces por semana",
+    "body": "Entrenar cada grupo dos veces por semana reparte mejor el trabajo que hacerlo todo en un día. Con las mismas series totales la diferencia es chica: elige la semana que sí vas a cumplir."
+  },
+  {
+    "id": "effort",
+    "title": "Qué tan duro",
+    "body": "Las series que cuentan terminan cerca del fallo: con una a tres repeticiones en reserva. Llegar al fallo en todo no da más y cuesta más recuperación; déjalo para la última serie de los ejercicios aislados."
+  },
+  {
+    "id": "rep_ranges",
+    "title": "Cuántas repeticiones",
+    "body": "Para fuerza, de 3 a 6 con peso alto. Para músculo sirve casi cualquier rango entre 5 y 30 si la serie es dura; de 6 a 15 es lo más práctico. Lo rápido (saltos, lanzamientos) va en pocas repeticiones y sin cansancio."
+  },
+  {
+    "id": "rest",
+    "title": "Cuánto descansar",
+    "body": "De dos a tres minutos en los básicos pesados y de uno a dos en los aislados. Descansar de menos solo te quita repeticiones en la serie siguiente."
+  },
+  {
+    "id": "exercise_order",
+    "title": "En qué orden",
+    "body": "Primero lo que pide más técnica y más fuerza: lo rápido, luego los básicos y al final los aislados. Lo que entrenas primero es lo que más mejora."
+  },
+  {
+    "id": "warm_up",
+    "title": "Calentar",
+    "body": "Cinco minutos para entrar en calor y dos o tres series de aproximación del primer ejercicio, subiendo el peso. No cuentan como series de trabajo."
+  },
+  {
+    "id": "technique_first",
+    "title": "Técnica antes que peso",
+    "body": "Una repetición cuenta si se parece a la anterior: mismo recorrido, misma velocidad al bajar. Si para subir el peso tienes que acortar el recorrido o balancearte, todavía no es tu peso."
+  },
+  {
+    "id": "deload",
+    "title": "Bajar la carga",
+    "body": "Si llevas semanas sintiéndote pesado, durmiendo mal o estancado en todo, haz una semana con la mitad de las series. Volver fresco también es entrenar."
+  },
+  {
+    "id": "strength_for_combat",
+    "title": "Fuerza para quien pelea",
+    "body": "Con tres o más clases a la semana, dos sesiones cortas de fuerza bastan. La pierna y el agarre pesados van lejos del sparring duro; el día anterior, nada al fallo."
+  },
+  {
+    "id": "pain",
+    "title": "Dolor",
+    "body": "Una molestia muscular que baja al calentar es normal. Un dolor agudo en una articulación, o uno que dura más de una semana, no: cambia el ejercicio y que lo vea un profesional."
+  }
+]

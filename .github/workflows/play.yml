@@ -1,0 +1,96 @@
+# El paquete para Google Play (decisión 0019): el AAB firmado con la llave de subida, listo para Play Console.
+# Corre a mano (Actions > «Paquete para Google Play» > Run workflow) y queda como artefacto «palestra-play» 30 días.
+# Necesita cuatro secretos de Actions (Settings > Secrets and variables > Actions > Secrets):
+#   PALESTRA_UPLOAD_KEYSTORE_BASE64 (el .jks en base64), PALESTRA_UPLOAD_STORE_PASSWORD, PALESTRA_UPLOAD_KEY_ALIAS y
+#   PALESTRA_UPLOAD_KEY_PASSWORD. La llave vive fuera del repo (Documents\Palestra-Play) y nunca se sube.
+# El APK de pruebas (apk.yml) sigue firmado con la llave de depuración: no se instala encima del de Play.
+name: Paquete para Google Play
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      CI: 1
+    steps:
+      - name: Valores de Supabase
+        # Públicos por diseño (van dentro de la app). Lo que protege los datos es RLS.
+        env:
+          VAR_URL: ${{ vars.EXPO_PUBLIC_SUPABASE_URL }}
+          VAR_KEY: ${{ vars.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          url=$(printf '%s' "$VAR_URL" | tr -d '[:space:]')
+          key=$(printf '%s' "$VAR_KEY" | tr -d '[:space:]')
+          if ! printf '%s' "$url" | grep -Eq '^https://[a-z0-9]+\.supabase\.co$'; then
+            [ -n "$url" ] && echo "::warning::La variable EXPO_PUBLIC_SUPABASE_URL no es una URL de Supabase: se usa la conocida."
+            url='https://ckzbjztpmnjmesvkdhry.supabase.co'
+          fi
+          if ! printf '%s' "$key" | grep -Eq '^sb_publishable_[A-Za-z0-9_-]+$'; then
+            [ -n "$key" ] && echo "::warning::La variable EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY no parece una llave publicable: se usa la conocida."
+            key='sb_publishable_OkfnAsAqndt0BJ28XG_QOg_0EYwRvVX'
+          fi
+          echo "EXPO_PUBLIC_SUPABASE_URL=$url" >> "$GITHUB_ENV"
+          echo "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$key" >> "$GITHUB_ENV"
+      - name: Que estén los secretos de la llave
+        env:
+          KEYSTORE: ${{ secrets.PALESTRA_UPLOAD_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.PALESTRA_UPLOAD_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.PALESTRA_UPLOAD_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.PALESTRA_UPLOAD_KEY_PASSWORD }}
+        run: |
+          for v in KEYSTORE STORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            [ -n "${!v}" ] || { echo "::error::Falta el secreto de la llave de subida ($v)."; exit 1; }
+          done
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - run: npm ci
+      - run: npm run typecheck && npm test
+      # El proyecto nativo se genera aquí; el plugin plugins/with-upload-key.js agrega la firma con la llave.
+      - run: npx expo prebuild --platform android --no-install
+        working-directory: apps/mobile
+      # Por arriba de los del APK de pruebas, y siempre subiendo: Play no acepta un número repetido.
+      - name: Número de versión
+        run: |
+          VERSION_CODE=$((1000 + GITHUB_RUN_NUMBER))
+          sed -i -E "s/versionCode [0-9]+/versionCode $VERSION_CODE/" app/build.gradle && grep -n "versionCode\|versionName" app/build.gradle
+        working-directory: apps/mobile/android
+      - name: Llave de subida
+        env:
+          KEYSTORE: ${{ secrets.PALESTRA_UPLOAD_KEYSTORE_BASE64 }}
+        run: echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/upload-key.jks"
+      # Solo ARM (los teléfonos: arm64 y los viejos de 32 bits); Play entrega a cada uno la suya. x86 es de emuladores y
+      # Chromebooks. Con las cuatro a la vez, la máquina gratis de un repo privado se quedó sin memoria y cortó la compilación.
+      - name: Compilar el AAB firmado
+        working-directory: apps/mobile/android
+        env:
+          PALESTRA_UPLOAD_STORE_FILE: ${{ runner.temp }}/upload-key.jks
+          PALESTRA_UPLOAD_STORE_PASSWORD: ${{ secrets.PALESTRA_UPLOAD_STORE_PASSWORD }}
+          PALESTRA_UPLOAD_KEY_ALIAS: ${{ secrets.PALESTRA_UPLOAD_KEY_ALIAS }}
+          PALESTRA_UPLOAD_KEY_PASSWORD: ${{ secrets.PALESTRA_UPLOAD_KEY_PASSWORD }}
+        run: ./gradlew bundleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a --max-workers=2
+      - name: Revisar la firma y los permisos
+        run: |
+          AAB=apps/mobile/android/app/build/outputs/bundle/release/app-release.aab
+          keytool -printcert -jarfile "$AAB" | grep -iE "propietario|owner|sha256"
+          unzip -p "$AAB" base/manifest/AndroidManifest.xml > /dev/null && echo "El AAB trae su manifiesto."
+      - run: rm -f "$RUNNER_TEMP/upload-key.jks"
+        if: always()
+      - uses: actions/upload-artifact@v4
+        with:
+          name: palestra-play
+          path: apps/mobile/android/app/build/outputs/bundle/release/app-release.aab
+          retention-days: 30

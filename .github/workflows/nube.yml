@@ -1,0 +1,124 @@
+# La nube sin PC: aplica las migraciones y despliega las Edge Functions de Supabase desde GitHub.
+#
+# Necesita un secreto (Settings > Secrets and variables > Actions > pestaña Secrets), y dos opcionales:
+#   SUPABASE_ACCESS_TOKEN   supabase.com > Account > Access Tokens
+#   SUPABASE_PROJECT_REF    opcional: el id del proyecto (si falta, el de Palestra, que no es secreto)
+#   SUPABASE_DB_PASSWORD    opcional: la contraseña de la base (Project Settings > Database)
+# Sin el token no hace nada y lo dice (a mano, en rojo); el id del proyecto, si falta, es el conocido. Sin la contraseña despliega las funciones e intenta las migraciones
+# con el puro token; si no se puede, avisa y sigue (el entrenador funciona sin su tabla, solo no guarda los turnos).
+# Los secretos de la IA no pasan por aquí: ya viven en Supabase.
+#
+# Cuándo corre:
+#   - En main, cuando cambia una migración o la función del entrenador: migraciones + `coach`.
+#   - A mano (Run workflow), eligiendo qué. `parse-recording` solo se despliega a mano: antes conviene medir la voz
+#     (NEXT.md), porque su prompt cambia con el catálogo.
+name: Nube
+
+on:
+  workflow_dispatch:
+    inputs:
+      migraciones:
+        description: Aplicar las migraciones pendientes
+        type: boolean
+        default: true
+      coach:
+        description: Desplegar el entrenador (coach)
+        type: boolean
+        default: true
+      voz:
+        description: Desplegar la voz (parse-recording)
+        type: boolean
+        default: false
+      cuenta:
+        description: Desplegar el borrado de cuenta (delete-account)
+        type: boolean
+        default: true
+  push:
+    branches: [main]
+    paths:
+      - supabase/migrations/**
+      - supabase/functions/coach/**
+      - supabase/functions/delete-account/**
+      - packages/parser/src/coach.ts
+      - packages/parser/src/account.ts
+      - packages/catalog/src/coach-read.ts
+
+concurrency:
+  group: nube
+  cancel-in-progress: false
+
+jobs:
+  desplegar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      # El id del proyecto no es secreto (va en la URL pública de la app): si no está como secreto, se usa el conocido.
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF || vars.SUPABASE_PROJECT_REF || 'ckzbjztpmnjmesvkdhry' }}
+      # Solo para avisar si el token quedó en Variables por error. Nunca se imprime.
+      TOKEN_EN_VARIABLES: ${{ vars.SUPABASE_ACCESS_TOKEN != '' }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      MIGRACIONES: ${{ github.event_name == 'push' || inputs.migraciones }}
+      COACH: ${{ github.event_name == 'push' || inputs.coach }}
+      VOZ: ${{ github.event_name != 'push' && inputs.voz }}
+      CUENTA: ${{ github.event_name == 'push' || inputs.cuenta }}
+    steps:
+      - id: listo
+        run: |
+          if [ -z "$SUPABASE_ACCESS_TOKEN" ]; then
+            if [ "$TOKEN_EN_VARIABLES" = "true" ]; then
+              echo "::error::SUPABASE_ACCESS_TOKEN está en Variables y debe ir en Secrets (Settings > Secrets and variables > Actions > pestaña Secrets). Bórralo de Variables."
+            else
+              echo "::error::Falta el secreto SUPABASE_ACCESS_TOKEN en Settings > Secrets and variables > Actions > pestaña Secrets (no Variables, no Codespaces ni Dependabot)."
+            fi
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+            # A mano sí falla: así se ve en rojo que no se desplegó nada.
+            [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && exit 1
+            exit 0
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.listo.outputs.ok == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.listo.outputs.ok == 'true'
+        with:
+          node-version: 22
+          cache: npm
+      - uses: supabase/setup-cli@v1
+        if: steps.listo.outputs.ok == 'true'
+        with:
+          version: latest
+      - name: Tests antes de tocar la nube
+        if: steps.listo.outputs.ok == 'true'
+        run: |
+          npm ci
+          npm test -w @palestra/parser -w @palestra/catalog
+          npm run fn:build
+      - name: Migraciones
+        if: steps.listo.outputs.ok == 'true' && env.MIGRACIONES == 'true'
+        run: |
+          if [ -n "$SUPABASE_DB_PASSWORD" ]; then
+            supabase link --project-ref "$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD"
+            # El CLI nuevo apunta a una base local si no se le dice --remote; el viejo usaba --linked.
+            supabase db push --remote --password "$SUPABASE_DB_PASSWORD" --yes || supabase db push --linked --password "$SUPABASE_DB_PASSWORD" --yes
+          else
+            # Sin contraseña: el CLI reciente entra con un rol temporal que saca del token. Si no puede, no se detiene lo demás.
+            unset SUPABASE_DB_PASSWORD
+            if supabase link --project-ref "$SUPABASE_PROJECT_REF" < /dev/null &&
+              { supabase db push --remote --yes < /dev/null || supabase db push --linked --yes < /dev/null; }; then
+              echo "Migraciones aplicadas con el token."
+            else
+              echo "::warning::Falta SUPABASE_DB_PASSWORD y el token no bastó: las migraciones quedan pendientes."
+            fi
+          fi
+      - name: Entrenador
+        if: steps.listo.outputs.ok == 'true' && env.COACH == 'true'
+        # --yes: el CLI nuevo pide confirmar y aquí no hay a quién preguntar.
+        run: supabase functions deploy coach --project-ref "$SUPABASE_PROJECT_REF" --use-api --yes
+      - name: Voz
+        if: steps.listo.outputs.ok == 'true' && env.VOZ == 'true'
+        run: supabase functions deploy parse-recording --project-ref "$SUPABASE_PROJECT_REF" --use-api --yes
+      - name: Borrar cuenta
+        if: steps.listo.outputs.ok == 'true' && env.CUENTA == 'true'
+        run: supabase functions deploy delete-account --project-ref "$SUPABASE_PROJECT_REF" --use-api --yes

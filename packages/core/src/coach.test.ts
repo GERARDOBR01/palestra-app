@@ -1,0 +1,133 @@
+import { describe, expect, it } from 'vitest';
+
+import { answerQuestion, cleanNote, coachPlan, isEmptyRead, readByRules, sizeFor } from './coach';
+import { addDays } from './dates';
+import type { DayContext } from './recommend';
+import { bjj, gym, NOW, sets, TODAY } from './test-helpers';
+
+const ctx = (over: Partial<DayContext> = {}): DayContext => ({ now: NOW, today: TODAY, activities: [], nextBjj: null, energy: null, pains: [], ...over });
+// TODAY es jueves 12 de noviembre de 2026.
+
+describe('readByRules', () => {
+  it('lee energía, dolor y el jiu jitsu de mañana en una frase', () => {
+    const r = readByRules('Vengo desvelado, me molesta la rodilla y mañana rolo', TODAY);
+    expect(r).toMatchObject({
+      kind: 'checkin',
+      energy: 'low',
+      pains: [{ joint: 'knee', level: 1 }],
+      next_bjj: { date: addDays(TODAY, 1), kind: 'sparring' },
+    });
+  });
+
+  it('«esta mañana» es hoy, no mañana', () => {
+    expect(readByRules('Rolé esta mañana', TODAY).bjj_done).toEqual({ date: TODAY, kind: 'sparring' });
+    expect(readByRules('Rolé esta mañana', TODAY).next_bjj).toBeUndefined();
+  });
+
+  it('distingue lo que ya pasó de lo que viene', () => {
+    expect(readByRules('Ayer fui a jiu jitsu', TODAY).bjj_done).toEqual({ date: addDays(TODAY, -1), kind: 'mixed' });
+    expect(readByRules('El sábado hay torneo', TODAY).next_bjj).toEqual({ date: addDays(TODAY, 2), kind: 'competition' });
+    expect(readByRules('El martes rolé', TODAY).bjj_done).toEqual({ date: addDays(TODAY, -2), kind: 'sparring' });
+  });
+
+  it('gradúa el dolor y entiende que ya se quitó', () => {
+    expect(readByRules('Me duele mucho el hombro', TODAY).pains).toEqual([{ joint: 'shoulder', level: 3 }]);
+    expect(readByRules('Me duele la espalda baja', TODAY).pains).toEqual([{ joint: 'lower_back', level: 2 }]);
+    expect(readByRules('El codo ya no me duele', TODAY).pains).toEqual([{ joint: 'elbow', level: 0 }]);
+  });
+
+  it('una zona nombrada sin dolor no es un dolor, y puede ser lo que quieres', () => {
+    const r = readByRules('Dormí bien, quiero hacer pierna, tengo 40 minutos', TODAY);
+    expect(r).toMatchObject({ energy: 'high', wants: 'legs', minutes: 40 });
+    expect(r.pains).toBeUndefined();
+  });
+
+  it('una pregunta no se lee como contexto', () => {
+    const r = readByRules('¿Cuándo fue la última vez que hice 100 en banca?', TODAY);
+    expect(r.kind).toBe('question');
+    expect(isEmptyRead(r)).toBe(true);
+  });
+
+  it('si no reconoce nada, queda vacío', () => {
+    expect(isEmptyRead(readByRules('Hola', TODAY))).toBe(true);
+  });
+});
+
+describe('coachPlan', () => {
+  it('aplica lo entendido al día y deja que las reglas decidan', () => {
+    const plan = coachPlan(ctx({ activities: [gym(2, [['bench_press', sets(3, 8, 80)]], 7)] }), {
+      kind: 'checkin',
+      energy: 'low',
+      pains: [{ joint: 'knee', level: 2 }],
+      next_bjj: { date: addDays(TODAY, 1), kind: 'sparring' },
+    });
+    expect(plan.understood).toEqual(['Llegas con poca energía.', 'Rodilla: duele.', 'Jiu jitsu mañana, rolas.']);
+    expect(plan.ops.map((o) => o.kind)).toEqual(['checkin', 'pain', 'next_bjj']);
+    // Rodilla lastimada y rolas mañana: pierna no puede ir primero, y con poca energía todo es suave.
+    expect(plan.options[0]!.focus).not.toBe('legs');
+    expect(plan.options.filter((o) => o.focus).every((o) => o.kind === 'light')).toBe(true);
+  });
+
+  it('lo que pides va primero, pero con la intensidad que dan las reglas', () => {
+    const base = ctx({ nextBjj: { date: addDays(TODAY, 1), kind: 'sparring' } });
+    const plan = coachPlan(base, { kind: 'checkin', wants: 'legs' });
+    expect(plan.options[0]).toMatchObject({ focus: 'legs', kind: 'light' });
+    expect(plan.understood).toEqual(['Quieres pierna.']);
+  });
+
+  it('ignora fechas fuera de rango, dolores que no existen y un jiu jitsu ya anotado', () => {
+    const plan = coachPlan(ctx({ activities: [bjj(1, 'sparring')] }), {
+      kind: 'checkin',
+      pains: [{ joint: 'elbow', level: 0 }],
+      next_bjj: { date: addDays(TODAY, 40), kind: 'mixed' },
+      bjj_done: { date: addDays(TODAY, -1), kind: 'sparring' },
+    });
+    expect(plan.ops).toEqual([]);
+    expect(plan.understood).toEqual([]);
+  });
+
+  it('anota un jiu jitsu ya hecho con lo típico y cuenta para la fatiga', () => {
+    const plan = coachPlan(ctx(), { kind: 'checkin', bjj_done: { date: TODAY, kind: 'sparring' } });
+    expect(plan.ops[0]).toMatchObject({ kind: 'bjj_done', bjj: 'sparring', minutes: 90, rpe: 8 });
+    expect(Date.parse((plan.ops[0] as { at: string }).at)).toBeLessThan(NOW);
+    expect(plan.options[0]!.kind).toBe('rest');
+  });
+
+  it('con poco tiempo, sesión corta', () => {
+    expect(sizeFor(25)).toBe(3);
+    expect(sizeFor(40)).toBe(4);
+    expect(sizeFor(60)).toBe(5);
+    expect(sizeFor(90)).toBe(6);
+    expect(sizeFor(undefined)).toBeNull();
+    expect(coachPlan(ctx(), { kind: 'checkin', minutes: 30 }).size).toBe(3);
+  });
+});
+
+describe('cleanNote', () => {
+  it('quita aplausos y emojis, y corta a dos frases', () => {
+    expect(cleanNote('¡Vamos con todo! 💪 Hoy suave. Mañana rolas. Y otra cosa.')).toBe('Vamos con todo Hoy suave. Mañana rolas.');
+  });
+  it('tira una nota con números: los números salen de las reglas', () => {
+    expect(cleanNote('Haz 5 series de 100 kg.')).toBeNull();
+    expect(cleanNote('')).toBeNull();
+  });
+});
+
+describe('answerQuestion', () => {
+  const history = [gym(10, [['bench_press', sets(1, 3, 100)]]), gym(3, [['bench_press', sets(3, 8, 85)]])];
+  it('la última vez', () => {
+    expect(answerQuestion({ exercise_id: 'bench_press', ask: 'last' }, history, TODAY)).toBe('Press banca, el lunes: 3 de 8 con 85 kg.');
+  });
+  it('cuándo moviste un peso', () => {
+    expect(answerQuestion({ exercise_id: 'bench_press', ask: 'weight', weight: 100 }, history, TODAY)).toBe(
+      'La última vez con 100 kg o más en press banca fue el 2 de noviembre: 3 con 100 kg.',
+    );
+    expect(answerQuestion({ exercise_id: 'bench_press', ask: 'weight', weight: 120 }, history, TODAY)).toBe(
+      'Todavía no llegas a 120 kg en press banca. Lo más: 100 kg × 3.',
+    );
+  });
+  it('la mejor marca, y lo que nunca hiciste', () => {
+    expect(answerQuestion({ exercise_id: 'bench_press', ask: 'best' }, history, TODAY)).toBe('Tu mejor marca en press banca: 100 kg × 3. 1RM estimado, 110 kg.');
+    expect(answerQuestion({ exercise_id: 'back_squat', ask: 'last' }, history, TODAY)).toBe('Todavía no has anotado sentadilla con barra.');
+  });
+});

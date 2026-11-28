@@ -1,0 +1,58 @@
+# dependencias
+node_modules/
+
+# secretos: nunca se suben. Solo .env.example va al repositorio
+.env
+.env.*
+!.env.example
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+.metro-health-check*
+
+# nativo (se genera con CNG, no se edita a mano)
+/apps/mobile/ios
+/apps/mobile/android
+.kotlin/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.pem
+*.mobileprovision
+
+# Supabase
+supabase/.temp/
+supabase/.branches/
+# bundle del parser para las Edge Functions: se genera con `npm run fn:build`
+supabase/functions/_shared/palestra.js
+
+# resultados del banco de pruebas: se regeneran; las conclusiones van en docs/
+evals/results/
+
+# laboratorio de oído local: entorno de Python, audios descargados o sintéticos y voces. Se regeneran con los scripts
+evals/lab-stt/.venv/
+evals/lab-stt/data/
+evals/audio/gym/manifest.lab.json
+# Los audios son la voz de una persona: nunca van al repo, que es público.
+evals/audio/**/*.ogg
+evals/audio/**/*.m4a
+evals/audio/**/*.mp3
+evals/audio/**/*.wav
+evals/audio/**/*.webm
+evals/audio/**/*.flac
+evals/audio/**/*.aac
+__pycache__/
+
+# varios
+*.tsbuildinfo
+npm-debug.*
+.DS_Store
+coverage/
+.claude/settings.local.json
+
+evals/lab-web/.wrangler/

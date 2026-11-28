@@ -1,0 +1,583 @@
+[
+  {
+    "id": "gym-001",
+    "source": "synthetic",
+    "tags": ["simple"],
+    "transcript": "hoy pecho, banca 4 de 8 con 80 kilos",
+    "expected": {
+      "exercises": [
+        { "exercise_id": "bench_press", "sets": [
+          { "reps": 8, "weight": 80, "unit": "kg" }, { "reps": 8, "weight": 80, "unit": "kg" },
+          { "reps": 8, "weight": 80, "unit": "kg" }, { "reps": 8, "weight": 80, "unit": "kg" }
+        ] }
+      ]
+    }
+  },
+  {
+    "id": "gym-002",
+    "source": "synthetic",
+    "tags": ["varios", "sin-unidad"],
+    "transcript": "leg day, sentadilla 5x5 con 120, después prensa 4 de 12 con 200 y extensiones 3 de 15",
+    "expected": {
+      "exercises": [
+        { "exercise_id": "back_squat", "sets": [
+          { "reps": 5, "weight": 120, "unit": "kg" }, { "reps": 5, "weight": 120, "unit": "kg" },
+          { "reps": 5, "weight": 120, "unit": "kg" }, { "reps": 5, "weight": 120, "unit": "kg" },
+          { "reps": 5, "weight": 120, "unit": "kg" }
+        ] },
+        { "exercise_id": "leg_press", "sets": [
+          { "reps": 12, "weight": 200, "unit": "kg" }, { "reps": 12, "weight": 200, "unit": "kg" },
+          { "reps": 12, "weight": 200, "unit": "kg" }, { "reps": 12, "weight": 200, "unit": "kg" }
+        ] },
+        { "exercise_id": "leg_extension", "sets": [{ "reps": 15 }, { "reps": 15 }, { "reps": 15 }] }
+      ]
+    }
+  },
+  {
+    "id": "gym-003",
+    "source": "synthetic",
+    "tags": ["reps-distintas", "peso-corporal"],
+    "transcript": "dominadas 4 series, me salieron 10, 8, 7 y 6",
+    "expected": {
+      "exercises": [
+        { "exercise_id": "pull_up", "sets": [{ "reps": 10 }, { "reps": 8 }, { "reps": 7 }, { "reps": 6 }] }
+      ]
+    }
+  },
+  {
+    "id": "gym-004",
+    "source": "synthetic",
+    "tags": ["fallo"],
+    "transcript": "press plano 3 de 10 con 70 y la última al fallo",
+    "expected": {
+      "exercises": [
+        { "exercise_id": "bench_press", "sets": [
+          { "reps": 10, "weight": 70, "unit": "kg" }, { "reps": 10, "weight": 70, "unit": "kg" },
+          { "reps": 10, "weight": 70, "unit": "kg", "to_failure": true }
+        ] }
+      ]
+    }
+  },
+  {
+    "id": "gym-005",
+    "source": "synthetic",
+    "tags": ["rir", "spanglish"],
+    "transcript": "squat 4x6 con 130, RIR 2 en todas",
+    "expected": {
+      "exercises": [
+        { "exercise_id": "back_squat", "sets": [
+          { "reps": 6, "weight": 130, "unit": "kg", "rir": 2 }, { "reps": 6, "weight": 130, "unit": "kg", "rir": 2 },
+          { "reps": 6, "weight": 130, "unit": "kg", "rir": 2 }, { "reps": 6, "weight": 130, "unit": "kg", "rir": 2 }
+        ] }
+      ]
+    }
+  },
+  {
+    "id": "gym-006",
+    "source": "synthetic",
+    "tags": ["por-lado"],
+    "transcript": "inclinado con mancuernas 3 de 10 con 30 por lado",
+    "expected": {
+      "exercises": [
+        { "exercise_id": "incline_dumbbell_press", "sets": [
+          { "reps": 10, "weight": 30, "unit": "kg", "per_side": true },
+          { "reps": 10, "weight": 30, "unit": "kg", "per_side": true },
+          { "reps": 10, "weight": 30, "unit": "kg", "per_side": true }
+        ] }
+      ]
+    }
+  },
+  {
+    "id": "gym-007",
+    "source": "synthetic",
+    "tags": ["superserie"],
+    "transcript": "extensiones y femoral en superserie, 4 rondas de 12",
+    "expected": {
+      "exercises": [
+        { "exercise_id": "leg_extension", "superset_group": 1, "sets": [{ "reps": 12 }, { "reps": 12 }, { "reps": 12 }, { "reps": 12 }] },
+        { "exercise_id": "leg_curl", "superset_group": 1, "sets": [{ "reps": 12 }, { "reps": 12 }, { "reps": 12 }, { "reps": 12 }] }
+      ]
+    }
+  },
+  {
+    "id": "gym-008",
+    "source": "synthetic",
+    "tags": ["varios", "rpe", "duracion"],
+    "transcript": "entrené como hora y cuarto, espalda, jalón al pecho 4 de 10 con 60, remo con barra 4 de 8 con 70 y face pull 3 de 15, me sentí como un 8",
+    "expected": {
+      "duration_min": 75,
+      "session_rpe": 8,
+      "exercises": [
+        { "exercise_id": "lat_pulldown", "sets": [
+          { "reps": 10, "weight": 60, "unit": "kg" }, { "reps": 10, "weight": 60, "unit": "kg" },
+          { "reps": 10, "weight": 60, "unit": "kg" }, { "reps": 10, "weight": 60, "unit": "kg" }
+        ] },
+        { "exercise_id": "barbell_row", "sets": [
+          { "reps": 8, "weight": 70, "unit": "kg" }, { "reps": 8, "weight": 70, "unit": "kg" },
+          { "reps": 8, "weight": 70, "unit": "kg" }, { "reps": 8, "weight": 70, "unit": "kg" }
+        ] },
+        { "exercise_id": "face_pull", "sets": [{ "reps": 15 }, { "reps": 15 }, { "reps": 15 }] }
+      ]
+    }
+  },
+  {
+    "id": "gym-009",
+    "source": "synthetic",
+    "tags": ["correccion"],
+    "transcript": "peso muerto 3 de 5 con 180, no espera, fueron 170",
+    "expected": {
+      "exercises": [
+        { "exercise_id": "deadlift", "sets": [
+          { "reps": 5, "weight": 170, "unit": "kg" }, { "reps": 5, "weight": 170, "unit": "kg" },
+          { "reps": 5, "weight": 170, "unit": "kg" }
+        ] }
+      ]
+    }
+  },
+  {
+    "id": "gym-010",
+    "source": "synthetic",
+    "tags": ["numeros-en-letra"],
+    "transcript": "hice cuatro series de ocho de press militar con cuarenta",
+    "expected": {
+      "exercises": [
+        { "exercise_id": "overhead_press", "sets": [
+          { "reps": 8, "weight": 40, "unit": "kg" }, { "reps": 8, "weight": 40, "unit": "kg" },
+          { "reps": 8, "weight": 40, "unit": "kg" }, { "reps": 8, "weight": 40, "unit": "kg" }
+        ] }
+      ]
+    }
+  },
+  {
+    "id": "gym-011",
+    "source": "synthetic",
+    "tags": ["libras"],
+    "transcript": "curl con barra 3 de 12 con 60 libras",
+    "expected": {
+      "exercises": [
+        { "exercise_id": "barbell_curl", "sets": [
+          { "reps": 12, "weight": 60, "unit": "lb" }, { "reps": 12, "weight": 60, "unit": "lb" },
+          { "reps": 12, "weight": 60, "unit": "lb" }
+        ] }
+      ]
+    }
+  },
+  {
+    "id": "gym-012",
+    "source": "synthetic",
+    "tags": ["desconocido"],
+    "transcript": "hoy sentadilla 3 de 10 con 100 y luego unos sissy squats que ni sé cómo se llaman bien",
+    "expected": {
+      "exercises": [
+        { "exercise_id": "back_squat", "sets": [
+          { "reps": 10, "weight": 100, "unit": "kg" }, { "reps": 10, "weight": 100, "unit": "kg" },
+          { "reps": 10, "weight": 100, "unit": "kg" }
+        ] }
+      ],
+      "unknown": [{ "text": "sissy squats" }]
+    }
+  },
+  {
+    "id": "gym-013",
+    "source": "synthetic",
+    "tags": ["fallo", "peso-corporal", "sin-reps"],
+    "transcript": "fondos al fallo, tres series",
+    "expected": {
+      "exercises": [
+        { "exercise_id": "dips", "sets": [{ "to_failure": true }, { "to_failure": true }, { "to_failure": true }] }
+      ]
+    }
+  },
+  {
+    "id": "gym-014",
+    "source": "synthetic",
+    "tags": ["varios", "esquema-compartido"],
+    "transcript": "brazo, martillo, tríceps en polea y rompecráneos, todo como 3 de 12",
+    "expected": {
+      "exercises": [
+        { "exercise_id": "hammer_curl", "sets": [{ "reps": 12 }, { "reps": 12 }, { "reps": 12 }] },
+        { "exercise_id": "triceps_pushdown", "sets": [{ "reps": 12 }, { "reps": 12 }, { "reps": 12 }] },
+        { "exercise_id": "skull_crusher", "sets": [{ "reps": 12 }, { "reps": 12 }, { "reps": 12 }] }
+      ]
+    }
+  },
+  {
+    "id": "gym-015",
+    "source": "synthetic",
+    "tags": ["piramide"],
+    "transcript": "banca, 60 por 10, 80 por 8, 90 por 5 y 100 por 3",
+    "expected": {
+      "exercises": [
+        { "exercise_id": "bench_press", "sets": [
+          { "reps": 10, "weight": 60, "unit": "kg" }, { "reps": 8, "weight": 80, "unit": "kg" },
+          { "reps": 5, "weight": 90, "unit": "kg" }, { "reps": 3, "weight": 100, "unit": "kg" }
+        ] }
+      ]
+    }
+  },
+  {
+    "id": "gym-016",
+    "source": "synthetic",
+    "tags": ["dropset", "fallo"],
+    "transcript": "laterales 3 de 15 con 10 y en la última un dropset bajando a 6 hasta el fallo",
+    "expected": {
+      "exercises": [
+        { "exercise_id": "lateral_raise", "sets": [
+          { "reps": 15, "weight": 10, "unit": "kg" }, { "reps": 15, "weight": 10, "unit": "kg" },
+          { "reps": 15, "weight": 10, "unit": "kg" }, { "weight": 6, "unit": "kg", "to_failure": true }
+        ] }
+      ]
+    }
+  },
+  {
+    "id": "gym-017",
+    "source": "synthetic",
+    "tags": ["spanglish", "por-lado", "varios"],
+    "transcript": "leg day bro, hip thrust 4x10 con 140, búlgaras 3 de 8 con 20 en cada mano y calf raises 4 de 15",
+    "expected": {
+      "exercises": [
+        { "exercise_id": "hip_thrust", "sets": [
+          { "reps": 10, "weight": 140, "unit": "kg" }, { "reps": 10, "weight": 140, "unit": "kg" },
+          { "reps": 10, "weight": 140, "unit": "kg" }, { "reps": 10, "weight": 140, "unit": "kg" }
+        ] },
+        { "exercise_id": "bulgarian_split_squat", "sets": [
+          { "reps": 8, "weight": 20, "unit": "kg", "per_side": true },
+          { "reps": 8, "weight": 20, "unit": "kg", "per_side": true },
+          { "reps": 8, "weight": 20, "unit": "kg", "per_side": true }
+        ] },
+        { "exercise_id": "calf_raise", "sets": [{ "reps": 15 }, { "reps": 15 }, { "reps": 15 }, { "reps": 15 }] }
+      ]
+    }
+  },
+  {
+    "id": "gym-018",
+    "source": "synthetic",
+    "tags": ["varios", "spanglish"],
+    "transcript": "aperturas en el peck deck 3 de 12 con 50 y cruces en polea 3 de 15",
+    "expected": {
+      "exercises": [
+        { "exercise_id": "chest_fly", "sets": [
+          { "reps": 12, "weight": 50, "unit": "kg" }, { "reps": 12, "weight": 50, "unit": "kg" },
+          { "reps": 12, "weight": 50, "unit": "kg" }
+        ] },
+        { "exercise_id": "cable_crossover", "sets": [{ "reps": 15 }, { "reps": 15 }, { "reps": 15 }] }
+      ]
+    }
+  },
+  {
+    "id": "gym-019",
+    "source": "synthetic",
+    "tags": ["sin-detalle", "duracion"],
+    "transcript": "hoy no tuve tiempo, solo media hora, hice lagartijas y abdominales",
+    "expected": {
+      "duration_min": 30,
+      "exercises": [
+        { "exercise_id": "push_up", "sets": [] },
+        { "exercise_id": "crunch", "sets": [] }
+      ]
+    }
+  },
+  {
+    "id": "gym-020",
+    "source": "synthetic",
+    "tags": ["jerga"],
+    "transcript": "serrucho 4 de 10 con la de 32",
+    "expected": {
+      "exercises": [
+        { "exercise_id": "dumbbell_row", "sets": [
+          { "reps": 10, "weight": 32, "unit": "kg" }, { "reps": 10, "weight": 32, "unit": "kg" },
+          { "reps": 10, "weight": 32, "unit": "kg" }, { "reps": 10, "weight": 32, "unit": "kg" }
+        ] }
+      ]
+    }
+  },
+  {
+    "id": "gym-021",
+    "source": "synthetic",
+    "tags": ["fallo", "reps-distintas", "spanglish"],
+    "transcript": "chin ups 3 series al fallo, salieron 12, 10 y 8",
+    "expected": {
+      "exercises": [
+        { "exercise_id": "chin_up", "sets": [
+          { "reps": 12, "to_failure": true }, { "reps": 10, "to_failure": true }, { "reps": 8, "to_failure": true }
+        ] }
+      ]
+    }
+  },
+  {
+    "id": "gym-022",
+    "source": "synthetic",
+    "tags": ["varios", "spanglish"],
+    "transcript": "front squat 5 de 3 con 100, después goblet 3 de 12 con 24",
+    "expected": {
+      "exercises": [
+        { "exercise_id": "front_squat", "sets": [
+          { "reps": 3, "weight": 100, "unit": "kg" }, { "reps": 3, "weight": 100, "unit": "kg" },
+          { "reps": 3, "weight": 100, "unit": "kg" }, { "reps": 3, "weight": 100, "unit": "kg" },
+          { "reps": 3, "weight": 100, "unit": "kg" }
+        ] },
+        { "exercise_id": "goblet_squat", "sets": [
+          { "reps": 12, "weight": 24, "unit": "kg" }, { "reps": 12, "weight": 24, "unit": "kg" },
+          { "reps": 12, "weight": 24, "unit": "kg" }
+        ] }
+      ]
+    }
+  },
+  {
+    "id": "gym-023",
+    "source": "synthetic",
+    "tags": ["jerga", "varios"],
+    "transcript": "rumano 4x8 con 100 y hack 4 de 10 con 80",
+    "expected": {
+      "exercises": [
+        { "exercise_id": "romanian_deadlift", "sets": [
+          { "reps": 8, "weight": 100, "unit": "kg" }, { "reps": 8, "weight": 100, "unit": "kg" },
+          { "reps": 8, "weight": 100, "unit": "kg" }, { "reps": 8, "weight": 100, "unit": "kg" }
+        ] },
+        { "exercise_id": "hack_squat", "sets": [
+          { "reps": 10, "weight": 80, "unit": "kg" }, { "reps": 10, "weight": 80, "unit": "kg" },
+          { "reps": 10, "weight": 80, "unit": "kg" }, { "reps": 10, "weight": 80, "unit": "kg" }
+        ] }
+      ]
+    }
+  },
+  {
+    "id": "gym-024",
+    "source": "synthetic",
+    "tags": ["por-lado", "varios"],
+    "transcript": "hombro, press de hombro 4 de 10 con 26 en cada mano, laterales 4 de 15 con 10 y encogimientos 3 de 12 con 40 por mano",
+    "expected": {
+      "exercises": [
+        { "exercise_id": "dumbbell_shoulder_press", "sets": [
+          { "reps": 10, "weight": 26, "unit": "kg", "per_side": true },
+          { "reps": 10, "weight": 26, "unit": "kg", "per_side": true },
+          { "reps": 10, "weight": 26, "unit": "kg", "per_side": true },
+          { "reps": 10, "weight": 26, "unit": "kg", "per_side": true }
+        ] },
+        { "exercise_id": "lateral_raise", "sets": [
+          { "reps": 15, "weight": 10, "unit": "kg" }, { "reps": 15, "weight": 10, "unit": "kg" },
+          { "reps": 15, "weight": 10, "unit": "kg" }, { "reps": 15, "weight": 10, "unit": "kg" }
+        ] },
+        { "exercise_id": "shrug", "sets": [
+          { "reps": 12, "weight": 40, "unit": "kg", "per_side": true },
+          { "reps": 12, "weight": 40, "unit": "kg", "per_side": true },
+          { "reps": 12, "weight": 40, "unit": "kg", "per_side": true }
+        ] }
+      ]
+    }
+  },
+  {
+    "id": "gym-025",
+    "source": "synthetic",
+    "tags": ["decimales"],
+    "transcript": "press banca 3x5 con 82 y medio",
+    "expected": {
+      "exercises": [
+        { "exercise_id": "bench_press", "sets": [
+          { "reps": 5, "weight": 82.5, "unit": "kg" }, { "reps": 5, "weight": 82.5, "unit": "kg" },
+          { "reps": 5, "weight": 82.5, "unit": "kg" }
+        ] }
+      ]
+    }
+  },
+  {
+    "id": "gym-026",
+    "source": "synthetic",
+    "tags": ["correccion"],
+    "transcript": "jalón 4 de 12, bueno la última fueron 10, con 55",
+    "expected": {
+      "exercises": [
+        { "exercise_id": "lat_pulldown", "sets": [
+          { "reps": 12, "weight": 55, "unit": "kg" }, { "reps": 12, "weight": 55, "unit": "kg" },
+          { "reps": 12, "weight": 55, "unit": "kg" }, { "reps": 10, "weight": 55, "unit": "kg" }
+        ] }
+      ]
+    }
+  },
+  {
+    "id": "gym-027",
+    "source": "synthetic",
+    "tags": ["core", "por-tiempo", "varios"],
+    "transcript": "core, plancha 3 de un minuto, rueda abdominal 3 de 10 y elevaciones de piernas colgado 3 de 12",
+    "expected": {
+      "exercises": [
+        { "exercise_id": "plank", "sets": [{ "duration_s": 60 }, { "duration_s": 60 }, { "duration_s": 60 }] },
+        { "exercise_id": "ab_wheel", "sets": [{ "reps": 10 }, { "reps": 10 }, { "reps": 10 }] },
+        { "exercise_id": "hanging_leg_raise", "sets": [{ "reps": 12 }, { "reps": 12 }, { "reps": 12 }] }
+      ]
+    }
+  },
+  {
+    "id": "gym-028",
+    "source": "synthetic",
+    "tags": ["superserie", "pesos-distintos"],
+    "transcript": "superserie de tras nuca con curl alterno, 3 de 12, con 20 y con 14",
+    "expected": {
+      "exercises": [
+        { "exercise_id": "overhead_triceps_extension", "superset_group": 1, "sets": [
+          { "reps": 12, "weight": 20, "unit": "kg" }, { "reps": 12, "weight": 20, "unit": "kg" },
+          { "reps": 12, "weight": 20, "unit": "kg" }
+        ] },
+        { "exercise_id": "dumbbell_curl", "superset_group": 1, "sets": [
+          { "reps": 12, "weight": 14, "unit": "kg" }, { "reps": 12, "weight": 14, "unit": "kg" },
+          { "reps": 12, "weight": 14, "unit": "kg" }
+        ] }
+      ]
+    }
+  },
+  {
+    "id": "gym-029",
+    "source": "synthetic",
+    "tags": ["trampa-alias", "rir", "rpe"],
+    "transcript": "día pesado, peso muerto una serie de 3 con 200 en RIR 0, terminé muerto, como un 10",
+    "expected": {
+      "session_rpe": 10,
+      "exercises": [
+        { "exercise_id": "deadlift", "sets": [{ "reps": 3, "weight": 200, "unit": "kg", "rir": 0 }] }
+      ]
+    }
+  },
+  {
+    "id": "gym-030",
+    "source": "synthetic",
+    "tags": ["desconocido", "trampa-duracion"],
+    "transcript": "pierna, sentadilla 4 de 8 con 110 y al final 20 minutos de caminadora",
+    "expected": {
+      "exercises": [
+        { "exercise_id": "back_squat", "sets": [
+          { "reps": 8, "weight": 110, "unit": "kg" }, { "reps": 8, "weight": 110, "unit": "kg" },
+          { "reps": 8, "weight": 110, "unit": "kg" }, { "reps": 8, "weight": 110, "unit": "kg" }
+        ] }
+      ],
+      "unknown": [{ "text": "caminadora" }]
+    }
+  },
+  {
+    "id": "gym-031",
+    "source": "synthetic",
+    "tags": ["nivel-principiante", "dudoso", "desconocido"],
+    "transcript": "fui al gym e hice la máquina donde empujas con las piernas, 3 de 15, y luego caminé un rato en la caminadora",
+    "expected": {
+      "exercises": [
+        { "exercise_id": "leg_press", "confidence": "doubtful", "sets": [{ "reps": 15 }, { "reps": 15 }, { "reps": 15 }] }
+      ],
+      "unknown": [{ "text": "caminadora" }]
+    }
+  },
+  {
+    "id": "gym-032",
+    "source": "synthetic",
+    "tags": ["nivel-principiante"],
+    "transcript": "hoy hice pecho con mancuernas acostado en el banco, 3 series de 12 con las de 10",
+    "expected": {
+      "exercises": [
+        { "exercise_id": "dumbbell_bench_press", "sets": [
+          { "reps": 12, "weight": 10, "unit": "kg" }, { "reps": 12, "weight": 10, "unit": "kg" },
+          { "reps": 12, "weight": 10, "unit": "kg" }
+        ] }
+      ]
+    }
+  },
+  {
+    "id": "gym-033",
+    "source": "synthetic",
+    "tags": ["nivel-avanzado", "tipo-serie", "rpe-serie"],
+    "transcript": "sentadilla, top set de 3 con 160 a RPE 8, luego dos back-offs de 5 con 140",
+    "expected": {
+      "exercises": [
+        { "exercise_id": "back_squat", "sets": [
+          { "reps": 3, "weight": 160, "unit": "kg", "rpe": 8, "set_type": "top" },
+          { "reps": 5, "weight": 140, "unit": "kg", "set_type": "backoff" },
+          { "reps": 5, "weight": 140, "unit": "kg", "set_type": "backoff" }
+        ] }
+      ]
+    }
+  },
+  {
+    "id": "gym-034",
+    "source": "synthetic",
+    "tags": ["nivel-avanzado", "tipo-serie"],
+    "transcript": "banca, calentamiento con 60 por 10, luego 3 de 5 con 100 y al final un AMRAP con 80, salieron 15",
+    "expected": {
+      "exercises": [
+        { "exercise_id": "bench_press", "sets": [
+          { "reps": 10, "weight": 60, "unit": "kg", "set_type": "warmup" },
+          { "reps": 5, "weight": 100, "unit": "kg" }, { "reps": 5, "weight": 100, "unit": "kg" },
+          { "reps": 5, "weight": 100, "unit": "kg" },
+          { "reps": 15, "weight": 80, "unit": "kg", "set_type": "amrap" }
+        ] }
+      ]
+    }
+  },
+  {
+    "id": "gym-035",
+    "source": "synthetic",
+    "tags": ["nivel-avanzado", "tempo", "tipo-serie"],
+    "transcript": "RDL 3 de 8 con 120 a tempo 3-1-1, y femoral en myo-reps con 40",
+    "expected": {
+      "exercises": [
+        { "exercise_id": "romanian_deadlift", "sets": [
+          { "reps": 8, "weight": 120, "unit": "kg", "tempo": "3-1-1" },
+          { "reps": 8, "weight": 120, "unit": "kg", "tempo": "3-1-1" },
+          { "reps": 8, "weight": 120, "unit": "kg", "tempo": "3-1-1" }
+        ] },
+        { "exercise_id": "leg_curl", "sets": [{ "weight": 40, "unit": "kg", "set_type": "myo" }] }
+      ]
+    }
+  },
+  {
+    "id": "gym-036",
+    "source": "synthetic",
+    "tags": ["region-es", "rpe", "trampa-por"],
+    "transcript": "Hoy pierna, tío: sentadilla 4 series de 8 con 90 kilos y prensa 4 por 12 con 180, acabé reventado, un 9",
+    "expected": {
+      "session_rpe": 9,
+      "exercises": [
+        { "exercise_id": "back_squat", "sets": [
+          { "reps": 8, "weight": 90, "unit": "kg" }, { "reps": 8, "weight": 90, "unit": "kg" },
+          { "reps": 8, "weight": 90, "unit": "kg" }, { "reps": 8, "weight": 90, "unit": "kg" }
+        ] },
+        { "exercise_id": "leg_press", "sets": [
+          { "reps": 12, "weight": 180, "unit": "kg" }, { "reps": 12, "weight": 180, "unit": "kg" },
+          { "reps": 12, "weight": 180, "unit": "kg" }, { "reps": 12, "weight": 180, "unit": "kg" }
+        ] }
+      ]
+    }
+  },
+  {
+    "id": "gym-037",
+    "source": "synthetic",
+    "tags": ["region-ar", "rpe"],
+    "transcript": "che, hoy hice dominadas, 4 series de 6, y remo con barra 4 de 10 con 60, re cansado, un 8",
+    "expected": {
+      "session_rpe": 8,
+      "exercises": [
+        { "exercise_id": "pull_up", "sets": [{ "reps": 6 }, { "reps": 6 }, { "reps": 6 }, { "reps": 6 }] },
+        { "exercise_id": "barbell_row", "sets": [
+          { "reps": 10, "weight": 60, "unit": "kg" }, { "reps": 10, "weight": 60, "unit": "kg" },
+          { "reps": 10, "weight": 60, "unit": "kg" }, { "reps": 10, "weight": 60, "unit": "kg" }
+        ] }
+      ]
+    }
+  },
+  {
+    "id": "gym-038",
+    "source": "synthetic",
+    "tags": ["en", "libras", "fallo"],
+    "transcript": "push day, bench 5x5 at 225 pounds, incline dumbbell press 3 sets of 10 with the 70 pound dumbbells, and 3 sets of tricep pushdowns to failure",
+    "expected": {
+      "exercises": [
+        { "exercise_id": "bench_press", "sets": [
+          { "reps": 5, "weight": 225, "unit": "lb" }, { "reps": 5, "weight": 225, "unit": "lb" },
+          { "reps": 5, "weight": 225, "unit": "lb" }, { "reps": 5, "weight": 225, "unit": "lb" },
+          { "reps": 5, "weight": 225, "unit": "lb" }
+        ] },
+        { "exercise_id": "incline_dumbbell_press", "sets": [
+          { "reps": 10, "weight": 70, "unit": "lb" }, { "reps": 10, "weight": 70, "unit": "lb" },
+          { "reps": 10, "weight": 70, "unit": "lb" }
+        ] },
+        { "exercise_id": "triceps_pushdown", "sets": [{ "to_failure": true }, { "to_failure": true }, { "to_failure": true }] }
+      ]
+    }
+  }
+]
