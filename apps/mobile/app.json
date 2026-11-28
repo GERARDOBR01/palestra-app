@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Palestra",
+    "name": "Pankra",
     "slug": "palestra",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -51,15 +51,15 @@
       [
         "expo-audio",
         {
-          "microphonePermission": "Palestra usa el micrófono para que registres tu entrenamiento hablando.",
+          "microphonePermission": "Pankra usa el micrófono para que registres tu entrenamiento hablando.",
           "enableBackgroundPlayback": false
         }
       ],
       [
         "expo-speech-recognition",
         {
-          "microphonePermission": "Palestra usa el micrófono para que registres tu entrenamiento hablando.",
-          "speechRecognitionPermission": "Palestra usa el dictado del teléfono para anotar tus series mientras entrenas."
+          "microphonePermission": "Pankra usa el micrófono para que registres tu entrenamiento hablando.",
+          "speechRecognitionPermission": "Pankra usa el dictado del teléfono para anotar tus series mientras entrenas."
         }
       ],
       "expo-sharing",
@@ -68,7 +68,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Palestra usa tus fotos solo para la foto de tu perfil.",
+          "photosPermission": "Pankra usa tus fotos solo para la foto de tu perfil.",
           "cameraPermission": false
         }
       ],

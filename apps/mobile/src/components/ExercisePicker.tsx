@@ -95,7 +95,7 @@ export function ExercisePicker({
           <View style={styles.create}>
             <Text style={styles.ask}>¿Qué trabaja más?</Text>
             <Choice label="Qué trabaja más" options={ZONES} value={zone} onChange={setZone} />
-            <Muted>Con esto Palestra sabe qué zona cansa y lo cuenta para recomendarte qué entrenar.</Muted>
+            <Muted>Con esto Pankra sabe qué zona cansa y lo cuenta para recomendarte qué entrenar.</Muted>
             <Button label="Crear y usar" onPress={create} disabled={!zone} />
           </View>
         ) : (

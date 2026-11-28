@@ -163,7 +163,7 @@ export default function Bienvenida() {
       body: (
         <>
           <Toggles label="Lo que te duele" options={JOINTS.map((j) => ({ value: j, label: capitalize(JOINT[j].name) }))} value={hurt} onChange={toggleHurt} />
-          <Muted>Palestra no diagnostica: si duele fuerte o dura más de una semana, que lo vea un profesional.</Muted>
+          <Muted>Pankra no diagnostica: si duele fuerte o dura más de una semana, que lo vea un profesional.</Muted>
         </>
       ),
     },

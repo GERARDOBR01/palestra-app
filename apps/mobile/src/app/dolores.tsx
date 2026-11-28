@@ -59,7 +59,7 @@ export default function Dolores() {
           );
         })}
       </Group>
-      <Muted style={styles.foot}>Palestra no diagnostica. Si algo duele fuerte o dura más de una semana, que lo vea un profesional.</Muted>
+      <Muted style={styles.foot}>Pankra no diagnostica. Si algo duele fuerte o dura más de una semana, que lo vea un profesional.</Muted>
       <Button label="Listo" onPress={() => router.back()} />
     </ScrollView>
   );

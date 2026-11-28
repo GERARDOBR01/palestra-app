@@ -30,7 +30,7 @@ export default function Permiso() {
       <ScrollView contentContainerStyle={styles.body}>
         <Title>Antes de seguir</Title>
         <Body>
-          Palestra guarda lo que te duele, cómo llegas y tus entrenos para decirte qué toca hoy. Son datos de salud, y para
+          Pankra guarda lo que te duele, cómo llegas y tus entrenos para decirte qué toca hoy. Son datos de salud, y para
           guardarlos necesitamos que lo aceptes.
         </Body>
         <Check checked={checked} onChange={setChecked}>

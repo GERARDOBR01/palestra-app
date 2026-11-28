@@ -109,7 +109,7 @@ export default function Tu() {
         { text: 'Abrir Google Play', onPress: () => Linking.openURL('market://details?id=com.google.android.apps.healthdata') },
       ]);
     if (state === 'ready' || (await connectHealth())) return change({ health: true });
-    Alert.alert('Sin permiso', 'Para usarlo, permite que Palestra lea tu sueño y tu pulso en reposo en Health Connect.');
+    Alert.alert('Sin permiso', 'Para usarlo, permite que Pankra lea tu sueño y tu pulso en reposo en Health Connect.');
   }
 
   function dropPhoto() {
@@ -245,7 +245,7 @@ export default function Tu() {
 
           <Group
             title="Tu sueño y tu pulso"
-            note="De Health Connect (tu reloj o tu teléfono): con tu sueño de anoche y tu pulso en reposo, Palestra sabe cómo llegas si no se lo dices. Solo los lee; no salen del teléfono."
+            note="De Health Connect (tu reloj o tu teléfono): con tu sueño de anoche y tu pulso en reposo, Pankra sabe cómo llegas si no se lo dices. Solo los lee; no salen del teléfono."
           >
             <SelectRow label="Usar Health Connect" options={ON_OFF} value={yes(prefs.health)} onChange={(v) => setHealth(v === 'si')} />
           </Group>
@@ -311,7 +311,7 @@ export default function Tu() {
           </Group>
 
           <Muted style={styles.foot}>
-            Palestra {Constants.expoConfig?.version ?? ''}. No diagnostica: si algo duele fuerte o dura más de una semana, que lo vea un profesional.
+            Pankra {Constants.expoConfig?.version ?? ''}. No diagnostica: si algo duele fuerte o dura más de una semana, que lo vea un profesional.
           </Muted>
         </View>
       </ScrollView>

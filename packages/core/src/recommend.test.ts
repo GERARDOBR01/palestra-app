@@ -121,7 +121,7 @@ describe('recommend: rotación', () => {
   it('sin historia, empieza y lo explica', () => {
     const [first] = recommend(ctx());
     expect(first!.kind).toBe('train');
-    expect(first!.reasons).toEqual(['Para empezar. Palestra aprende de lo que anotes.']);
+    expect(first!.reasons).toEqual(['Para empezar. Pankra aprende de lo que anotes.']);
   });
 
   it('lo que viene en dos días también cuenta, menos', () => {

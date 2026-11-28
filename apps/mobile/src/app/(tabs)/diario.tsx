@@ -361,7 +361,7 @@ function Dolores({ pains, today, onEnd }: { pains: PainRow[]; today: string; onE
     <Group
       title="Lo que te ha dolido"
       style={styles.block}
-      note={[...patterns.map((g) => patternLine(g)), 'Palestra no diagnostica: si algo dura más de una semana, que lo vea un profesional.'].join(' ')}
+      note={[...patterns.map((g) => patternLine(g)), 'Pankra no diagnostica: si algo dura más de una semana, que lo vea un profesional.'].join(' ')}
     >
       {history.map((p) => {
         const when = p.open

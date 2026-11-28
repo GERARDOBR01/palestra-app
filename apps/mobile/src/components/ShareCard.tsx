@@ -16,7 +16,7 @@ export function ShareCard({ activity, today }: { activity: Activity; today: stri
   return (
     <View style={styles.wrap}>
       <View ref={ref} collapsable={false} style={styles.slab}>
-        <Text style={styles.brand}>Palestra</Text>
+        <Text style={styles.brand}>Pankra</Text>
         <Text style={styles.title}>{card.title}</Text>
         <Text style={styles.date}>{capitalize(card.date)}</Text>
         {card.lines.length > 0 && (

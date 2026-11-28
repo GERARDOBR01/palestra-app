@@ -472,7 +472,7 @@ function Today({
             for (const j of JOINTS) if (next.includes(j) !== hurt.includes(j)) onPain(j, next.includes(j));
           }}
         />
-        <Muted style={styles.hurtNote}>Lo que marques sale de la rutina hasta que lo quites. Palestra no diagnostica: si duele fuerte o dura más de una semana, que lo vea un profesional.</Muted>
+        <Muted style={styles.hurtNote}>Lo que marques sale de la rutina hasta que lo quites. Pankra no diagnostica: si duele fuerte o dura más de una semana, que lo vea un profesional.</Muted>
         <Button label="Listo" onPress={() => setHurting(false)} />
       </BottomSheet>
     </View>
@@ -559,7 +559,7 @@ function Finished({
         ) : next ? (
           <MatNote label="Para la próxima" text={next} tone={tone} />
         ) : null}
-        <Text style={styles.reason}>Descansa bien. Mañana Palestra te dice qué toca.</Text>
+        <Text style={styles.reason}>Descansa bien. Mañana Pankra te dice qué toca.</Text>
         {onGym && <Button variant="secondary" label="Entrenar gym también" onPress={onGym} style={styles.also} />}
       </View>
     </View>
