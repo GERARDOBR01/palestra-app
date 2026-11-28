@@ -138,38 +138,114 @@ const portada = (pose) => `<!doctype html><html><head><meta charset="utf-8"><sty
 body{width:1080px;height:1920px;background:${C.night}}
 .disco{left:240px;top:660px;width:600px;height:600px}</style></head><body><div class="disco">${disco(pose)}</div></body></html>`;
 
-/** Historia: se buscan probadores. */
+/** Historia de estreno: la frase de la marca, en grande. */
 const historia = () => `<!doctype html><html><head><meta charset="utf-8"><style>${BASE}
-body{width:1080px;height:1920px;${FONDO.sol}}
+body{width:1080px;height:1920px;${FONDO.noche}}
 h1{position:absolute;left:84px;right:84px;top:250px;font-size:136px;letter-spacing:-5px}
-.nota{position:absolute;left:88px;right:88px;top:800px;font-size:46px;line-height:1.3;font-weight:600}
+.remate{position:absolute;left:88px;top:830px;font-size:96px;font-weight:900;letter-spacing:-4px}
 .disco{left:220px;bottom:250px;width:640px;height:640px}
 .marca{bottom:120px}</style></head><body><div class="grano"></div>
-<h1>Busco 25<br>probadores.</h1>
-<p class="nota">Si entrenas jiu jitsu o MMA y tienes Android: 14 días, gratis, y tu opinión cambia la app.</p>
-<div class="disco">${disco('legs', 'white', true)}</div>${marca()}</body></html>`;
+<h1>Tu gym<br>no sabe<br>que peleas.</h1>
+<p class="remate sol">${NOMBRE} sí.</p>
+<div class="disco">${disco('bjj')}</div>${marca()}</body></html>`;
+
+/** Una lámina de carrusel: el número grande, la idea y una línea de cuidado. */
+function lamina({ serie, n, total, titulo, texto, ojo }) {
+  return `<!doctype html><html><head><meta charset="utf-8"><style>${BASE}
+body{width:1080px;height:1350px;${FONDO.noche}}
+.serie{position:absolute;left:86px;right:86px;top:96px;font-size:28px;font-weight:700;letter-spacing:3px;text-transform:uppercase;opacity:.8;display:flex;justify-content:space-between}
+.num{position:absolute;left:78px;top:170px;font-size:300px;font-weight:900;letter-spacing:-12px;line-height:1}
+h1{position:absolute;left:84px;right:84px;top:520px;font-size:92px;letter-spacing:-3px}
+.texto{position:absolute;left:86px;right:86px;top:${titulo.split('<br>').length * 92 + 580}px;font-size:46px;line-height:1.3;font-weight:500;opacity:.92}
+.ojo{position:absolute;left:86px;right:86px;bottom:190px;font-size:36px;line-height:1.3;font-weight:600;color:${C.rim}}
+</style></head><body><div class="grano"></div>
+<div class="serie"><span>${serie}</span><span>${n}/${total}</span></div>
+<div class="num sol">${n}</div><h1>${titulo}</h1><p class="texto">${texto}</p>${ojo ? `<p class="ojo">${ojo}</p>` : ''}${marca()}</body></html>`;
+}
+
+/** Cierre de carrusel: guárdalo, y la app. */
+const cierre = ({ fondo, serie, titulo, texto, pose, belt }) => `<!doctype html><html><head><meta charset="utf-8"><style>${BASE}
+body{width:1080px;height:1350px;${FONDO[fondo]}}
+.serie{position:absolute;left:86px;top:96px;font-size:28px;font-weight:700;letter-spacing:3px;text-transform:uppercase;opacity:.8}
+h1{position:absolute;left:84px;right:84px;top:190px;font-size:100px}
+.texto{position:absolute;left:86px;right:420px;top:${titulo.split('<br>').length * 98 + 250}px;font-size:42px;line-height:1.3;font-weight:500;opacity:.92}
+.disco{right:-40px;bottom:70px;width:540px;height:540px}
+</style></head><body><div class="grano"></div><div class="serie">${serie}</div>
+<h1>${titulo}</h1><p class="texto">${texto}</p><div class="disco">${disco(pose, belt, fondo === 'sol')}</div>${marca()}</body></html>`;
+
+// Los tres carruseles: lo que más se guarda en Instagram. Los ejercicios y lo que se evita salen del catálogo de la app.
+const CARRUSELES = {
+  'dia-antes': {
+    fondo: 'sol',
+    serie: 'El día antes de rolar',
+    portada: { h1: 'El día antes<br>de rolar:', sol: 'qué sí y qué no<br>en el gym.', pose: 'legs', tam: 100 },
+    laminas: [
+      ['No: pierna<br>pesada.', 'Sentadilla y peso muerto pesados te dejan las piernas cargadas para el tapete.', null],
+      ['No: agarre<br>hasta el fallo.', 'Dominadas, remo y granjero hasta no poder: llegas a clase sin manos.', null],
+      ['Sí: empuje<br>y tronco.', 'Press, hombro y abdomen, sin llegar al fallo.', null],
+      ['Sí: moverte<br>suave.', 'Movilidad y cardio ligero. Llegas suelto, no cansado.', null],
+    ],
+    cierre: { titulo: 'Guárdalo para<br>tu próximo<br><span class="sol">día de gym.</span>', texto: `${NOMBRE} lo acomoda solo: sabe cuándo ruedas.`, pose: 'bjj' },
+  },
+  tapete: {
+    fondo: 'sol',
+    serie: 'Gym que se nota en el tapete',
+    portada: { h1: '5 ejercicios', sol: 'que se notan<br>en el tapete.', pose: 'pull', tam: 112 },
+    laminas: [
+      ['Dominadas<br>con toalla', 'Agarre de solapa y jalón: lo que usas para controlar.', 'Evita: hacerla el día antes de rolar fuerte.'],
+      ['Paseo del<br>granjero', 'Agarre que aguanta y tronco firme bajo carga.', 'Evita: encorvarte.'],
+      ['Peso muerto<br>rumano', 'Cadera fuerte para levantar, derribar y aguantar la postura.', 'Evita: redondear la espalda para bajar más.'],
+      ['Empuje<br>de cadera', 'El puente que usas para sacarte a alguien de encima.', 'Evita: arquear la espalda baja en vez de extender la cadera.'],
+      ['Levantada<br>turca', 'Del suelo a de pie, con control y con peso.', 'Evita: apresurarla.'],
+    ],
+    cierre: { titulo: 'Guárdalo y<br>mándaselo a tu<br><span class="sol">compañero.</span>', texto: `${NOMBRE} trae más de 150 ejercicios con cómo se hacen y qué evitar.`, pose: 'pull' },
+  },
+  apuntes: {
+    fondo: 'sol',
+    serie: 'Para la próxima',
+    portada: { h1: 'Sal de clase', sol: 'con esto<br>anotado.', pose: 'bjj', belt: 'blue', tam: 112 },
+    laminas: [
+      ['¿Qué técnica<br>vimos?', 'Una línea basta: «Salida de la montada con codo y rodilla».', null],
+      ['¿Dónde<br>me ganaron?', 'La posición, no el nombre: «Me pasaron la media guardia».', null],
+      ['¿Qué intento<br>la próxima?', 'Una sola cosa: «Enmarcar antes de que me pasen».', null],
+    ],
+    cierre: { titulo: 'Lo que no<br>se anota,<br><span class="sol">se olvida.</span>', texto: `${NOMBRE} te lo recuerda antes de tu siguiente clase.`, pose: 'bjj', belt: 'blue' },
+  },
+};
+
+const carrusel = (id) => {
+  const c = CARRUSELES[id];
+  const total = c.laminas.length;
+  return [
+    [`carrusel-${id}-0-portada`, () => post({ fondo: c.fondo, ...c.portada })],
+    ...c.laminas.map(([titulo, texto, ojo], k) => [`carrusel-${id}-${k + 1}`, () => lamina({ serie: c.serie, n: k + 1, total, titulo, texto, ojo })]),
+    [`carrusel-${id}-${total + 1}-cierre`, () => cierre({ fondo: c.fondo, serie: c.serie, ...c.cierre })],
+  ];
+};
 
 // La cuadrícula, de arriba a la izquierda hacia abajo a la derecha. Se publica al revés: la 9 primero.
+// La mezcla que funciona: carruseles útiles (se guardan), uno para mandar a un compañero (se comparte) y la marca.
 const GRID = [
-  ['1-probadores', () => post({ fondo: 'sol', h1: 'Busco 25<br>probadores.', nota: 'Android, 14 días, gratis. Tu opinión cambia la app. Escríbeme.', pose: 'pull' })],
+  ['1-dia-antes', () => post({ fondo: 'sol', ...CARRUSELES['dia-antes'].portada })],
   ['2-semana', semana],
   ['3-racha', () => post({ fondo: 'sol', h1: 'Descansar', sol: 'no rompe<br>tu racha.', nota: 'Cuenta semanas, no días.', pose: 'rest' })],
   ['4-hoy', telefono],
-  ['5-proxima', () => post({ fondo: 'sol', h1: 'Para la próxima:', sol: 'salir de<br>la montada.', nota: 'Lo anotas al salir de clase. Te lo recuerda antes de la siguiente.', pose: 'bjj', belt: 'blue', tam: 100 })],
-  ['6-dormiste', () => post({ fondo: 'noche', h1: 'Dormiste<br>5 horas.', sol: 'Hoy, suave.', nota: 'Con tu sueño y tu pulso de Health Connect sabe cómo llegas.', pose: 'pull' })],
-  ['7-manana', () => post({ fondo: 'sol', h1: 'Mañana ruedas.', sol: 'Hoy, nada<br>pesado de pierna.', pose: 'legs', tam: 100 })],
+  ['5-apuntes', () => post({ fondo: 'sol', ...CARRUSELES.apuntes.portada })],
+  ['6-profe', () => post({ fondo: 'noche', h1: 'Tu profe:<br>«hoy, rolas<br>fuertes».', sol: 'Tu gym, ayer:<br>pierna pesada.', pose: 'legs', tam: 92 })],
+  ['7-tapete', () => post({ fondo: 'sol', ...CARRUSELES.tapete.portada })],
   ['8-hombro', () => post({ fondo: 'noche', h1: '¿Te duele<br>el hombro?', sol: 'La rutina<br>cambia sola.', pose: 'push', tam: 104 })],
   ['9-manifiesto', () => post({ fondo: 'sol', h1: 'Tu gym<br>no sabe<br>que peleas.', remate: `${NOMBRE} sí.`, pose: 'bjj', tam: 128 })],
 ];
 
 const PIEZAS = [
   ...GRID.map(([n, f]) => [`post-${n}`, f, 1080, 1350]),
+  ...['dia-antes', 'tapete', 'apuntes'].flatMap(carrusel).map(([n, f]) => [n, f, 1080, 1350]),
   ['perfil', perfil, 1080, 1080],
   ['destacada-que-es', () => portada('bjj'), 1080, 1920],
   ['destacada-gym', () => portada('push'), 1080, 1920],
   ['destacada-me-duele', () => portada('rest'), 1080, 1920],
-  ['destacada-probar', () => portada('legs'), 1080, 1920],
-  ['historia-probadores', historia, 1080, 1920],
+  ['destacada-ejercicios', () => portada('pull'), 1080, 1920],
+  ['historia-estreno', historia, 1080, 1920],
 ];
 
 const HTML = path.join(AQUI, 'html');

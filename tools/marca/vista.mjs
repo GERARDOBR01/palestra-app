@@ -13,8 +13,8 @@ const FUENTES = process.env.FUENTES || path.resolve(AQUI, '../../node_modules/@e
 const png = (n) => pathToFileURL(path.join(AQUI, 'png', `${n}.png`)).href;
 const f = (peso, a) => `@font-face{font-family:Inter;font-weight:${peso};src:url("${pathToFileURL(path.join(FUENTES, a)).href}")}`;
 
-const grid = ['1-probadores', '2-semana', '3-racha', '4-hoy', '5-proxima', '6-dormiste', '7-manana', '8-hombro', '9-manifiesto'];
-const destacadas = [['que-es', 'Qué es'], ['gym', 'Gym'], ['me-duele', 'Me duele'], ['probar', 'Probar']];
+const grid = ['1-dia-antes', '2-semana', '3-racha', '4-hoy', '5-apuntes', '6-profe', '7-tapete', '8-hombro', '9-manifiesto'];
+const destacadas = [['que-es', 'Qué es'], ['gym', 'Gym'], ['me-duele', 'Me duele'], ['ejercicios', 'Ejercicios']];
 
 const html = `<!doctype html><html><head><meta charset="utf-8"><style>
 ${f(400, '400Regular/Inter_400Regular.ttf')}${f(600, '600SemiBold/Inter_600SemiBold.ttf')}${f(700, '700Bold/Inter_700Bold.ttf')}
@@ -32,7 +32,7 @@ ${f(400, '400Regular/Inter_400Regular.ttf')}${f(600, '600SemiBold/Inter_600SemiB
 </style></head><body>
 <div class="top"><span>${USUARIO}</span><span>≡</span></div>
 <div class="cab"><div class="foto"></div><div class="nums"><div><b>9</b>publicaciones</div><div><b>0</b>seguidores</div><div><b>0</b>seguidos</div></div></div>
-<div class="bio"><b>${NOMBRE}</b><br>Tu gym, acomodado a tu jiu jitsu.<br>App en pruebas. Busco probadores con Android.</div>
+<div class="bio"><b>${NOMBRE}</b><br>Tu gym, acomodado a tu jiu jitsu.<br>Fuerza para quien rueda. La app, muy pronto.</div>
 <div class="btns"><div>Seguir</div><div>Mensaje</div></div>
 <div class="dest">${destacadas.map(([n, t]) => `<div><i style="background-image:url(${png(`destacada-${n}`)})"></i>${t}</div>`).join('')}</div>
 <div class="grid">${grid.map((n) => `<div style="background-image:url(${png(`post-${n}`)})"></div>`).join('')}</div>

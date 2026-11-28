@@ -18,7 +18,7 @@ for (const f of ['hoy.jpg', 'me-duele.jpg', 'hoja.jpg', 'hecho.jpg']) fs.copyFil
 fs.copyFileSync(path.join(AQUI, 'pantalla.jpg'), path.join(OUT, 'img', 'pantalla.jpg'));
 fs.writeFileSync(path.join(OUT, 'favicon.svg'), disco('bjj'));
 
-const probar = `mailto:${CORREO}?subject=${encodeURIComponent('Quiero probar Pankra')}&body=${encodeURIComponent('Mi correo de Gmail (el de mi teléfono Android): \nEntreno: jiu jitsu / MMA / los dos\n')}`;
+const probar = `mailto:${CORREO}?subject=${encodeURIComponent('Avísame cuando salga Pankra')}&body=${encodeURIComponent('Avísame cuando salga. Entreno: jiu jitsu / MMA / los dos\n')}`;
 
 const tarjetas = [
   ['legs', 'white', 'Mañana ruedas.', 'El día antes de rolar no te pone nada pesado de pierna ni de agarre. Llegas al tapete con piernas y con manos.'],
@@ -47,7 +47,7 @@ const html = `<!doctype html>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Pankra · Tu gym no sabe que peleas. Pankra sí.">
-<meta property="og:description" content="La app de gym para jiu jitsu y MMA. En pruebas: busco probadores con Android.">
+<meta property="og:description" content="La app de gym para jiu jitsu y MMA. Muy pronto en Google Play.">
 <meta property="og:image" content="${URL_SITIO}og.png">
 <meta property="og:url" content="${URL_SITIO}">
 <meta name="twitter:card" content="summary_large_image">
@@ -128,7 +128,7 @@ footer a{text-decoration:none;color:rgba(255,255,255,.75)}
 <div class="envoltura">
 <header>
   <a class="marca" href="#"><span class="disco">${disco('bjj')}</span>PANKRA</a>
-  <a class="boton chico" href="#probar">Quiero probarla</a>
+  <a class="boton chico" href="#probar">Avísame</a>
 </header>
 <main>
   <div class="heroe">
@@ -136,8 +136,8 @@ footer a{text-decoration:none;color:rgba(255,255,255,.75)}
       <p class="antetitulo">App de gym para jiu jitsu y MMA</p>
       <h1>Tu gym no sabe que peleas. <span class="sol">Pankra sí.</span></h1>
       <p class="entrada">Te dice qué entrenar hoy según cuándo ruedas, cómo llegas y lo que te duele. Si algo duele, la rutina cambia sola.</p>
-      <a class="boton" href="#probar">Quiero probarla</a>
-      <span class="nota">Android · gratis · en pruebas antes de salir en Google Play</span>
+      <a class="boton" href="#probar">Avísame cuando salga</a>
+      <span class="nota">Para Android · gratis · muy pronto en Google Play</span>
     </div>
     <div class="arte" aria-hidden="true">
       <div class="disco">${disco('bjj')}</div>
@@ -173,9 +173,9 @@ footer a{text-decoration:none;color:rgba(255,255,255,.75)}
   <section id="probar">
     <div class="probar">
       <div>
-        <h2>Busco 25 probadores.</h2>
-        <p>Si entrenas jiu jitsu o MMA y tienes Android: pruébala 14 días, gratis, antes de que salga en Google Play. Tu opinión cambia la app.</p>
-        <a class="boton" href="${probar}">Quiero probarla</a>
+        <h2>Muy pronto en Google Play.</h2>
+        <p>Escríbeme y te aviso el día que salga. Si entrenas jiu jitsu o MMA y tienes una idea para la app, también cuéntamela.</p>
+        <a class="boton" href="${probar}">Avísame</a>
       </div>
       <div class="disco">${disco('legs', 'white', true)}</div>
     </div>
