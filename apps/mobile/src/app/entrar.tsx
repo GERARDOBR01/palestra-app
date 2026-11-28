@@ -99,7 +99,7 @@ export default function Entrar() {
         </View>
         <View style={styles.intro}>
           <Title style={styles.slogan}>Tu gym, acomodado a tu tapete.</Title>
-          <Body style={styles.lead}>Palestra sabe cuándo ruedas, cómo llegas y qué te duele, y te dice qué toca hoy en el gym.</Body>
+          <Body style={styles.lead}>Pankra sabe cuándo ruedas, cómo llegas y qué te duele, y te dice qué toca hoy en el gym.</Body>
           <Button label="Crear una cuenta" tone={tone} onPress={() => setMode('crear')} />
           <Button variant="ghost" label="Ya tengo cuenta" onPress={() => setMode('entrar')} />
         </View>

@@ -1,6 +1,6 @@
-# La esencia de Palestra
+# La esencia de Pankra
 
-En la Grecia antigua, la **palestra** era la escuela de lucha: el lugar donde se iba todos los días a practicar el oficio. De ahí sale el carácter de la app: **disciplina, oficio y buen gusto**. No es un juego ni un tablero de métricas. Es la bitácora de alguien que entrena en serio.
+El nombre viene del **pancracio**, la lucha total de la Grecia antigua: golpes, derribos y suelo, lo más parecido al MMA de hoy. Antes se llamó Palestra, por la escuela de lucha donde se iba todos los días a practicar el oficio ([decisión 0026](decisions/0026-el-nombre-pankra.md)). De ahí sale el carácter de la app: **disciplina, oficio y buen gusto**. No es un juego ni un tablero de métricas. Es la bitácora de alguien que entrena en serio.
 
 Las razones de esta dirección están en las decisiones [0009](decisions/0009-esencia-y-flujo.md), [0014](decisions/0014-el-gym-de-quien-pelea.md) y [0015](decisions/0015-personas-y-cercania.md).
 Este documento es la referencia para cualquier pantalla, texto o color nuevo.
