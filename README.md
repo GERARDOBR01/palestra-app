@@ -12,6 +12,27 @@ cuándo ruedas, y si algo te duele, cambia la rutina sola.
 
 Palestra no diagnostica. Si algo duele fuerte o dura más de una semana, que lo vea un profesional.
 
+<p align="center">
+  <img src="docs/capturas/hoy.jpg" width="200" alt="Hoy: qué toca, en una frase">
+  <img src="docs/capturas/me-duele.jpg" width="200" alt="Si algo duele, la rutina cambia sola">
+  <img src="docs/capturas/hoja.jpg" width="200" alt="La hoja del día">
+  <img src="docs/capturas/hecho.jpg" width="200" alt="Hecho: tu sesión en una línea">
+</p>
+
+**Estado:** en pruebas, todavía no está en Google Play. La prueba cerrada empieza pronto; si entrenas jiu jitsu o MMA y
+tienes Android, escribe a [palestra.dev@gmail.com](mailto:palestra.dev@gmail.com).
+
+## In English
+
+**Palestra is the only gym app that knows when you roll.** A strength training app for BJJ and MMA athletes: every day
+it tells you what to train based on your week, how you feel and your mat schedule (no heavy legs or grip the day
+before you spar), and if something hurts, one tap swaps the exercises that load it. It also keeps your jiu jitsu notes
+("next time: escape mount") and reminds you before your next class. Spanish-first, Android, works offline, reads sleep
+and resting heart rate from Health Connect (that data never leaves the phone).
+
+Built with Expo (React Native), TypeScript and Supabase. Source-available under
+[PolyForm Strict 1.0.0](LICENSE): you may read and study it, not use it commercially or redistribute it.
+
 ## Licencia
 
 Código visible, no código libre: [PolyForm Strict 1.0.0](LICENSE). Puedes leerlo y estudiarlo; no puedes usarlo con
