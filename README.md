@@ -24,7 +24,7 @@ tienes Android, escribe a [palestra.dev@gmail.com](mailto:palestra.dev@gmail.com
 
 ## In English
 
-**Palestra is the only gym app that knows when you roll.** A strength training app for BJJ and MMA athletes: every day
+**Palestra is the gym app that knows when you roll.** A strength training app for BJJ and MMA athletes: every day
 it tells you what to train based on your week, how you feel and your mat schedule (no heavy legs or grip the day
 before you spar), and if something hurts, one tap swaps the exercises that load it. It also keeps your jiu jitsu notes
 ("next time: escape mount") and reminds you before your next class. Spanish-first, Android, works offline, reads sleep
