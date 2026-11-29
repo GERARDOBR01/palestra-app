@@ -1,7 +1,7 @@
 // La hoja: el entreno del día como una hoja de gym a la antigua, para quien no quiere mirar el teléfono entre series.
 // Cada ejercicio en pocas líneas: cuántas series, de cuánto, con cuánto peso y con cuánta intensidad.
 // «Aproximación: 10 con 20 kg, ligera · 2 de 8 con 40 kg, pesadas · 8 con 40 kg, al fallo».
-import type { GymExerciseEntry, GymSet } from '@palestra/catalog';
+import type { GymExerciseEntry, GymSet } from '@pankra/catalog';
 
 import { summarizeSets } from './confirm';
 import { EFFORT_WORD, setKind } from './sets';

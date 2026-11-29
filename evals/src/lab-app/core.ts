@@ -1,7 +1,7 @@
 // Reglas del laboratorio que comparten el servidor local (server.ts) y el Worker de Cloudflare (lab-web).
 // Sin Node ni Cloudflare aquí: solo datos y funciones puras, para que las dos versiones midan y validen igual.
-import { EXERCISES, GymLog } from '@palestra/catalog';
-import { groundLog, gymVocabulary, parseWithFallback, validateGymLog, type GymParser } from '@palestra/parser';
+import { EXERCISES, GymLog } from '@pankra/catalog';
+import { groundLog, gymVocabulary, parseWithFallback, validateGymLog, type GymParser } from '@pankra/parser';
 
 import { GYM_CASES } from '../cases';
 import { alignWords, termStats } from '../lab';

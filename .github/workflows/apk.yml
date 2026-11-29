@@ -1,5 +1,5 @@
-# El APK de Palestra, compilado en GitHub: para instalarla sin la PC y sin EAS (decisión 0011).
-# Queda como borrador de release «Palestra para Android»: el repo es público, pero el borrador y su APK solo los ve el
+# El APK de Pankra, compilado en GitHub: para instalarla sin la PC y sin EAS (decisión 0011).
+# Queda como borrador de release «Pankra para Android»: el repo es público, pero el borrador y su APK solo los ve el
 # dueño. Así no se publica una app antes de tiempo.
 # Corre en cada push a main que toque la app, a mano («Run workflow») y, en otras ramas, solo si el commit dice [apk].
 # Necesita dos variables de Actions (Settings > Secrets and variables > Actions > Variables), las mismas de .env.example:
@@ -72,14 +72,14 @@ jobs:
       # Se firma con la llave de depuración de la plantilla, que es fija: sirve para uso propio, no para una tienda.
       - run: ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a
         working-directory: apps/mobile/android
-      - run: cp apps/mobile/android/app/build/outputs/apk/release/app-release.apk palestra.apk
+      - run: cp apps/mobile/android/app/build/outputs/apk/release/app-release.apk pankra.apk
       - name: Borrador de release (solo lo ve el dueño)
         env:
           GH_TOKEN: ${{ github.token }}
         # Un borrador no se encuentra por su etiqueta: se borra el anterior por su id y se crea uno nuevo.
         run: |
-          for id in $(gh api "repos/$GITHUB_REPOSITORY/releases" -q '.[] | select(.draft and .name == "Palestra para Android") | .id'); do
+          for id in $(gh api "repos/$GITHUB_REPOSITORY/releases" -q '.[] | select(.draft and .name == "Pankra para Android") | .id'); do
             gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$id"
           done
-          gh release create apk palestra.apk --draft --target "$GITHUB_SHA" --title "Palestra para Android" --notes "La última versión: $APK_VERSION_CODE, de la rama $GITHUB_REF_NAME ($GITHUB_SHA).
-          Descarga palestra.apk desde el teléfono e instálala; se instala encima de la anterior sin perder nada."
+          gh release create apk pankra.apk --draft --target "$GITHUB_SHA" --title "Pankra para Android" --notes "La última versión: $APK_VERSION_CODE, de la rama $GITHUB_REF_NAME ($GITHUB_SHA).
+          Descarga pankra.apk desde el teléfono e instálala; se instala encima de la anterior sin perder nada."

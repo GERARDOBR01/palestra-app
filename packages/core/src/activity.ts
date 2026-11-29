@@ -1,5 +1,5 @@
 // Lo que entrenaste, gym y jiu jitsu juntos, como lo usan la recomendación, la fatiga y la barra de tus últimos días.
-import type { GymSet } from '@palestra/catalog';
+import type { GymSet } from '@pankra/catalog';
 
 import { sessionTitle } from './body';
 import { addDays, daysBetween, localDate, shortDay } from './dates';

@@ -1,7 +1,7 @@
 // El historial de tus dolores (decisión 0018): cada uno con desde cuándo y hasta cuándo, y cuánto duró. Lo marcas en Hoy
 // («Me duele») o en Dolores, y se cierra cuando lo quitas. Sirve para ver lo que se repite («la rodilla, tres veces en el
 // año») y lo que lleva mucho abierto. No diagnostica: solo cuenta lo que anotaste.
-import type { Joint } from '@palestra/catalog';
+import type { Joint } from '@pankra/catalog';
 
 import { JOINT } from './body';
 import { capitalize, daysBetween } from './dates';

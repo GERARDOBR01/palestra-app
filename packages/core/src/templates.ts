@@ -2,7 +2,7 @@
 // Se guardan los ejercicios, su orden, sus superseries y sus series. Las que están «en tu plan» Hoy te las propone en
 // orden (`nextInPlan`). Al empezar una, cada ejercicio toma lo de tu última vez y dice si toca subir; lo que carga algo
 // que duele se cambia por un parecido (decisión 0018). Funciones puras; dónde se guardan lo decide la app.
-import type { GymLog, GymSet, Joint, Program } from '@palestra/catalog';
+import type { GymLog, GymSet, Joint, Program } from '@pankra/catalog';
 
 import type { GymActivity } from './activity';
 import { catalogItem, FOCI, JOINT, sessionFocus, type Focus } from './body';

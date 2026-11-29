@@ -1,5 +1,5 @@
 // Tres pestañas: Hoy, Diario y Tú (decisión 0015). La barra flota (components/TabBar.tsx) y lleva «+» para anotar.
-import type { Draft } from '@palestra/core';
+import type { Draft } from '@pankra/core';
 import { useFocusEffect } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 import { useCallback, useEffect, useState } from 'react';

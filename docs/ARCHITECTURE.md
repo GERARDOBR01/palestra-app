@@ -1,4 +1,4 @@
-# Arquitectura de Palestra
+# Arquitectura de Pankra
 
 Diario de entrenamiento por voz. Hablas al terminar, la IA lo convierte en datos y tú confirmas.
 

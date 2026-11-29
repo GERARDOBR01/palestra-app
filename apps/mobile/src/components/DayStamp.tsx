@@ -1,6 +1,6 @@
 // El sello de un día: lo que hiciste, en un disco con el color de qué tan cerca estaba el tapete. Hoy es un aro; lo que
 // viene de jiu jitsu, un aro suave. Un sello no se gana ni se pierde: la racha va aparte, por semanas (decisión 0022).
-import type { DayStamp as Day } from '@palestra/core';
+import type { DayStamp as Day } from '@pankra/core';
 import { memo, useId } from 'react';
 import { Text, View } from 'react-native';
 import Svg, { Circle, Defs, G, LinearGradient, Stop } from 'react-native-svg';

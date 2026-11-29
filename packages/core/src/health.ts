@@ -1,6 +1,6 @@
-// Avisos mínimos de salud: uno a la vez, sin alarma ni culpa (docs/ESENCIA.md). Palestra no diagnostica: cuando algo
+// Avisos mínimos de salud: uno a la vez, sin alarma ni culpa (docs/ESENCIA.md). Pankra no diagnostica: cuando algo
 // dura o duele fuerte, sugiere que lo vea un profesional.
-import type { Joint } from '@palestra/catalog';
+import type { Joint } from '@pankra/catalog';
 
 import { dateOf, newestFirst, streakDays, type Activity } from './activity';
 import { JOINT } from './body';

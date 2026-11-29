@@ -1,7 +1,7 @@
-// El tema de Palestra (decisión 0015): claro u oscuro según el teléfono, la escala de letra de iOS y un solo color que
+// El tema de Pankra (decisión 0015): claro u oscuro según el teléfono, la escala de letra de iOS y un solo color que
 // camina del azul al morado según qué tan cerca está tu tapete (packages/core/src/mat.ts).
 // Todo color, fuente y espacio de la app sale de aquí: cambiar la paleta es cambiar este archivo. Ver docs/ESENCIA.md.
-import type { Belt } from '@palestra/core';
+import type { Belt } from '@pankra/core';
 import { StyleSheet, useColorScheme, type TextStyle } from 'react-native';
 
 const claro = {

@@ -3,7 +3,7 @@
 // - «Me duele»: se anota el dolor de esa articulación (como en Dolores) y la rutina aparta lo que la carga.
 // - «Cambiar»: no hace falta guardarlo aparte. La rutina prefiere lo que más repites, así que el cambio pesa solo.
 // Vive en el teléfono (apps/mobile/src/lib/exercise-prefs.ts); aquí solo las reglas, sin estado.
-import type { Joint } from '@palestra/catalog';
+import type { Joint } from '@pankra/catalog';
 
 import { catalogItem } from './body';
 import type { Fit } from './profile';

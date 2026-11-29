@@ -1,5 +1,5 @@
 // Escribe las variantes de vocabulario del experimento 2 para transcribe.py (la definición está en lab-variants.ts).
-// Uso: npm run lab:vocab -w @palestra/evals
+// Uso: npm run lab:vocab -w @pankra/evals
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';

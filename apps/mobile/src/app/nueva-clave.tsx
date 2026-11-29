@@ -1,6 +1,6 @@
 // Poner una contraseña nueva: desde Tú, con la sesión abierta, o desde el correo de «Olvidé mi contraseña».
-// El correo abre palestra://nueva-clave#access_token=…&refresh_token=…&type=recovery: con eso se abre la sesión aquí.
-// Para que el correo traiga a la app, Supabase debe permitir palestra://** (Authentication > URL Configuration).
+// El correo abre pankra://nueva-clave#access_token=…&refresh_token=…&type=recovery: con eso se abre la sesión aquí.
+// Para que el correo traiga a la app, Supabase debe permitir pankra://** (Authentication > URL Configuration).
 import * as Linking from 'expo-linking';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';

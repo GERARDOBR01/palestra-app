@@ -15,7 +15,7 @@ import {
   type Experience,
   type Place,
   type TrainingGoal,
-} from '@palestra/core';
+} from '@pankra/core';
 
 import type { Art, Prefs } from './prefs';
 

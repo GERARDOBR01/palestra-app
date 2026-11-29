@@ -2,8 +2,8 @@
 // lo que cambia es el oído (Whisper large-v3-turbo de Workers AI, el de producción), los cerebros y dónde se guardan
 // los audios (KV).
 // Recibe la IA y el KV como interfaces mínimas para poder probarlo sin red.
-import { GymLog } from '@palestra/catalog';
-import { toBase64, type GymParser } from '@palestra/parser';
+import { GymLog } from '@pankra/catalog';
+import { toBase64, type GymParser } from '@pankra/parser';
 
 import {
   audioExt,

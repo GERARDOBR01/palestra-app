@@ -61,8 +61,8 @@ jobs:
         working-directory: apps/mobile/android
       - name: Qué trae el APK
         run: |
-          cp apps/mobile/android/app/build/outputs/apk/release/app-release.apk palestra.apk
-          unzip -l palestra.apk | grep -E "index.android.bundle|\.so$" | awk '{print $1, $4}'
+          cp apps/mobile/android/app/build/outputs/apk/release/app-release.apk pankra.apk
+          unzip -l pankra.apk | grep -E "index.android.bundle|\.so$" | awk '{print $1, $4}'
           # Lo intermedio de la compilación ya no hace falta y ocupa varios GB.
           rm -rf apps/mobile/android/app/build apps/mobile/android/build apps/mobile/android/app/.cxx node_modules/*/android/build node_modules/*/*/android/build
           df -h /
@@ -80,14 +80,14 @@ jobs:
           disable-animations: true
           emulator-boot-timeout: 900
           script: |
-            adb install palestra.apk
+            adb install pankra.apk
             adb logcat -c
-            adb shell monkey -p com.gerardobr01.palestra -c android.intent.category.LAUNCHER 1
+            adb shell monkey -p com.gerardobr01.pankra -c android.intent.category.LAUNCHER 1
             sleep 40
             adb exec-out screencap -p > pantalla.png
             adb logcat -d > logcat.txt
             echo "== errores =="; grep -E "FATAL EXCEPTION|AndroidRuntime|ReactNativeJS|SoLoader|UnsatisfiedLink|libc    : Fatal|DEBUG   :|Process: com.gerardobr01" logcat.txt | head -150 || true
-            echo "== proceso vivo =="; adb shell pidof com.gerardobr01.palestra || { echo "::error::La app se cerró al abrir."; exit 1; }
+            echo "== proceso vivo =="; adb shell pidof com.gerardobr01.pankra || { echo "::error::La app se cerró al abrir."; exit 1; }
       - uses: actions/upload-artifact@v4
         if: always()
         with:

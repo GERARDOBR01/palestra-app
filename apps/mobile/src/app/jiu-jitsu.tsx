@@ -18,7 +18,7 @@ import {
   parseBjjNote,
   relativeDay,
   type BjjKind,
-} from '@palestra/core';
+} from '@pankra/core';
 import { randomUUID } from 'expo-crypto';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';

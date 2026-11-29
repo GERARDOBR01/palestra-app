@@ -3,7 +3,7 @@
 // lo que no entiende con seguridad devuelve null y no toca nada.
 //
 // Convención del gym en español: «reps CON peso» y «peso POR reps». Las unidades dichas mandan sobre el orden.
-import type { GymSet } from '@palestra/catalog';
+import type { GymSet } from '@pankra/catalog';
 
 import { plain } from './coach';
 import { draftUpdateSet, toggleDone, type Draft } from './guided';

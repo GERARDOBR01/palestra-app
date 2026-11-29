@@ -1,5 +1,5 @@
 // Para los tests: sesiones de ejemplo con fechas locales, para que den igual en cualquier zona horaria.
-import type { GymSet } from '@palestra/catalog';
+import type { GymSet } from '@pankra/catalog';
 
 import type { BjjActivity, BjjKind, GymActivity } from './activity';
 import { addDays } from './dates';

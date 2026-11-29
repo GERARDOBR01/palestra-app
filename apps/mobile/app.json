@@ -1,11 +1,11 @@
 {
   "expo": {
     "name": "Pankra",
-    "slug": "palestra",
+    "slug": "pankra",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "palestra",
+    "scheme": "pankra",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/images/icon.png"
@@ -18,7 +18,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.gerardobr01.palestra",
+      "package": "com.gerardobr01.pankra",
       "blockedPermissions": [
         "android.permission.SYSTEM_ALERT_WINDOW",
         "android.permission.READ_EXTERNAL_STORAGE",
@@ -91,9 +91,6 @@
         "asyncRoutes": {
           "web": true
         }
-      },
-      "eas": {
-        "projectId": "98c4290a-73d7-4578-917a-43355f0ce6a4"
       }
     },
     "owner": "gerardobr"

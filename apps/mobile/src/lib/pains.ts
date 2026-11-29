@@ -1,7 +1,7 @@
 // Anotar o quitar un dolor: lo mismo desde Hoy («Me duele»), Dolores, la bienvenida y el menú de un ejercicio.
-// Un dolor queda abierto hasta que lo quitas, así Palestra sabe desde cuándo dura (y luego, tu historial).
-import type { Joint } from '@palestra/catalog';
-import type { PainLevel } from '@palestra/core';
+// Un dolor queda abierto hasta que lo quitas, así Pankra sabe desde cuándo dura (y luego, tu historial).
+import type { Joint } from '@pankra/catalog';
+import type { PainLevel } from '@pankra/core';
 import { randomUUID } from 'expo-crypto';
 
 import type { OutboxState } from './outbox';

@@ -10,7 +10,7 @@ Este documento es la referencia para cualquier pantalla, texto o color nuevo.
 **Para quien levanta y además pelea:** jiu jitsu hoy, MMA después.
 
 **Tu gym, acomodado a tu tapete.** Las apps de gym no saben nada de tu jiu jitsu, y las de jiu jitsu traen un programa fijo.
-Palestra sabe cuándo ruedas, cómo llegas y qué te duele, y con eso decide qué toca hoy en el gym. Es tu coach: tú entrenas,
+Pankra sabe cuándo ruedas, cómo llegas y qué te duele, y con eso decide qué toca hoy en el gym. Es tu coach: tú entrenas,
 ella lleva la cuenta y ajusta.
 
 Una app así se gana su lugar si es **útil y necesaria sin ser pesada**: te ahorra trabajo, no te lo da.
@@ -69,7 +69,7 @@ Hoy: lo que toca y por qué ──(un botón)──► La hoja: el día entero d
 - **Palabras del gym, no de la app.** «Series», «reps», «peso», no «entradas», «registros» ni «datos».
 - **Cuando algo falla, dice qué pasó y qué hacer**, en una línea.
 
-| En vez de | Palestra dice |
+| En vez de | Pankra dice |
 |---|---|
 | ¡Registro guardado con éxito! 🎉 | Guardado. |
 | Error: transcription failed | No te entendí. Captúralo a mano; el audio queda guardado. |
@@ -112,7 +112,7 @@ Desde el 27-nov-2026 sí hay recompensas, porque abrir la app también debe dar 
 - **Sin castigo.** Si la racha se corta no hay regaño: se ve tu mejor racha.
 - Siguen sin signos de admiración ni emojis: «Récord: 105 kg en sentadilla.», no «¡Nuevo récord! 🎉».
 
-## Lo que Palestra no hace
+## Lo que Pankra no hace
 
 - Puntos, confeti ni rankings.
 - Notificaciones para «motivarte». El aviso de los días de gym es tuyo: solo si lo pides, a tu hora.

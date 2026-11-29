@@ -2,7 +2,7 @@
 // en la barra es el total; con una mancuerna en cada mano, lo de cada una; en el remo a una mano, lo de un lado.
 // Para comparar series (récords, 1RM, «5 kg más») todo se lleva a la misma cuenta del ejercicio.
 // Lo guardado no se toca: esto se calcula cada vez (decisión 0003).
-import type { GymSet, LoadMode } from '@palestra/catalog';
+import type { GymSet, LoadMode } from '@pankra/catalog';
 
 import { catalogItem } from './body';
 import { BAR } from './plates';

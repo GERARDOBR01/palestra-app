@@ -1,6 +1,6 @@
 // Cómo entrenas, lo que contestas al empezar (app/bienvenida.tsx) y se cambia en Tú: tu estilo, cuánto tiempo tienes
 // y tus días fijos de jiu jitsu. Las reglas lo usan para armar el día; nada de esto se adivina.
-import type { Equipment, Joint, Level } from '@palestra/catalog';
+import type { Equipment, Joint, Level } from '@pankra/catalog';
 
 import type { Activity, BjjKind } from './activity';
 import { dateOf } from './activity';
@@ -181,7 +181,7 @@ const GOAL_PLAN: Record<TrainingGoal, string> = {
 
 /**
  * «Tu plan», al terminar la bienvenida: lo que la app hará con lo que contestaste, en pocas frases.
- * Es lo que define a Palestra: tu semana, qué toca cada día y por qué, y que lo que duele no entra.
+ * Es lo que define a Pankra: tu semana, qué toca cada día y por qué, y que lo que duele no entra.
  */
 export function planSummary(p: PlanAnswers): { title: string; lines: string[] } {
   const gym = byWeek(p.gymDays);

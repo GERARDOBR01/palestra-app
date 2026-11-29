@@ -2,8 +2,8 @@
 // ajusta el día. También contesta preguntas de tu historial («¿cuándo hice 100 en banca?»).
 // La IA solo lee lo que dijiste; qué entrenar lo deciden las reglas (packages/core/src/coach.ts, decisión 0012).
 // Sin señal o sin cuota, lee con las reglas del teléfono: entiende menos, pero no te deja sin respuesta.
-import { parseCoachRead, type CoachRead } from '@palestra/catalog';
-import { coachPlan, isEmptyRead, localDate, readByRules, type CoachPlan } from '@palestra/core';
+import { parseCoachRead, type CoachRead } from '@pankra/catalog';
+import { coachPlan, isEmptyRead, localDate, readByRules, type CoachPlan } from '@pankra/core';
 import { randomUUID } from 'expo-crypto';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';

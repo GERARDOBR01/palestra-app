@@ -1,5 +1,5 @@
 // Tu cinta, de lado a lado de la pantalla: la tela con sus costuras y la punta.
-import { BELT_NAME, type Belt } from '@palestra/core';
+import { BELT_NAME, type Belt } from '@pankra/core';
 import { View } from 'react-native';
 import Svg, { Defs, Line, LinearGradient, Rect, Stop } from 'react-native-svg';
 

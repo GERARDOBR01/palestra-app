@@ -1,7 +1,7 @@
 // Elegir un ejercicio escribiendo parte del nombre o como lo dices (alias): primero los tuyos, luego el catálogo.
 // Si no existe, se crea con su nombre y lo que trabaja (lib/own-exercises.ts): así suma a la fatiga de esa zona.
-import type { BodyRegion } from '@palestra/catalog';
-import { capitalize, exactExercise, exerciseName, ownId, searchExercises, searchOwn, similarExercises } from '@palestra/core';
+import type { BodyRegion } from '@pankra/catalog';
+import { capitalize, exactExercise, exerciseName, ownId, searchExercises, searchOwn, similarExercises } from '@pankra/core';
 import { useState } from 'react';
 import { FlatList, Modal, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';

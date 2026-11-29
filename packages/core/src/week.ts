@@ -1,5 +1,5 @@
 // La semana vista desde lejos: cuándo toca una semana de descarga y la carta del domingo.
-// Descarga: después de varias semanas fuertes seguidas, una suave deja que el cuerpo asimile. Palestra la propone;
+// Descarga: después de varias semanas fuertes seguidas, una suave deja que el cuerpo asimile. Pankra la propone;
 // tú decides. La carta es un resumen corto y sobrio de la semana: lo que hiciste, lo que mejoró y lo que viene.
 // Todo sale de tus sesiones con reglas: funciona sin señal y no inventa.
 import { dateOf, type Activity, type GymActivity } from './activity';

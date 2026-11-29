@@ -1,4 +1,4 @@
-// Dictar con el reconocimiento de voz del sistema (expo-speech-recognition): gratis, sin la nube de Palestra y sin
+// Dictar con el reconocimiento de voz del sistema (expo-speech-recognition): gratis, sin la nube de Pankra y sin
 // gastar cuota. Sirve para frases cortas con el teléfono a un lado: una serie («ocho con ochenta») o lo que le cuentas
 // al entrenador. La nota larga del final sigue yendo por Grabar, que sí guarda el audio.
 //

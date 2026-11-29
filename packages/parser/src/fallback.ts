@@ -1,4 +1,4 @@
-import type { GymLog } from '@palestra/catalog';
+import type { GymLog } from '@pankra/catalog';
 
 import { looksDegenerate } from './json';
 import type { GymParser, ParseContext } from './types';
