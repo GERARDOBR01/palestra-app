@@ -6,8 +6,7 @@ mismo atardecer de la app: los trazos salen de `apps/mobile/src/figures/pictos.t
 
 ```bash
 cd tools/marca
-npx esbuild ../../apps/mobile/src/figures/pictos.ts --bundle --format=esm --platform=node --outfile=pictos.mjs
-node -e "import('./pictos.mjs').then(m=>require('fs').writeFileSync('pictos.json',JSON.stringify({PICTOS:m.PICTOS,FLOOR:m.FLOOR})))"
+npx esbuild figuras.ts --bundle --format=esm --platform=node --outfile=figuras.mjs  # las poses y siluetas de la app
 node campana.mjs Rolar        # png/: perfil, 9 publicaciones, destacadas e historia
 node vista.mjs Rolar rolar.app  # png/vista-perfil.png: cómo se ve el perfil
 node sitio.mjs ../../../rolar-sitio  # la página, en el clon del repo rolar

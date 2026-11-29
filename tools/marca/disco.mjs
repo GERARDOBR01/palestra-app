@@ -1,26 +1,27 @@
 // El disco del atardecer de la app (Persona.tsx), en SVG. Lo usan la campaña y la página.
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-const AQUI = path.dirname(fileURLToPath(import.meta.url));
-const { PICTOS, FLOOR } = JSON.parse(fs.readFileSync(path.join(AQUI, 'pictos.json'), 'utf8'));
+import { FLOOR, PICTOS, figureShapes } from './figuras.mjs';
 export const C = {
   figure: '#FFFFFF', sky: ['#3B2BD9', '#C43AA8', '#FF8F45'], sun: ['#FFE3A3', '#FF7A59'], stripe: '#C43AA8',
   night: '#14102B', nightSoft: '#2A2350', rim: '#FFD2A1', ember: '#FFB36B', grain: '#FFFFFF',
 };
-const BELT = { white: '#FBFBFD', blue: '#1F5FD0', purple: '#6A3FB5', brown: '#6F4426', black: '#17171A' };
+export const BELT = { white: '#FBFBFD', blue: '#1F5FD0', purple: '#6A3FB5', brown: '#6F4426', black: '#17171A' };
 const RIM = [1.6, -1.6];
+const CUT = [0.9, -0.9];
 
 let uid = 0;
 const line = ([x1, y1, x2, y2, w], stroke, o = 1, [dx, dy] = [0, 0]) =>
   `<line x1="${x1 + dx}" y1="${y1 + dy}" x2="${x2 + dx}" y2="${y2 + dy}" stroke="${stroke}" stroke-width="${w}" stroke-opacity="${o}" stroke-linecap="round"/>`;
 
+/** Cada parte con su línea de luz tenue atrás, como layered() de Persona.tsx. */
+const capas = (ds, fill) =>
+  ds.map((d) => `<path d="${d}" fill="${C.rim}" fill-opacity=".5" transform="translate(${CUT[0]} ${CUT[1]})"/><path d="${d}" fill="${fill}"/>`).join('');
+
 /** El disco del atardecer, como en la app (sunset() de Persona.tsx), en una caja de 200. */
 export function disco(pose, belt = 'white', aro = false) {
   const p = PICTOS[pose];
   const id = `d${uid++}`;
-  const todo = [...p.back, ...p.front, ...(p.other?.segs ?? [])];
-  const cabezas = [p.head, ...(p.other ? [p.other.head] : [])];
+  const f = figureShapes(p);
+  const todo = [...(f.other ?? []), ...f.back, ...f.front];
   const props = [
     ...(p.rects ?? []).map(([x, y, w, h, r]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${C.night}" fill-opacity="${p.faintProps ? 0.6 : 1}"/>`),
     ...(p.bar ? [line(p.bar, C.night)] : []),
@@ -42,13 +43,11 @@ ${[132, 140, 147, 153, 158].map((y, k) => `<rect x="40" y="${y}" width="120" hei
 <rect width="200" height="200" fill="url(#${id}g)"/>
 <rect y="${FLOOR}" width="200" height="40" fill="${C.night}"/>
 ${props}${plato}
-${todo.map((s) => line(s, C.rim, 1, RIM)).join('')}
-${cabezas.map(([x, y]) => `<circle cx="${x + RIM[0]}" cy="${y + RIM[1]}" r="11" fill="${C.rim}"/>`).join('')}
-${p.back.map((s) => line(s, C.nightSoft)).join('')}
-${p.front.map((s) => line(s, C.night)).join('')}
+<g transform="translate(${RIM[0]} ${RIM[1]})">${todo.map((d) => `<path d="${d}" fill="${C.rim}"/>`).join('')}</g>
+${f.other ? capas(f.other, C.nightSoft) + line(p.other.belt, C.figure, 0.5) : ''}
+${capas(f.back, C.nightSoft)}
+${capas(f.front, C.night)}
 ${p.belt ? line(p.belt, BELT[belt], belt === 'black' ? 0.9 : 0.8) : ''}
-<circle cx="${p.head[0]}" cy="${p.head[1]}" r="11" fill="${C.night}"/>
-${p.other ? p.other.segs.map((s) => line(s, C.nightSoft)).join('') + `<circle cx="${p.other.head[0]}" cy="${p.other.head[1]}" r="11" fill="${C.nightSoft}"/>` : ''}
 </g>
 <circle cx="100" cy="100" r="92" fill="none" stroke="${C.figure}" stroke-opacity=".18" stroke-width="2"/>
 ${aro ? `<circle cx="100" cy="100" r="96" fill="none" stroke="${C.night}" stroke-width="7"/>` : ''}
