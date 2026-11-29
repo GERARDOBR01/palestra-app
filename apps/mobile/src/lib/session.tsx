@@ -1,6 +1,7 @@
 import type { Session } from '@supabase/supabase-js';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 
+import { syncPrefs } from './prefs';
 import { supabase } from './supabase';
 
 interface SessionState {
@@ -15,8 +16,17 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<SessionState>({ session: null, loading: true });
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => setState({ session: data.session, loading: false }));
-    const { data } = supabase.auth.onAuthStateChange((_event, session) => setState({ session, loading: false }));
+    // Antes de pintar con la sesión: cómo entrenas, desde tu cuenta si reinstalaste (así no sale la bienvenida otra vez).
+    const set = (session: Session | null) => {
+      try {
+        syncPrefs(session?.user);
+      } catch {
+        // Si algo falla aquí, se entra igual: lo peor es contestar la bienvenida otra vez.
+      }
+      setState({ session, loading: false });
+    };
+    supabase.auth.getSession().then(({ data }) => set(data.session));
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => set(session));
     return () => data.subscription.unsubscribe();
   }, []);
 
