@@ -1,7 +1,7 @@
 // Un programa del libro (decisión 0018): 18 rutinas completas para empezar. Los que van con tu meta y con donde entrenas
 // salen primero. «Usarlo» copia sus días como rutinas tuyas, en tu plan; desde ahí las editas como quieras.
-import { PROGRAMS, type Program } from '@pankra/catalog';
-import { exerciseName, programTemplates, summarizeSets, type TrainingGoal } from '@pankra/core';
+import { PROGRAMS, type Program } from '@rolar/catalog';
+import { exerciseName, programTemplates, summarizeSets, type TrainingGoal } from '@rolar/core';
 import { randomUUID } from 'expo-crypto';
 import { router } from 'expo-router';
 import { useState } from 'react';

@@ -1,4 +1,4 @@
-// La página de Pankra: una sola página, estática, para GitHub Pages. Mismo arte que la campaña.
+// La página de Rolar: una sola página, estática, para GitHub Pages. Mismo arte que la campaña.
 // Uso: node sitio.mjs <carpeta-de-salida>
 import fs from 'node:fs';
 import path from 'node:path';
@@ -8,7 +8,7 @@ import { C, disco } from './disco.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.resolve(process.argv[2] || path.join(AQUI, 'sitio'));
-const URL_SITIO = 'https://gerardobr01.github.io/pankra/';
+const URL_SITIO = 'https://gerardobr01.github.io/rolar/';
 const CORREO = 'palestra.dev@gmail.com';
 const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const CAPTURAS = path.resolve(AQUI, '../../docs/capturas');
@@ -20,7 +20,7 @@ fs.writeFileSync(path.join(OUT, 'favicon.svg'), disco('bjj'));
 // Las páginas legales (privacidad, borrar cuenta, cuenta confirmada) salen de web/legal: la app y Supabase enlazan a /legal/.
 fs.cpSync(path.resolve(AQUI, '../../web/legal'), path.join(OUT, 'legal'), { recursive: true });
 
-const probar = `mailto:${CORREO}?subject=${encodeURIComponent('Avísame cuando salga Pankra')}&body=${encodeURIComponent('Avísame cuando salga. Entreno: jiu jitsu / MMA / los dos\n')}`;
+const probar = `mailto:${CORREO}?subject=${encodeURIComponent('Avísame cuando salga Rolar')}&body=${encodeURIComponent('Avísame cuando salga. Entreno: jiu jitsu / MMA / los dos\n')}`;
 
 const tarjetas = [
   ['legs', 'white', 'Mañana ruedas.', 'El día antes de rolar no te pone nada pesado de pierna ni de agarre. Llegas al tapete con piernas y con manos.'],
@@ -43,12 +43,12 @@ const html = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pankra · Tu gym, acomodado a tu jiu jitsu</title>
+<title>Rolar · Tu gym, acomodado a tu jiu jitsu</title>
 <meta name="description" content="La app de gym para quien entrena jiu jitsu o MMA: qué entrenar hoy según cuándo ruedas, cómo llegas y lo que te duele.">
 <meta name="theme-color" content="${C.night}">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Pankra · Tu gym no sabe que peleas. Pankra sí.">
+<meta property="og:title" content="Rolar · Tu gym no sabe que peleas. Rolar sí.">
 <meta property="og:description" content="La app de gym para jiu jitsu y MMA. Muy pronto en Google Play.">
 <meta property="og:image" content="${URL_SITIO}og.png">
 <meta property="og:url" content="${URL_SITIO}">
@@ -129,27 +129,27 @@ footer a{text-decoration:none;color:rgba(255,255,255,.75)}
 <div class="cielo"></div>
 <div class="envoltura">
 <header>
-  <a class="marca" href="#"><span class="disco">${disco('bjj')}</span>PANKRA</a>
+  <a class="marca" href="#"><span class="disco">${disco('bjj')}</span>ROLAR</a>
   <a class="boton chico" href="#probar">Avísame</a>
 </header>
 <main>
   <div class="heroe">
     <div>
       <p class="antetitulo">App de gym para jiu jitsu y MMA</p>
-      <h1>Tu gym no sabe que peleas. <span class="sol">Pankra sí.</span></h1>
+      <h1>Tu gym no sabe que peleas. <span class="sol">Rolar sí.</span></h1>
       <p class="entrada">Te dice qué entrenar hoy según cuándo ruedas, cómo llegas y lo que te duele. Si algo duele, la rutina cambia sola.</p>
       <a class="boton" href="#probar">Avísame cuando salga</a>
       <span class="nota">Para Android · gratis · muy pronto en Google Play</span>
     </div>
     <div class="arte" aria-hidden="true">
       <div class="disco">${disco('bjj')}</div>
-      <div class="telefono"><img src="img/pantalla.jpg" alt="La pantalla Hoy de Pankra: qué toca hoy y lo de mañana en el tapete"></div>
+      <div class="telefono"><img src="img/pantalla.jpg" alt="La pantalla Hoy de Rolar: qué toca hoy y lo de mañana en el tapete"></div>
     </div>
   </div>
 
   <section>
     <h2>Lo que pocas apps de gym hacen.</h2>
-    <p class="sub">Las apps de gym cuentan series. Las de jiu jitsu traen un programa fijo. Pankra junta las dos cosas: tu gym, acomodado a tu tapete.</p>
+    <p class="sub">Las apps de gym cuentan series. Las de jiu jitsu traen un programa fijo. Rolar junta las dos cosas: tu gym, acomodado a tu tapete.</p>
     <div class="tarjetas">
       ${tarjetas.map(([p, b, t, d]) => `<article class="tarjeta"><div class="disco">${disco(p, b)}</div><h3>${t}</h3><p>${d}</p></article>`).join('\n      ')}
     </div>
@@ -186,15 +186,15 @@ footer a{text-decoration:none;color:rgba(255,255,255,.75)}
   <section class="nombre">
     <div class="disco">${disco('bjj', 'blue')}</div>
     <div>
-      <h2>¿Por qué <span class="sol">Pankra?</span></h2>
-      <p>Por el pancracio, la lucha total de la Grecia antigua: golpes, derribos y suelo. Lo más parecido al MMA de hoy, hace más de 2,600 años.</p>
+      <h2>¿Por qué <span class="sol">Rolar?</span></h2>
+      <p>Porque así se le dice en el tapete al sparring: probar lo que entrenaste contra alguien que no se deja. Es el momento de la verdad, y todo lo demás, el gym incluido, está para llegar bien ahí.</p>
     </div>
   </section>
 </main>
 <footer>
   <div class="fila">
-    <span>© 2026 Gerardo Barrera. Pankra no diagnostica: si algo duele fuerte o dura más de una semana, que lo vea un profesional.</span>
-    <span><a href="https://gerardobr01.github.io/pankra/legal/">Privacidad</a> · <a href="https://github.com/GERARDOBR01/pankra-app">Código</a> · <a href="mailto:${CORREO}">Contacto</a></span>
+    <span>© 2026 Gerardo Barrera. Rolar no diagnostica: si algo duele fuerte o dura más de una semana, que lo vea un profesional.</span>
+    <span><a href="https://gerardobr01.github.io/rolar/legal/">Privacidad</a> · <a href="https://github.com/GERARDOBR01/rolar-app">Código</a> · <a href="mailto:${CORREO}">Contacto</a></span>
   </div>
 </footer>
 </div>
@@ -213,7 +213,7 @@ h1{position:absolute;left:72px;top:150px;margin:0;font-size:84px;line-height:.98
 .sol{background:linear-gradient(180deg,${C.sun[0]},${C.sun[1]});-webkit-background-clip:text;background-clip:text;color:transparent}
 .m{position:absolute;left:74px;bottom:62px;font-weight:700;letter-spacing:6px;font-size:22px;opacity:.9}
 .d{position:absolute;right:40px;top:65px;width:500px}.d svg{width:100%;display:block}
-</style></head><body><h1>Tu gym no sabe que peleas. <span class="sol">Pankra sí.</span></h1><div class="m">PANKRA</div><div class="d">${disco('bjj')}</div></body></html>`;
+</style></head><body><h1>Tu gym no sabe que peleas. <span class="sol">Rolar sí.</span></h1><div class="m">ROLAR</div><div class="d">${disco('bjj')}</div></body></html>`;
 const ogHtml = path.join(AQUI, 'html', 'og.html');
 fs.writeFileSync(ogHtml, og);
 execFileSync(CHROME, ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1', '--allow-file-access-from-files',

@@ -1,4 +1,4 @@
-// Las notificaciones locales de Pankra: todas se programan en el teléfono, sin servidor y sin costo.
+// Las notificaciones locales de Rolar: todas se programan en el teléfono, sin servidor y sin costo.
 // - «descanso»: el aviso de que terminó el descanso (con la pantalla apagada).
 // - «entreno»: la notificación fija con la serie que sigue, para verla con el teléfono bloqueado.
 // - «carta»: el aviso del domingo de que hay carta nueva (se apaga en Tú).
@@ -108,7 +108,7 @@ export async function scheduleGymReminders(gymDays: number[] | null, hour: numbe
     for (const day of gymDays) {
       await Notifications.scheduleNotificationAsync({
         identifier: gymReminderId(day),
-        content: { title: 'Hoy toca gym', body: 'Pankra ya sabe qué toca según tu semana, tu tapete y lo que te duele.' },
+        content: { title: 'Hoy toca gym', body: 'Rolar ya sabe qué toca según tu semana, tu tapete y lo que te duele.' },
         // En expo-notifications el domingo es el día 1.
         trigger: { type: Notifications.SchedulableTriggerInputTypes.WEEKLY, weekday: day + 1, hour, minute: 0, channelId: CHANNEL.gym },
       });

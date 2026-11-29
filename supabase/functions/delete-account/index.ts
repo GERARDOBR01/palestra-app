@@ -1,12 +1,12 @@
 // Edge Function delete-account: borra tu cuenta y todo lo tuyo (Google Play lo pide, desde la app y desde la web).
 // La lógica vive en packages/parser/src/account.ts (probada con Vitest); aquí solo se conecta con Supabase.
-// `_shared/pankra.js` es un bundle generado: `npm run fn:build`.
+// `_shared/rolar.js` es un bundle generado: `npm run fn:build`.
 //
 // Llamada desde la app (Tú > Cuenta > Borrar tu cuenta): supabase.functions.invoke('delete-account', { body: { confirm: 'borrar' } }).
 // verify_jwt está apagado en config.toml porque el token se verifica aquí, con auth.getUser: solo se borra la cuenta del token.
 import { createClient } from '@supabase/supabase-js';
 
-import { handleDeleteAccount } from '../_shared/pankra.js';
+import { handleDeleteAccount } from '../_shared/rolar.js';
 
 const env = (name: string) => Deno.env.get(name);
 

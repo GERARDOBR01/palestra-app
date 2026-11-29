@@ -3,7 +3,7 @@
 // o cargada, nunca un número.
 //
 // Unidad: «series duras». Una serie al esfuerzo 10 es 1; al 7, 0.7. Un día fuerte de un grupo son unas 10 a 15.
-import { BodyRegion, type GymSet } from '@pankra/catalog';
+import { BodyRegion, type GymSet } from '@rolar/catalog';
 
 import { activityTitle, type Activity, type BjjKind } from './activity';
 import { catalogItem } from './body';

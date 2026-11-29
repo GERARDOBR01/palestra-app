@@ -1,6 +1,6 @@
 // Tus ejercicios propios: guardados en el teléfono para verlos sin señal y en user_exercises (por el buzón).
 // Se registran en packages/core (setOwnExercises) para que todas las pantallas los nombren bien.
-import { setOwnExercises } from '@pankra/core';
+import { setOwnExercises } from '@rolar/core';
 
 import { readCache, writeCache } from './cache';
 import type { UserExerciseRow } from './rows';

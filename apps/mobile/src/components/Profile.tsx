@@ -1,6 +1,6 @@
 // Tu tarjeta en Tú: tu foto, tu nombre, tu cinta y tus números de siempre (core/stats.ts). Es tuya: no hay seguidores
 // ni comparación con nadie (ESENCIA). Tocar la foto la cambia; tocar los números abre «Tu año».
-import { BELT_NAME, kgLabel, monthYear, type Belt, type ProfileStats } from '@pankra/core';
+import { BELT_NAME, kgLabel, monthYear, type Belt, type ProfileStats } from '@rolar/core';
 import { Image } from 'expo-image';
 import { Pressable, Text, View } from 'react-native';
 

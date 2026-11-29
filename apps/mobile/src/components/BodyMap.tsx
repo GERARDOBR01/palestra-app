@@ -1,6 +1,6 @@
 // Tu cuerpo, de frente y de espaldas, con lo que traes cargado en color. Sin números: las palabras van debajo.
 // Cada zona está fresca (sin color), recuperándose (claro) o cargada (lleno).
-import { ZONE_NAME, ZONE_STATE_NAME, type Zone, type ZoneState } from '@pankra/core';
+import { ZONE_NAME, ZONE_STATE_NAME, type Zone, type ZoneState } from '@rolar/core';
 import { View } from 'react-native';
 import Svg, { G, Path } from 'react-native-svg';
 

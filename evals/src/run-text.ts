@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { CATALOG_VERSION } from '@pankra/catalog';
+import { CATALOG_VERSION } from '@rolar/catalog';
 import {
   cloudflareParser,
   geminiParser,
@@ -17,7 +17,7 @@ import {
   PARSER_VERSION,
   type CloudflareModelOptions,
   type GymParser,
-} from '@pankra/parser';
+} from '@rolar/parser';
 
 import { GYM_CASES } from './cases';
 import { extraQuestions, outcome, scoreCase, summarize, summarizeOutcomes, type CaseScore, type Outcome } from './score';

@@ -1,6 +1,6 @@
 // La rutina del día: 4 a 6 ejercicios del grupo que toca, primero los que tú ya haces, con lo de la última vez.
 // Lo que carga una articulación que duele no entra. En un día suave, menos series y ninguna al fallo.
-import { EXERCISES, type CatalogItem, type GymSet, type Joint } from '@pankra/catalog';
+import { EXERCISES, type CatalogItem, type GymSet, type Joint } from '@rolar/catalog';
 
 import type { GymActivity } from './activity';
 import { catalogItem, FOCUS, type Focus } from './body';

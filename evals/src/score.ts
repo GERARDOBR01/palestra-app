@@ -1,4 +1,4 @@
-import type { GymExerciseEntry, GymLog, GymSet } from '@pankra/catalog';
+import type { GymExerciseEntry, GymLog, GymSet } from '@rolar/catalog';
 
 export interface CaseScore {
   /** Todo coincide: ejercicios, series, superseries, RPE, duración y cantidad de desconocidos. */

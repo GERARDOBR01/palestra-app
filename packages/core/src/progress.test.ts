@@ -1,4 +1,4 @@
-import type { GymSet } from '@pankra/catalog';
+import type { GymSet } from '@rolar/catalog';
 import { describe, expect, it } from 'vitest';
 
 import { closingLine, exerciseList, improvement, weekOrdinal, type LoggedSession } from './progress';

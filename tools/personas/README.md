@@ -1,4 +1,4 @@
-# Las personas de Pankra
+# Las personas de Rolar
 
 > **Desde la decisión 0023 la app usa pictogramas** (`apps/mobile/src/figures/pictos.ts`): esto ya solo hace el cuerpo de
 > Tu cuerpo (`body.json`). Se queda como historia de cómo se hicieron las personas de antes.

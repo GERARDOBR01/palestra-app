@@ -1,5 +1,5 @@
 {
-  "name": "@pankra/mobile",
+  "name": "@rolar/mobile",
   "version": "1.0.0",
   "main": "expo-router/entry",
   "private": true,
@@ -13,8 +13,8 @@
   },
   "dependencies": {
     "@expo-google-fonts/inter": "^0.4.2",
-    "@pankra/catalog": "*",
-    "@pankra/core": "*",
+    "@rolar/catalog": "*",
+    "@rolar/core": "*",
     "@supabase/supabase-js": "2.118.0",
     "expo": "~58.1.0",
     "expo-audio": "~58.0.12",

@@ -1,6 +1,6 @@
 // Campo numérico que no pierde lo que se va escribiendo (p. ej. «22,» antes del «5»).
 // Con `step`, lleva − y + a los lados: en el gym se corrige con un toque, sin abrir el teclado.
-import { nudge } from '@pankra/core';
+import { nudge } from '@rolar/core';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 

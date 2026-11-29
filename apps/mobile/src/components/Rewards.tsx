@@ -2,7 +2,7 @@
 // (decisión 0023): cielo, aro dorado, aro interior y grano. Las que faltan, en gris y con cómo se ganan. Tocar una dice
 // cómo se gana y cuándo la ganaste.
 // Sin castigo: si la racha se cortó, se ve tu mejor racha, no lo que perdiste.
-import { WEEK_DAYS, type Badge, type WeekStreak } from '@pankra/core';
+import { WEEK_DAYS, type Badge, type WeekStreak } from '@rolar/core';
 import { useId, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Pattern, Stop } from 'react-native-svg';

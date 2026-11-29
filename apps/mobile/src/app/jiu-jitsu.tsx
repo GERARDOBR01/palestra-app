@@ -18,7 +18,7 @@ import {
   parseBjjNote,
   relativeDay,
   type BjjKind,
-} from '@pankra/core';
+} from '@rolar/core';
 import { randomUUID } from 'expo-crypto';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
@@ -160,7 +160,7 @@ function Log() {
       </Group>
       <Group
         title="Para la próxima"
-        note={before ? `La vez pasada: ${before.text}.` : 'Lo que te falta mejorar. Pankra te lo recuerda antes de tu siguiente clase.'}
+        note={before ? `La vez pasada: ${before.text}.` : 'Lo que te falta mejorar. Rolar te lo recuerda antes de tu siguiente clase.'}
       >
         <GroupBox>
           <Field
@@ -228,7 +228,7 @@ function Next() {
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <Stack.Screen options={{ title: 'Próximo jiu jitsu' }} />
       <Hero />
-      <Muted style={styles.lead}>Con esto, Pankra no te pone pierna ni agarre fuerte justo antes de rolar.</Muted>
+      <Muted style={styles.lead}>Con esto, Rolar no te pone pierna ni agarre fuerte justo antes de rolar.</Muted>
       <Group title="Qué día">
         <GroupBox>
           <Choice label="Día" options={days.map((d) => ({ value: d, label: capitalize(futureDay(d, today)) }))} value={day} onChange={setDay} />

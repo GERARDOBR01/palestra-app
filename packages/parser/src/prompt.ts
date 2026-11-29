@@ -1,4 +1,4 @@
-import { GYM_TERMS, GymLog, VOICE_EXERCISES } from '@pankra/catalog';
+import { GYM_TERMS, GymLog, VOICE_EXERCISES } from '@rolar/catalog';
 import { z } from 'zod';
 
 import type { UserAlias } from './types';

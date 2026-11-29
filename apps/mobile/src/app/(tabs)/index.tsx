@@ -3,7 +3,7 @@
 // Cómo llegas y «Me duele», a un toque: lo que duele sale de la rutina al momento (decisión 0017). Si hoy es distinto,
 // el entrenador. El detalle de los dolores y el próximo jiu jitsu viven en Tú.
 // Las reglas deciden (packages/core): aquí solo se pintan. Funciona sin señal con lo último guardado y lo del buzón.
-import type { Joint } from '@pankra/catalog';
+import type { Joint } from '@rolar/catalog';
 import {
   activityTitle,
   addDays,
@@ -37,7 +37,7 @@ import {
   type DayStamp as Day,
   type Draft,
   type Energy,
-} from '@pankra/core';
+} from '@rolar/core';
 import { randomUUID } from 'expo-crypto';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
@@ -438,7 +438,7 @@ function Today({
               onPress={() => setAsking(true)}
               style={styles.pill}
             />
-            {/* Me duele: un toque y lo que carga esa zona sale de la rutina. Lo que define a Pankra. */}
+            {/* Me duele: un toque y lo que carga esa zona sale de la rutina. Lo que define a Rolar. */}
             <Button
               variant="secondary"
               icon="hurt"
@@ -472,7 +472,7 @@ function Today({
             for (const j of JOINTS) if (next.includes(j) !== hurt.includes(j)) onPain(j, next.includes(j));
           }}
         />
-        <Muted style={styles.hurtNote}>Lo que marques sale de la rutina hasta que lo quites. Pankra no diagnostica: si duele fuerte o dura más de una semana, que lo vea un profesional.</Muted>
+        <Muted style={styles.hurtNote}>Lo que marques sale de la rutina hasta que lo quites. Rolar no diagnostica: si duele fuerte o dura más de una semana, que lo vea un profesional.</Muted>
         <Button label="Listo" onPress={() => setHurting(false)} />
       </BottomSheet>
     </View>
@@ -559,7 +559,7 @@ function Finished({
         ) : next ? (
           <MatNote label="Para la próxima" text={next} tone={tone} />
         ) : null}
-        <Text style={styles.reason}>Descansa bien. Mañana Pankra te dice qué toca.</Text>
+        <Text style={styles.reason}>Descansa bien. Mañana Rolar te dice qué toca.</Text>
         {onGym && <Button variant="secondary" label="Entrenar gym también" onPress={onGym} style={styles.also} />}
       </View>
     </View>

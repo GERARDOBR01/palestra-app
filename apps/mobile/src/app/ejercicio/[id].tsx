@@ -11,7 +11,7 @@ import {
   summarizeSets,
   trendOf,
   type GymActivity,
-} from '@pankra/core';
+} from '@rolar/core';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo } from 'react';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';

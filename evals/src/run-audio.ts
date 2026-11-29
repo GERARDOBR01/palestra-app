@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { basename, dirname, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { CATALOG_VERSION, GymLog } from '@pankra/catalog';
+import { CATALOG_VERSION, GymLog } from '@rolar/catalog';
 import {
   cloudflareParser,
   cloudflareWhisper,
@@ -23,7 +23,7 @@ import {
   type GymAudioParser,
   type GymParser,
   type SpeechToText,
-} from '@pankra/parser';
+} from '@rolar/parser';
 
 import { GYM_CASES } from './cases';
 import { termStats } from './lab';

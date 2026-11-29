@@ -1,7 +1,7 @@
 // Anclaje al texto: lo que diga el modelo solo entra como seguro si sale de lo que la persona dijo.
 // No inventa nada nuevo: quita campos que no se dijeron, marca como dudoso lo que no se puede comprobar y anota en
 // `unknown` los ejercicios que se nombraron con números pero no quedaron en el registro. La app pregunta lo dudoso.
-import { EXERCISES, normalizeTerm, VOICE_EXERCISES, type GymExerciseEntry, type GymLog, type GymSet } from '@pankra/catalog';
+import { EXERCISES, normalizeTerm, VOICE_EXERCISES, type GymExerciseEntry, type GymLog, type GymSet } from '@rolar/catalog';
 
 import type { UserAlias } from './types';
 

@@ -1,6 +1,6 @@
 # Licencia, dueño y marca
 
-Pankra (antes Palestra) es **código visible, no código libre**. La licencia es la [PolyForm Strict 1.0.0](LICENSE).
+Rolar (antes Palestra) es **código visible, no código libre**. La licencia es la [PolyForm Strict 1.0.0](LICENSE).
 
 ## Lo que puedes hacer sin pedir permiso
 
@@ -12,7 +12,7 @@ Pankra (antes Palestra) es **código visible, no código libre**. La licencia es
 - Usarlo para ganar dinero, directa o indirectamente: venderlo, cobrar por instalarlo o adaptarlo, ofrecerlo como
   servicio, ponerle anuncios o usarlo en un negocio, gimnasio o academia.
 - Publicar copias, versiones modificadas o apps hechas a partir de este código, aunque sean gratis.
-- Usar el nombre **Pankra** (o **Palestra**, como se llamaba antes), el ícono, los dibujos o el estilo de la app para otro producto. La licencia no da ningún
+- Usar el nombre **Rolar** (o **Palestra**, como se llamaba antes), el ícono, los dibujos o el estilo de la app para otro producto. La licencia no da ningún
   derecho sobre la marca ni sobre el arte.
 
 ## Quién es el dueño

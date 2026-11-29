@@ -2,7 +2,7 @@
 #
 # Necesita un secreto (Settings > Secrets and variables > Actions > pestaña Secrets), y dos opcionales:
 #   SUPABASE_ACCESS_TOKEN   supabase.com > Account > Access Tokens
-#   SUPABASE_PROJECT_REF    opcional: el id del proyecto (si falta, el de Pankra, que no es secreto)
+#   SUPABASE_PROJECT_REF    opcional: el id del proyecto (si falta, el de Rolar, que no es secreto)
 #   SUPABASE_DB_PASSWORD    opcional: la contraseña de la base (Project Settings > Database)
 # Sin el token no hace nada y lo dice (a mano, en rojo); el id del proyecto, si falta, es el conocido. Sin la contraseña despliega las funciones e intenta las migraciones
 # con el puro token; si no se puede, avisa y sigue (el entrenador funciona sin su tabla, solo no guarda los turnos).
@@ -93,7 +93,7 @@ jobs:
         if: steps.listo.outputs.ok == 'true'
         run: |
           npm ci
-          npm test -w @pankra/parser -w @pankra/catalog
+          npm test -w @rolar/parser -w @rolar/catalog
           npm run fn:build
       - name: Migraciones
         if: steps.listo.outputs.ok == 'true' && env.MIGRACIONES == 'true'

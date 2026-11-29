@@ -1,7 +1,7 @@
 // Los ejercicios propios (id u_*): lo que no está en el catálogo. Viven en user_exercises, con su nombre y las zonas
 // que cargan. La app los registra aquí al abrir, para que se nombren bien y sumen a la fatiga de sus zonas.
 // Es el único estado de packages/core: una lista que la app llena; las funciones siguen sin tocar nada más.
-import { normalizeTerm, type BodyRegion } from '@pankra/catalog';
+import { normalizeTerm, type BodyRegion } from '@rolar/catalog';
 
 export interface OwnExercise {
   id: string;

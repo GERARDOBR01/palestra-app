@@ -1,5 +1,5 @@
 {
-  "name": "@pankra/evals",
+  "name": "@rolar/evals",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -15,8 +15,8 @@
     "lab:pull": "tsx src/lab-pull.ts"
   },
   "dependencies": {
-    "@pankra/catalog": "*",
-    "@pankra/parser": "*",
+    "@rolar/catalog": "*",
+    "@rolar/parser": "*",
     "zod": "^4.6.7"
   },
   "devDependencies": {

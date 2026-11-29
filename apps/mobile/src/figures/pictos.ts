@@ -1,4 +1,4 @@
-// Los pictogramas de Pankra (decisión 0023): cada pose es una lista de trazos con puntas redondas, en una caja de
+// Los pictogramas de Rolar (decisión 0023): cada pose es una lista de trazos con puntas redondas, en una caja de
 // 200 × 200 con el disco al centro (radio 92). No intentan ser humanos: tronco, muslos, piernas, brazos y una cabeza,
 // con grosores fijos. Por eso se leen de un vistazo, se ven bien en cualquier tamaño y una pose nueva son unos puntos.
 // Los colores no van aquí: los pone Persona según el estilo (atardecer o emblema).

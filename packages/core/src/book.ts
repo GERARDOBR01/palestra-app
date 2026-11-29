@@ -11,7 +11,7 @@ import {
   type Muscle,
   type Pattern,
   type Principle,
-} from '@pankra/catalog';
+} from '@rolar/catalog';
 
 import { dateOf, type Activity } from './activity';
 import { catalogItem, MUSCLE_NAME } from './body';

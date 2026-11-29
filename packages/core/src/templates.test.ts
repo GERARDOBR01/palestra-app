@@ -1,9 +1,9 @@
-import type { GymLog } from '@pankra/catalog';
+import type { GymLog } from '@rolar/catalog';
 import { describe, expect, it } from 'vitest';
 
 import type { GymActivity } from './activity';
 import { draftFromRoutine } from './guided';
-import { PROGRAMS } from '@pankra/catalog';
+import { PROGRAMS } from '@rolar/catalog';
 
 import { catalogItem } from './body';
 import {

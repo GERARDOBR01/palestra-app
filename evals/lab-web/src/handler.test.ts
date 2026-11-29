@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { speechPrompt, workersAiParser } from '@pankra/parser';
+import { speechPrompt, workersAiParser } from '@rolar/parser';
 
 import { vocabVariants } from '../../src/lab-variants';
 import { handle, WHISPER_MODEL, type AiLike, type KvLike } from './handler';

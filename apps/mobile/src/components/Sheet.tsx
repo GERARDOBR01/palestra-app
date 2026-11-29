@@ -1,7 +1,7 @@
 // La hoja: el entreno del día como una hoja de gym a la antigua. Se lee antes de salir (o en el gym, si se abre):
 // cada ejercicio con sus series, el peso y la intensidad. Sin descansos, sin marcar series, sin avisos.
 // Al terminar, «Salió como en la hoja» guarda todo como estaba (app/entreno.tsx).
-import { exerciseName, progressionVerb, sheetLines, type Draft } from '@pankra/core';
+import { exerciseName, progressionVerb, sheetLines, type Draft } from '@rolar/core';
 import { useRef, type ComponentRef } from 'react';
 import { Pressable, Text, View } from 'react-native';
 

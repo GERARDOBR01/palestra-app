@@ -1,4 +1,4 @@
-import { isExerciseId } from '@pankra/catalog';
+import { isExerciseId } from '@rolar/catalog';
 import { describe, expect, it } from 'vitest';
 
 import { GYM_CASES } from './cases';

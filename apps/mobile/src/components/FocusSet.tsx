@@ -1,7 +1,7 @@
 // El entreno en foco: una serie a la vez, con números grandes que se leen a un brazo de distancia. El disco es el botón:
 // tocarlo marca la serie, y en el descanso se vuelve un aro que se vacía (decisión 0015). Lo que se usa poco (tipo de serie,
 // esfuerzo, por lado, cambiar) vive en «más». Es otra vista del mismo borrador que la lista: aquí no se guarda nada.
-import type { GymSet } from '@pankra/catalog';
+import type { GymSet } from '@rolar/catalog';
 import {
   canSplitLoad,
   catalogItem,
@@ -20,7 +20,7 @@ import {
   summarizeSets,
   totalLine,
   type Draft,
-} from '@pankra/core';
+} from '@rolar/core';
 import { useState } from 'react';
 import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';

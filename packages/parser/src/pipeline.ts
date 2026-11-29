@@ -1,7 +1,7 @@
 // El camino completo de una grabación: oído → cerebro (con respaldo) → validar → anclar al texto.
 // Es el mismo que usa el Lab. Lo corre la Edge Function `parse-recording`; aquí no hay red ni base de datos,
 // solo los adaptadores que le pasen, para poder probarlo con dobles.
-import { CATALOG_VERSION, type GymLog } from '@pankra/catalog';
+import { CATALOG_VERSION, type GymLog } from '@rolar/catalog';
 
 import { parseWithFallback, type ParseAttempt } from './fallback';
 import { groundLog } from './ground';

@@ -1,6 +1,6 @@
 // Qué tan cerca está hoy el tapete, con lo último guardado en el teléfono: de ahí sale el color del día
 // (packages/core/src/mat.ts y toneOf en theme.ts). Para lo que no carga el día por su cuenta: la barra y el entreno.
-import { addDays, localDate, matDays, nearness, scheduledBjj } from '@pankra/core';
+import { addDays, localDate, matDays, nearness, scheduledBjj } from '@rolar/core';
 
 import { readCache } from './cache';
 import { dayKey } from './draft';

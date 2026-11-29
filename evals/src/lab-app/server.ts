@@ -8,8 +8,8 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import { dirname, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { GymLog } from '@pankra/catalog';
-import { cloudflareParser, geminiParser, type GymParser } from '@pankra/parser';
+import { GymLog } from '@rolar/catalog';
+import { cloudflareParser, geminiParser, type GymParser } from '@rolar/parser';
 
 import {
   audioExt,

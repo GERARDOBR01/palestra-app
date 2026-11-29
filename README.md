@@ -1,4 +1,4 @@
-# Pankra
+# Rolar
 
 _Antes se llamaba Palestra._
 
@@ -7,12 +7,12 @@ cuándo ruedas, y si algo te duele, cambia la rutina sola.
 
 - Qué entrenar hoy y por qué, en una frase. La hoja del día o serie por serie, con el descanso.
 - Tus rutinas: créalas, pega la de tu entrenador o toma un programa del libro (más de 150 ejercicios con cómo se hacen).
-- Tu jiu jitsu: qué hiciste y qué te falta mejorar; Pankra te lo recuerda antes de tu siguiente clase.
+- Tu jiu jitsu: qué hiciste y qué te falta mejorar; Rolar te lo recuerda antes de tu siguiente clase.
 - Tu racha de semanas, tus récords, tu perfil y tu año.
 - Health Connect (opcional): con tu sueño y tu pulso en reposo sabe cómo llegas. Esos datos no salen del teléfono.
 - Funciona sin internet: lo que anotas se sube cuando vuelve la señal.
 
-Pankra no diagnostica. Si algo duele fuerte o dura más de una semana, que lo vea un profesional.
+Rolar no diagnostica. Si algo duele fuerte o dura más de una semana, que lo vea un profesional.
 
 <p align="center">
   <img src="docs/capturas/hoy.jpg" width="200" alt="Hoy: qué toca, en una frase">
@@ -26,7 +26,7 @@ tienes Android, escribe a [palestra.dev@gmail.com](mailto:palestra.dev@gmail.com
 
 ## In English
 
-**Pankra is the gym app that knows when you roll.** A strength training app for BJJ and MMA athletes: every day
+**Rolar is the gym app that knows when you roll.** A strength training app for BJJ and MMA athletes: every day
 it tells you what to train based on your week, how you feel and your mat schedule (no heavy legs or grip the day
 before you spar), and if something hurts, one tap swaps the exercises that load it. It also keeps your jiu jitsu notes
 ("next time: escape mount") and reminds you before your next class. Spanish-first, Android, works offline, reads sleep
@@ -59,8 +59,8 @@ Las decisiones y sus razones: [`docs/decisions/`](docs/decisions/).
 Solo hace falta Node 20 o más y Git.
 
 ```bash
-git clone https://github.com/GERARDOBR01/pankra-app.git
-cd pankra-app
+git clone https://github.com/GERARDOBR01/rolar-app.git
+cd rolar-app
 npm install
 npm run typecheck
 npm test

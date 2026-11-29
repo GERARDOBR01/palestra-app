@@ -1,6 +1,6 @@
 // Tus rutinas (decisión 0018): las de tu plan en su orden, las que solo guardaste, y cómo agregar: desde cero, pegando la
 // de tu entrenador o desde el libro. Tocar una la abre para editarla; subir y bajar cambian el orden de tu plan.
-import { exerciseList, nextInPlan, type Template } from '@pankra/core';
+import { exerciseList, nextInPlan, type Template } from '@rolar/core';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';

@@ -1,7 +1,7 @@
-// Health Connect: lo que mide tu reloj o tu teléfono. Pankra solo lee tu sueño de anoche y tu pulso en reposo, y con
+// Health Connect: lo que mide tu reloj o tu teléfono. Rolar solo lee tu sueño de anoche y tu pulso en reposo, y con
 // eso llena «Cómo llegas» (core/body-signals.ts). Nada de esto sale del teléfono: no se guarda en la nube.
 // Si Health Connect no está instalado, no hay permiso o algo falla, simplemente no se usa: la app sigue igual.
-import { addDays, type BodySignals } from '@pankra/core';
+import { addDays, type BodySignals } from '@rolar/core';
 import { Platform } from 'react-native';
 import { getGrantedPermissions, getSdkStatus, initialize, readRecords, requestPermission, SdkAvailabilityStatus } from 'react-native-health-connect';
 

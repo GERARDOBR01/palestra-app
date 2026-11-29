@@ -3,7 +3,7 @@
 // Solo lleva la publishable key (pública por diseño): lo que protege los datos es RLS. Ver .env.example.
 import 'expo-sqlite/localStorage/install';
 
-import { authErrorText } from '@pankra/core';
+import { authErrorText } from '@rolar/core';
 import { createClient, isAuthError } from '@supabase/supabase-js';
 import { AppState } from 'react-native';
 

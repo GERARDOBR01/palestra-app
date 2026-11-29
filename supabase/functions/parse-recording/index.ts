@@ -1,13 +1,13 @@
 // Edge Function parse-recording: procesa una grabación del usuario y guarda una fila en `parses`.
 // La lógica vive en packages/parser/src/edge.ts (probada con Vitest); aquí solo se conecta con Supabase.
-// `_shared/pankra.js` es un bundle generado: `npm run fn:build` (lo hace `npm run fn:deploy`).
+// `_shared/rolar.js` es un bundle generado: `npm run fn:build` (lo hace `npm run fn:deploy`).
 //
 // Llamada desde la app: supabase.functions.invoke('parse-recording', { body: { recording_id } }).
 // Repetirla no gasta cuota: si ya se procesó con este parser, devuelve esa fila (con `force: true`, reprocesa).
 // verify_jwt está apagado en config.toml porque el token se verifica aquí, con auth.getUser.
 import { createClient } from '@supabase/supabase-js';
 
-import { handleParseRecording } from '../_shared/pankra.js';
+import { handleParseRecording } from '../_shared/rolar.js';
 import { brains, ears } from './providers.ts';
 
 const env = (name: string) => Deno.env.get(name);

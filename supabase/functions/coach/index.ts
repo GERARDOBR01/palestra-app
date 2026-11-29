@@ -1,6 +1,6 @@
 // Edge Function coach: lee lo que le cuentas al entrenador y lo devuelve como un CoachRead.
 // La lógica vive en packages/parser/src/coach.ts (probada con Vitest); aquí solo se conecta con Supabase y con la IA.
-// `_shared/pankra.js` es un bundle generado: `npm run fn:build`.
+// `_shared/rolar.js` es un bundle generado: `npm run fn:build`.
 //
 // Llamada desde la app: supabase.functions.invoke('coach', { body: { text, today } }).
 // Solo lee: qué entrenar lo deciden las reglas en el teléfono, que vuelven a revisar lo que sale de aquí.
@@ -11,7 +11,7 @@
 // te duele (decisión 0019). Con plan de pago va primero: tiene cuota propia y así la de Workers AI queda para la voz.
 import { createClient } from '@supabase/supabase-js';
 
-import { cloudflareBrain, geminiBrain, handleCoach } from '../_shared/pankra.js';
+import { cloudflareBrain, geminiBrain, handleCoach } from '../_shared/rolar.js';
 
 const env = (name: string) => Deno.env.get(name);
 

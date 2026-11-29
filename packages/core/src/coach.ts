@@ -3,8 +3,8 @@
 // `recommend`. Nunca propone un entreno por su cuenta ni escribe números: lo que no cabe en el CoachRead no existe.
 //
 // Sin señal o sin cuota, `readByRules` lee lo más común con palabras clave: sirve menos, pero sirve.
-import type { CoachRead, GymSet, Joint } from '@pankra/catalog';
-import { Joint as JointEnum } from '@pankra/catalog';
+import type { CoachRead, GymSet, Joint } from '@rolar/catalog';
+import { Joint as JointEnum } from '@rolar/catalog';
 
 import { BJJ_KIND_NAME, dateOf, type Activity, type BjjKind, type GymActivity } from './activity';
 import { FOCUS, JOINT } from './body';
@@ -56,7 +56,7 @@ const ENERGY_LINE: Record<Energy, string> = {
   high: 'Llegas con energía.',
 };
 
-/** La línea del modelo, en el tono de Pankra: sin signos de admiración ni emojis, dos frases como máximo. */
+/** La línea del modelo, en el tono de Rolar: sin signos de admiración ni emojis, dos frases como máximo. */
 export function cleanNote(note: string | undefined): string | null {
   if (!note) return null;
   const text = note

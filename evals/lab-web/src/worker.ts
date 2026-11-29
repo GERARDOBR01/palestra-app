@@ -1,5 +1,5 @@
 // Punto de entrada del Worker: /api/* va al handler; lo demás (la página, el manifiesto) lo sirven los assets.
-import { geminiParser, workersAiParser, type GymParser } from '@pankra/parser';
+import { geminiParser, workersAiParser, type GymParser } from '@rolar/parser';
 
 import page from '../../src/lab-app/index.html';
 import icon192 from '../public/icon-192.png';

@@ -1,7 +1,7 @@
 // El entrenador en la nube: de lo que cuentas («vengo desvelado, mañana rolo») a un CoachRead. Solo lee: qué entrenar
 // lo deciden las reglas en el teléfono (packages/core/src/coach.ts), que además vuelven a revisar todo lo que sale de aquí.
 // Sin Deno ni Supabase, como edge.ts: `supabase/functions/coach/index.ts` lo conecta.
-import { COACH_VERSION, coachReadJsonSchema, parseCoachRead, VOICE_EXERCISES, type CoachRead } from '@pankra/catalog';
+import { COACH_VERSION, coachReadJsonSchema, parseCoachRead, VOICE_EXERCISES, type CoachRead } from '@rolar/catalog';
 
 import type { JsonBrain } from './types';
 

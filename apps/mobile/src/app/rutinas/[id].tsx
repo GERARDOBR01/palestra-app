@@ -1,6 +1,6 @@
 // Una rutina tuya: su nombre, si va en tu plan, y sus ejercicios con sus series (decisión 0018). Se edita como una
 // sesión (components/LogEditor.tsx), con subir y bajar. Nada se guarda hasta «Guardar». `/rutinas/nueva` empieza vacía.
-import type { GymLog } from '@pankra/catalog';
+import type { GymLog } from '@rolar/catalog';
 import {
   addExercise,
   exerciseName,
@@ -13,7 +13,7 @@ import {
   templateName,
   updateSet,
   type Template,
-} from '@pankra/core';
+} from '@rolar/core';
 import { randomUUID } from 'expo-crypto';
 import { router, Stack, useLocalSearchParams, useNavigation, usePreventRemove } from 'expo-router';
 import { useRef, useState } from 'react';

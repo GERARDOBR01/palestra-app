@@ -1,7 +1,7 @@
 // Las filas que llegan de la nube y cómo se vuelven lo que usan las pantallas y la recomendación.
 // Sin React Native, para probarlo con Vitest (rows.test.ts). Lo que aún espera en el buzón de salida se mezcla
 // encima: lo que anotaste sin señal se ve al instante, como si ya estuviera arriba.
-import type { BodyRegion, GymLog, GymSet, Joint } from '@pankra/catalog';
+import type { BodyRegion, GymLog, GymSet, Joint } from '@rolar/catalog';
 import {
   localDate,
   scheduledBjj,
@@ -15,7 +15,7 @@ import {
   type Pain,
   type PainLevel,
   type Template,
-} from '@pankra/core';
+} from '@rolar/core';
 
 interface SetRow extends GymSet {
   position: number;

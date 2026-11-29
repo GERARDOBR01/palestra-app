@@ -1,6 +1,6 @@
 // Tus preferencias: se guardan en el teléfono, por cuenta, y lo de cómo entrenas también en tu cuenta (prefs-cloud.ts),
 // para que al reinstalar o cambiar de teléfono no tengas que contestar la bienvenida otra vez.
-import { fitFor, styleFor, type Belt, type BjjSchedule, type Experience, type Fit, type Gear, type Place, type TrainingGoal, type TrainingStyle } from '@pankra/core';
+import { fitFor, styleFor, type Belt, type BjjSchedule, type Experience, type Fit, type Gear, type Place, type TrainingGoal, type TrainingStyle } from '@rolar/core';
 import type { User } from '@supabase/supabase-js';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState, useSyncExternalStore } from 'react';

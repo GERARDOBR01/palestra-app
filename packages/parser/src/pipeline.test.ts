@@ -1,4 +1,4 @@
-import { CATALOG_VERSION } from '@pankra/catalog';
+import { CATALOG_VERSION } from '@rolar/catalog';
 import { describe, expect, it } from 'vitest';
 
 import { isSilence, processRecording, toParseRow } from './pipeline';
