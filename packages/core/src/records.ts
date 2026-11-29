@@ -1,7 +1,7 @@
 // Récords y progreso: derivados de tus sesiones, se recalculan siempre (nada se guarda aparte).
 // Por ejercicio: la mejor serie, el 1RM estimado, las máximas reps sin peso y la serie más larga por tiempo.
 // Por semana: cuántas sesiones de gym y de jiu jitsu. Los números viven un nivel adentro (docs/ESENCIA.md).
-import type { GymSet } from '@pankra/catalog';
+import type { GymSet } from '@rolar/catalog';
 
 import type { Activity, GymActivity } from './activity';
 import { addDays, localDate, weekStart } from './dates';

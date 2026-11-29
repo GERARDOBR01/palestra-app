@@ -1,7 +1,7 @@
 // Lo que no te gusta: los ejercicios que marcaste «No me gusta» al tocarlos en Entreno (decisión 0014).
 // La rutina no los vuelve a proponer; se quitan en Tú. Viven en el teléfono, por cuenta, como tus rutinas y tus notas.
 // Las reglas están en packages/core/src/exercise-prefs.ts. Pasarlo a la nube queda para cuando el entrenador lo necesite.
-import { dislike, EMPTY_EXERCISE_PREFS, undislike, type ExercisePrefs } from '@pankra/core';
+import { dislike, EMPTY_EXERCISE_PREFS, undislike, type ExercisePrefs } from '@rolar/core';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 

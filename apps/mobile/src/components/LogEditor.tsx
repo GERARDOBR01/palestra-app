@@ -1,8 +1,8 @@
 // Las líneas de una sesión y cómo se corrigen. Lo usan Revisar (lo que dijo la voz) y Entreno (la rutina guiada o lo
 // escrito a mano). Cada ejercicio es una línea; al tocarla se abre con sus series, que se ajustan con ±.
 // En la rutina guiada, el número de cada serie es también su marca de hecha.
-import type { GymExerciseEntry, GymSet } from '@pankra/catalog';
-import { canSplitLoad, exerciseName, LOAD_NAME, loadMode, nextSetKind, SET_KIND_MARK, SET_KIND_NAME, setKind, setKindPatch, stepFor, summarizeSets, totalLine } from '@pankra/core';
+import type { GymExerciseEntry, GymSet } from '@rolar/catalog';
+import { canSplitLoad, exerciseName, LOAD_NAME, loadMode, nextSetKind, SET_KIND_MARK, SET_KIND_NAME, setKind, setKindPatch, stepFor, summarizeSets, totalLine } from '@rolar/core';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';

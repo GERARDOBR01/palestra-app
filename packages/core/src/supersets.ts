@@ -1,6 +1,6 @@
 // Superseries: dos o más ejercicios vecinos que se hacen alternando (A1, B1, descanso, A2, B2...).
 // Se guardan como `superset_group` en cada ejercicio, igual que los dice la voz. Funciones puras.
-import type { GymLog } from '@pankra/catalog';
+import type { GymLog } from '@rolar/catalog';
 
 import type { Draft } from './guided';
 

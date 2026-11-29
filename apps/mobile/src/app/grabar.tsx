@@ -150,7 +150,7 @@ export default function Grabar() {
     return (
       <View style={styles.screen}>
         <Text style={styles.title}>Falta el permiso del micrófono</Text>
-        <Body style={styles.lead}>Pankra lo necesita para escucharte. Si lo negaste antes, actívalo en los ajustes del teléfono.</Body>
+        <Body style={styles.lead}>Rolar lo necesita para escucharte. Si lo negaste antes, actívalo en los ajustes del teléfono.</Body>
         <Button label="Pedir permiso otra vez" onPress={askPermission} />
       </View>
     );

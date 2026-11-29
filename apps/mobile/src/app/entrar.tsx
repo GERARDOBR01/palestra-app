@@ -2,7 +2,7 @@
 // Con la confirmación de correo de Supabase activa, crear la cuenta manda un enlace: al abrirlo la cuenta queda
 // confirmada (la página dice «Tu cuenta quedó confirmada») y ya se puede entrar aquí. Si no llegó, se manda otra vez.
 // Para que el correo llegue a cualquiera hace falta un SMTP propio en Supabase (decisión 0019).
-import { needsConfirmation } from '@pankra/core';
+import { needsConfirmation } from '@rolar/core';
 import * as Linking from 'expo-linking';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, Text, useWindowDimensions, View } from 'react-native';
@@ -22,7 +22,7 @@ export default function Entrar() {
   const { scheme } = useTheme();
   const win = useWindowDimensions();
   const tone = toneOf(1, scheme);
-  // Primero qué es Pankra; el correo, cuando ya sabes si vas a crear cuenta o a entrar.
+  // Primero qué es Rolar; el correo, cuando ya sabes si vas a crear cuenta o a entrar.
   const [mode, setMode] = useState<Mode | null>(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -76,7 +76,7 @@ export default function Entrar() {
     );
   }
 
-  // El correo trae a la app (nueva-clave.tsx). Supabase debe permitir pankra://** como dirección de vuelta.
+  // El correo trae a la app (nueva-clave.tsx). Supabase debe permitir rolar://** como dirección de vuelta.
   async function forgot() {
     if (!email.includes('@')) return setMessage({ text: 'Escribe tu correo arriba y vuelve a tocar aquí.', error: true });
     setBusy(true);
@@ -99,7 +99,7 @@ export default function Entrar() {
         </View>
         <View style={styles.intro}>
           <Title style={styles.slogan}>Tu gym, acomodado a tu tapete.</Title>
-          <Body style={styles.lead}>Pankra sabe cuándo ruedas, cómo llegas y qué te duele, y te dice qué toca hoy en el gym.</Body>
+          <Body style={styles.lead}>Rolar sabe cuándo ruedas, cómo llegas y qué te duele, y te dice qué toca hoy en el gym.</Body>
           <Button label="Crear una cuenta" tone={tone} onPress={() => setMode('crear')} />
           <Button variant="ghost" label="Ya tengo cuenta" onPress={() => setMode('entrar')} />
         </View>
@@ -159,7 +159,7 @@ export default function Entrar() {
             }}
           />
           {mode === 'entrar' && supabaseConfigured && <Button variant="ghost" label="Olvidé mi contraseña" onPress={forgot} disabled={busy} />}
-          <Muted style={styles.footnote}>Pankra viene del pancracio: la lucha total de la antigua Grecia, con golpes y agarres. Lo más parecido al MMA.</Muted>
+          <Muted style={styles.footnote}>Rolar es como se le dice en el tapete al sparring: probar lo que entrenas contra alguien que no se deja.</Muted>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

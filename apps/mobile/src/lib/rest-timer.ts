@@ -6,7 +6,7 @@ import * as Notifications from 'expo-notifications';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Platform, Vibration } from 'react-native';
 
-import { restLeft } from '@pankra/core';
+import { restLeft } from '@rolar/core';
 
 import { CHANNEL, prepareNotifications } from './notify';
 

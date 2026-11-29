@@ -1,7 +1,7 @@
 // Elegir un ejercicio escribiendo parte del nombre o como lo dices (alias): primero los tuyos, luego el catálogo.
 // Si no existe, se crea con su nombre y lo que trabaja (lib/own-exercises.ts): así suma a la fatiga de esa zona.
-import type { BodyRegion } from '@pankra/catalog';
-import { capitalize, exactExercise, exerciseName, ownId, searchExercises, searchOwn, similarExercises } from '@pankra/core';
+import type { BodyRegion } from '@rolar/catalog';
+import { capitalize, exactExercise, exerciseName, ownId, searchExercises, searchOwn, similarExercises } from '@rolar/core';
 import { useState } from 'react';
 import { FlatList, Modal, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -95,7 +95,7 @@ export function ExercisePicker({
           <View style={styles.create}>
             <Text style={styles.ask}>¿Qué trabaja más?</Text>
             <Choice label="Qué trabaja más" options={ZONES} value={zone} onChange={setZone} />
-            <Muted>Con esto Pankra sabe qué zona cansa y lo cuenta para recomendarte qué entrenar.</Muted>
+            <Muted>Con esto Rolar sabe qué zona cansa y lo cuenta para recomendarte qué entrenar.</Muted>
             <Button label="Crear y usar" onPress={create} disabled={!zone} />
           </View>
         ) : (

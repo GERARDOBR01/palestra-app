@@ -2,7 +2,7 @@
 // Las tablas se crean al abrir; las columnas nuevas se agregan si faltan, para los teléfonos que ya tenían la app.
 import { openDatabaseSync } from 'expo-sqlite';
 
-export const db = openDatabaseSync('pankra.db');
+export const db = openDatabaseSync('rolar.db');
 
 db.execSync(`
   create table if not exists uploads (

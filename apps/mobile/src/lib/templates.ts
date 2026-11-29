@@ -1,7 +1,7 @@
 // Tus rutinas: se guardan en el teléfono, por cuenta, y se respaldan en la nube (decisiones 0018 y 0020). El teléfono
 // manda: cada cambio se guarda aquí al momento y el buzón sube la lista entera. Al abrir la app se lee la de la nube
 // y gana la más reciente (syncRoutines en core): así un teléfono nuevo o reinstalado recupera tus rutinas.
-import { addTemplates, moveTemplate, putTemplate, removeTemplate, saveTemplate, syncRoutines, type Template } from '@pankra/core';
+import { addTemplates, moveTemplate, putTemplate, removeTemplate, saveTemplate, syncRoutines, type Template } from '@rolar/core';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { readCache, subscribe, writeCache } from './cache';

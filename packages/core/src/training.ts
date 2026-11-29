@@ -1,11 +1,11 @@
 // En el gym, entre serie y serie: cuánto descansar y cuándo subir el peso.
 // Descanso: más en los básicos pesados (mueven mucho y cansan más), menos en los aislados y en un día suave.
 // Subir: doble progresión. Con el mismo peso se buscan más reps hasta lo alto del rango en todas las series;
-// cuando llegas, se sube el peso y se vuelve a lo bajo. Pankra lo sugiere; nunca cambia el peso sola.
+// cuando llegas, se sube el peso y se vuelve a lo bajo. Rolar lo sugiere; nunca cambia el peso sola.
 // Cuánto sube depende del ejercicio (weightStep): lo que mueven las piernas aguanta saltos más grandes.
 // Estancado: tres veces seguidas con el mismo peso sin hacer más reps, se baja un 10% y se vuelve a subir desde ahí
 // (stallFor). Es lo que hacen los programas clásicos de fuerza: un paso atrás para seguir avanzando.
-import type { GymSet, Muscle } from '@pankra/catalog';
+import type { GymSet, Muscle } from '@rolar/catalog';
 
 import { catalogItem } from './body';
 import { stepFor } from './confirm';

@@ -1,4 +1,4 @@
-# Arquitectura de Pankra
+# Arquitectura de Rolar
 
 Diario de entrenamiento por voz. Hablas al terminar, la IA lo convierte en datos y tú confirmas.
 

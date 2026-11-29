@@ -55,8 +55,8 @@ import {
   type Draft,
   type Focus,
   type GymActivity,
-} from '@pankra/core';
-import type { Joint } from '@pankra/catalog';
+} from '@rolar/core';
+import type { Joint } from '@rolar/catalog';
 import { randomUUID } from 'expo-crypto';
 import * as Haptics from 'expo-haptics';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';

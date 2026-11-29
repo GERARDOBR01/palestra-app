@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "Pankra",
-    "slug": "pankra",
+    "name": "Rolar",
+    "slug": "rolar",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "pankra",
+    "scheme": "rolar",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/images/icon.png"
@@ -18,7 +18,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.gerardobr01.pankra",
+      "package": "com.gerardobr01.rolar",
       "blockedPermissions": [
         "android.permission.SYSTEM_ALERT_WINDOW",
         "android.permission.READ_EXTERNAL_STORAGE",
@@ -51,15 +51,15 @@
       [
         "expo-audio",
         {
-          "microphonePermission": "Pankra usa el micrófono para que registres tu entrenamiento hablando.",
+          "microphonePermission": "Rolar usa el micrófono para que registres tu entrenamiento hablando.",
           "enableBackgroundPlayback": false
         }
       ],
       [
         "expo-speech-recognition",
         {
-          "microphonePermission": "Pankra usa el micrófono para que registres tu entrenamiento hablando.",
-          "speechRecognitionPermission": "Pankra usa el dictado del teléfono para anotar tus series mientras entrenas."
+          "microphonePermission": "Rolar usa el micrófono para que registres tu entrenamiento hablando.",
+          "speechRecognitionPermission": "Rolar usa el dictado del teléfono para anotar tus series mientras entrenas."
         }
       ],
       "expo-sharing",
@@ -68,7 +68,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Pankra usa tus fotos solo para la foto de tu perfil.",
+          "photosPermission": "Rolar usa tus fotos solo para la foto de tu perfil.",
           "cameraPermission": false
         }
       ],

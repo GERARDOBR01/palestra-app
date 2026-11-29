@@ -169,7 +169,7 @@ export function recommend(ctx: DayContext): DayOption[] {
     if (taper) out.unshift(camp?.phase === 'taper' ? campLine(camp) : `Compites en ${until} días: puesta a punto, menos volumen y sin llegar al fallo.`);
     else if (camp && campLight) out.unshift(campLine(camp));
     else if (camp?.phase === 'build') out.push(campLine(camp));
-    if (!activities.length) out.push('Para empezar. Pankra aprende de lo que anotes.');
+    if (!activities.length) out.push('Para empezar. Rolar aprende de lo que anotes.');
     return out.slice(0, 2);
   }
 

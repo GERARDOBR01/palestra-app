@@ -8,7 +8,7 @@
 //                                                 plan de pago. El gratis puede usar lo que se le manda para mejorar
 //                                                 sus productos, y aquí van tu voz y tus dolores (decisión 0019).
 //   GEMINI_MODEL                                  opcional: por defecto gemini-3.5-flash-lite
-import { cloudflareParser, cloudflareWhisper, geminiParser, geminiTranscriber } from '../_shared/pankra.js';
+import { cloudflareParser, cloudflareWhisper, geminiParser, geminiTranscriber } from '../_shared/rolar.js';
 
 // El bundle es JavaScript: los tipos se infieren de las funciones, no se importan.
 type SpeechToText = ReturnType<typeof cloudflareWhisper>;

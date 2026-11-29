@@ -13,7 +13,7 @@ Reglas de `expected`:
 - `4 de 8` / `4x8` se escribe como 4 series iguales.
 - Lo que no está en el catálogo va en `unknown`. Nunca se inventa un id.
 
-`npm test -w @pankra/evals` valida que todos los casos tengan el formato correcto y usen ids del catálogo.
+`npm test -w @rolar/evals` valida que todos los casos tengan el formato correcto y usen ids del catálogo.
 
 ## Correr el banco de pruebas (texto)
 

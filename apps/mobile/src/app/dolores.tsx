@@ -1,8 +1,8 @@
-// Qué te duele: cada articulación con su nivel. Un dolor queda abierto hasta que lo quitas, así Pankra sabe desde
+// Qué te duele: cada articulación con su nivel. Un dolor queda abierto hasta que lo quitas, así Rolar sabe desde
 // cuándo dura. «Duele» y «Fuerte» apartan de la rutina lo que carga esa articulación; una molestia no.
 // Cada cambio va al buzón de salida al momento: no hay botón de guardar.
-import type { Joint } from '@pankra/catalog';
-import { capitalize, JOINT, localDate, PAIN_LEVEL_NAME, type PainLevel } from '@pankra/core';
+import type { Joint } from '@rolar/catalog';
+import { capitalize, JOINT, localDate, PAIN_LEVEL_NAME, type PainLevel } from '@rolar/core';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView } from 'react-native';
@@ -59,7 +59,7 @@ export default function Dolores() {
           );
         })}
       </Group>
-      <Muted style={styles.foot}>Pankra no diagnostica. Si algo duele fuerte o dura más de una semana, que lo vea un profesional.</Muted>
+      <Muted style={styles.foot}>Rolar no diagnostica. Si algo duele fuerte o dura más de una semana, que lo vea un profesional.</Muted>
       <Button label="Listo" onPress={() => router.back()} />
     </ScrollView>
   );

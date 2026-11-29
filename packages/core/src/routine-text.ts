@@ -6,7 +6,7 @@
 //   Press banca 4x8-10 80kg
 //   Aperturas: 3 series de 12
 //   Plancha 3 x 30 s
-import { EXERCISES, normalizeTerm, type GymSet } from '@pankra/catalog';
+import { EXERCISES, normalizeTerm, type GymSet } from '@rolar/catalog';
 
 import { exactExercise } from './confirm';
 

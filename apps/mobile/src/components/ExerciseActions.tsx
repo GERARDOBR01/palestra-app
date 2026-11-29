@@ -5,8 +5,8 @@
 //   Quitar hoy   → fuera de la rutina de hoy, nada más.
 //   Cómo se hace → la ficha del libro (app/ejercicio/[id].tsx), si es del catálogo.
 // En la hoja sale como menú junto a la fila; desde la lista o el foco, como hoja desde abajo.
-import { capitalize, catalogItem, exerciseName, JOINT, jointsOf } from '@pankra/core';
-import type { Joint } from '@pankra/catalog';
+import { capitalize, catalogItem, exerciseName, JOINT, jointsOf } from '@rolar/core';
+import type { Joint } from '@rolar/catalog';
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';

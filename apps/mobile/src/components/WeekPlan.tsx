@@ -2,7 +2,7 @@
 // Con esto la app sabe qué días toca gym (un día que no es de gym va a descanso) y cuáles ruedas (el día antes, nada
 // pesado de pierna ni de agarre). Un día no puede ser de las dos: si entrenas gym y jiu jitsu el mismo día, márcalo
 // jiu jitsu y anota el gym cuando lo hagas.
-import { capitalize, dayName } from '@pankra/core';
+import { capitalize, dayName } from '@rolar/core';
 import { Text, View } from 'react-native';
 
 import { makeStyles, space, type } from '@/theme';

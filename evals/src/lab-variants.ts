@@ -5,13 +5,13 @@
 //   C  lista corta (máx. 40) con los términos que SÍ aparecen en los casos.
 //      Ojo: C sale de los mismos casos que se evalúan. Es un techo optimista ("si adivináramos
 //      bien qué vas a decir"), no una lista que podamos usar tal cual en producción.
-//   D  la de producción desde gym-3 (speechPrompt de @pankra/parser): no mira los casos. Un nombre por ejercicio
+//   D  la de producción desde gym-3 (speechPrompt de @rolar/parser): no mira los casos. Un nombre por ejercicio
 //      y al final los términos de gym. Cabe entera en lo que Whisper usa. Con tu voz: 92% contra 90% de B.
 //   E  experimento: los mismos nombres de D, pero dentro de frases como las que se dicen en el gym
 //      ("banca 4 de 8 con 80, sentadilla 3 de 12…"). Whisper imita el estilo de la pista, no solo sus palabras.
 //      Sale del catálogo, sin mirar los casos. Si le gana a D con tus audios, pasa a producción.
-import { VOICE_EXERCISES as EXERCISES } from '@pankra/catalog';
-import { gymVocabulary, SPEECH_PROMPT_CHARS, speechPrompt } from '@pankra/parser';
+import { VOICE_EXERCISES as EXERCISES } from '@rolar/catalog';
+import { gymVocabulary, SPEECH_PROMPT_CHARS, speechPrompt } from '@rolar/parser';
 
 import { GYM_CASES } from './cases';
 import { termsIn } from './lab';

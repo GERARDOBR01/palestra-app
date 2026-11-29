@@ -1,7 +1,7 @@
 // Tú: tu cinta, tu contexto (qué te duele, tu jiu jitsu), cómo prefieres entrenar y tu cuenta. Como los Ajustes del
 // teléfono: cada cosa es una fila con cómo está, y al tocarla se cambia. Lo de entrenar se guarda en el teléfono
 // (lib/prefs.ts); los dolores y el próximo jiu jitsu van por el buzón, como siempre.
-import { BAR, BELT_NAME, BELTS, BJJ_KIND_NAME, capitalize, exerciseName, futureDay, JOINT, localDate, PAIN_LEVEL_NAME, PLATES, profileStats, tournamentChoices } from '@pankra/core';
+import { BAR, BELT_NAME, BELTS, BJJ_KIND_NAME, capitalize, exerciseName, futureDay, JOINT, localDate, PAIN_LEVEL_NAME, PLATES, profileStats, tournamentChoices } from '@rolar/core';
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
@@ -109,7 +109,7 @@ export default function Tu() {
         { text: 'Abrir Google Play', onPress: () => Linking.openURL('market://details?id=com.google.android.apps.healthdata') },
       ]);
     if (state === 'ready' || (await connectHealth())) return change({ health: true });
-    Alert.alert('Sin permiso', 'Para usarlo, permite que Pankra lea tu sueño y tu pulso en reposo en Health Connect.');
+    Alert.alert('Sin permiso', 'Para usarlo, permite que Rolar lea tu sueño y tu pulso en reposo en Health Connect.');
   }
 
   function dropPhoto() {
@@ -245,7 +245,7 @@ export default function Tu() {
 
           <Group
             title="Tu sueño y tu pulso"
-            note="De Health Connect (tu reloj o tu teléfono): con tu sueño de anoche y tu pulso en reposo, Pankra sabe cómo llegas si no se lo dices. Solo los lee; no salen del teléfono."
+            note="De Health Connect (tu reloj o tu teléfono): con tu sueño de anoche y tu pulso en reposo, Rolar sabe cómo llegas si no se lo dices. Solo los lee; no salen del teléfono."
           >
             <SelectRow label="Usar Health Connect" options={ON_OFF} value={yes(prefs.health)} onChange={(v) => setHealth(v === 'si')} />
           </Group>
@@ -311,7 +311,7 @@ export default function Tu() {
           </Group>
 
           <Muted style={styles.foot}>
-            Pankra {Constants.expoConfig?.version ?? ''}. No diagnostica: si algo duele fuerte o dura más de una semana, que lo vea un profesional.
+            Rolar {Constants.expoConfig?.version ?? ''}. No diagnostica: si algo duele fuerte o dura más de una semana, que lo vea un profesional.
           </Muted>
         </View>
       </ScrollView>

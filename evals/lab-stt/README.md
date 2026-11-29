@@ -30,7 +30,7 @@ python3 -m venv .venv
 .venv/bin/python transcribe.py data/fleurs/manifest.json --models tiny,base,small,large-v3-turbo --name fleurs
 
 # Experimento 2
-npm run lab:vocab -w @pankra/evals                               # variantes A/B/C de vocabulario
+npm run lab:vocab -w @rolar/evals                               # variantes A/B/C de vocabulario
 .venv/bin/python synth.py                                           # audio sintético de los casos
 .venv/bin/python transcribe.py data/synth/manifest.json --models small,large-v3-turbo --vocab data/synth/vocab.json --name synth
 
@@ -39,7 +39,7 @@ npm run lab:vocab -w @pankra/evals                               # variantes A/B
 .venv/bin/python transcribe.py ../audio/gym/manifest.lab.json --models small,large-v3-turbo --vocab data/synth/vocab.json --name real
 
 # Tabla de resultados (desde la raíz del repo)
-npm run lab:score -w @pankra/evals -- results/lab-fleurs-<fecha>.json --errors 5
+npm run lab:score -w @rolar/evals -- results/lab-fleurs-<fecha>.json --errors 5
 ```
 
 ## La app del laboratorio

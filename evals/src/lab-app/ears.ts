@@ -1,5 +1,5 @@
 // Oídos disponibles en la app del laboratorio. Para agregar uno (por ejemplo Cloudflare, con el adaptador de
-// @pankra/parser), se suma una entrada a esta lista: la página los lee de /api/config y no hay que tocar nada más.
+// @rolar/parser), se suma una entrada a esta lista: la página los lee de /api/config y no hay que tocar nada más.
 import type { TranscribeResult, WhisperWorker } from './whisper';
 
 export interface Ear {

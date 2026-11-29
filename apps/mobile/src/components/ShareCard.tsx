@@ -1,5 +1,5 @@
 // La tarjeta de una sesión para compartir: la marca y qué hiciste. Sin ranking ni comparaciones.
-import { capitalize, sessionCard, type Activity } from '@pankra/core';
+import { capitalize, sessionCard, type Activity } from '@rolar/core';
 import { useRef, useState, type ComponentRef } from 'react';
 import { Text, View } from 'react-native';
 
@@ -16,7 +16,7 @@ export function ShareCard({ activity, today }: { activity: Activity; today: stri
   return (
     <View style={styles.wrap}>
       <View ref={ref} collapsable={false} style={styles.slab}>
-        <Text style={styles.brand}>Pankra</Text>
+        <Text style={styles.brand}>Rolar</Text>
         <Text style={styles.title}>{card.title}</Text>
         <Text style={styles.date}>{capitalize(card.date)}</Text>
         {card.lines.length > 0 && (

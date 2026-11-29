@@ -1,6 +1,6 @@
-# La esencia de Pankra
+# La esencia de Rolar
 
-El nombre viene del **pancracio**, la lucha total de la Grecia antigua: golpes, derribos y suelo, lo más parecido al MMA de hoy. Antes se llamó Palestra, por la escuela de lucha donde se iba todos los días a practicar el oficio ([decisión 0026](decisions/0026-el-nombre-pankra.md)). De ahí sale el carácter de la app: **disciplina, oficio y buen gusto**. No es un juego ni un tablero de métricas. Es la bitácora de alguien que entrena en serio.
+El nombre es lo que se dice en el tapete: **rolar** es el sparring del jiu jitsu, probar lo que entrenas contra alguien que no se deja. Es el momento de la verdad, y todo lo demás, el gym incluido, está para llegar bien ahí. Antes se llamó Palestra y luego Pankra ([decisiones 0026](decisions/0026-el-nombre-pankra.md) y [0028](decisions/0028-el-nombre-rolar.md)). De ahí sale el carácter de la app: **disciplina, oficio y buen gusto**. No es un juego ni un tablero de métricas. Es la bitácora de alguien que entrena en serio.
 
 Las razones de esta dirección están en las decisiones [0009](decisions/0009-esencia-y-flujo.md), [0014](decisions/0014-el-gym-de-quien-pelea.md) y [0015](decisions/0015-personas-y-cercania.md).
 Este documento es la referencia para cualquier pantalla, texto o color nuevo.
@@ -10,7 +10,7 @@ Este documento es la referencia para cualquier pantalla, texto o color nuevo.
 **Para quien levanta y además pelea:** jiu jitsu hoy, MMA después.
 
 **Tu gym, acomodado a tu tapete.** Las apps de gym no saben nada de tu jiu jitsu, y las de jiu jitsu traen un programa fijo.
-Pankra sabe cuándo ruedas, cómo llegas y qué te duele, y con eso decide qué toca hoy en el gym. Es tu coach: tú entrenas,
+Rolar sabe cuándo ruedas, cómo llegas y qué te duele, y con eso decide qué toca hoy en el gym. Es tu coach: tú entrenas,
 ella lleva la cuenta y ajusta.
 
 Una app así se gana su lugar si es **útil y necesaria sin ser pesada**: te ahorra trabajo, no te lo da.
@@ -69,7 +69,7 @@ Hoy: lo que toca y por qué ──(un botón)──► La hoja: el día entero d
 - **Palabras del gym, no de la app.** «Series», «reps», «peso», no «entradas», «registros» ni «datos».
 - **Cuando algo falla, dice qué pasó y qué hacer**, en una línea.
 
-| En vez de | Pankra dice |
+| En vez de | Rolar dice |
 |---|---|
 | ¡Registro guardado con éxito! 🎉 | Guardado. |
 | Error: transcription failed | No te entendí. Captúralo a mano; el audio queda guardado. |
@@ -112,7 +112,7 @@ Desde el 27-nov-2026 sí hay recompensas, porque abrir la app también debe dar 
 - **Sin castigo.** Si la racha se corta no hay regaño: se ve tu mejor racha.
 - Siguen sin signos de admiración ni emojis: «Récord: 105 kg en sentadilla.», no «¡Nuevo récord! 🎉».
 
-## Lo que Pankra no hace
+## Lo que Rolar no hace
 
 - Puntos, confeti ni rankings.
 - Notificaciones para «motivarte». El aviso de los días de gym es tuyo: solo si lo pides, a tu hora.

@@ -4,25 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Tu cuenta de Pankra</title>
+<title>Tu cuenta de Rolar</title>
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
 <main>
-  <p class="marca">Pankra</p>
+  <p class="marca">Rolar</p>
   <h1 id="titulo">Tu cuenta quedó confirmada</h1>
-  <p id="texto">Vuelve a Pankra y entra con tu correo y tu contraseña.</p>
+  <p id="texto">Vuelve a Rolar y entra con tu correo y tu contraseña.</p>
   <p class="pie"><a href="./">Política de privacidad</a></p>
 </main>
 <script>
   // El enlace del correo de Supabase llega aquí con la sesión (o el error) después de «#». La sesión no se usa: se
   // entra en la app. Se borra de la barra para que no quede en el historial.
   const datos = new URLSearchParams(location.hash.slice(1));
-  // Si Supabase aún no permite pankra://** como vuelta, el correo de «Olvidé mi contraseña» cae aquí: se pasa a la app.
+  // Si Supabase aún no permite rolar://** como vuelta, el correo de «Olvidé mi contraseña» cae aquí: se pasa a la app.
   if (datos.get('type') === 'recovery' && !datos.get('error')) {
-    document.getElementById('titulo').textContent = 'Abre Pankra';
-    document.getElementById('texto').textContent = 'Si no se abrió sola, abre este enlace en el teléfono donde tienes Pankra.';
-    location.replace('pankra://nueva-clave' + location.hash);
+    document.getElementById('titulo').textContent = 'Abre Rolar';
+    document.getElementById('texto').textContent = 'Si no se abrió sola, abre este enlace en el teléfono donde tienes Rolar.';
+    location.replace('rolar://nueva-clave' + location.hash);
   }
   if (location.hash) history.replaceState(null, '', location.pathname);
   if (datos.get('error')) {

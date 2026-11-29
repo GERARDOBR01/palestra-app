@@ -1,4 +1,4 @@
-import type { GymLog } from '@pankra/catalog';
+import type { GymLog } from '@rolar/catalog';
 import { describe, expect, it } from 'vitest';
 
 import { nudge, setUnit, stepFor } from './confirm';

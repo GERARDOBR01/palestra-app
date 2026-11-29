@@ -1,6 +1,6 @@
 // «Tu año»: tus números del año, mes por mes, tu ejercicio favorito y tus récords (core/stats.ts). Se abre al tocar
 // tus números en Tú. Como las estadísticas de Hevy, pero sin comparar con nadie y en palabras antes que en tablas.
-import { exerciseName, kgLabel, localDate, yearStats, type YearStats } from '@pankra/core';
+import { exerciseName, kgLabel, localDate, yearStats, type YearStats } from '@rolar/core';
 import { Stack } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';

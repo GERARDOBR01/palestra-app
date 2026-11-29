@@ -1,8 +1,8 @@
 // «Hecho»: lo que se celebra al guardar un entreno o una clase de jiu jitsu (decisión 0022). El número de tu entreno (o
 // de tu clase), tus récords de hoy, las insignias que ganaste, tu racha de semanas y, en el tapete, lo de la próxima. Todo sale de tu historial (momentFor en core): la sesión recién
 // guardada todavía está en el buzón, y withPending la pone encima de lo último que se leyó de la nube.
-// Como habla Pankra: sin admiración ni emojis. Con «reducir movimiento», el disco aparece sin moverse.
-import { activityTitle, capitalize, exerciseName, localDate, momentFor, parseBjjNote, sessionFocus, WEEK_DAYS } from '@pankra/core';
+// Como habla Rolar: sin admiración ni emojis. Con «reducir movimiento», el disco aparece sin moverse.
+import { activityTitle, capitalize, exerciseName, localDate, momentFor, parseBjjNote, sessionFocus, WEEK_DAYS } from '@rolar/core';
 import * as Haptics from 'expo-haptics';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo } from 'react';

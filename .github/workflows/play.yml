@@ -1,8 +1,8 @@
 # El paquete para Google Play (decisión 0019): el AAB firmado con la llave de subida, listo para Play Console.
-# Corre a mano (Actions > «Paquete para Google Play» > Run workflow) y queda como artefacto «pankra-play» 30 días.
+# Corre a mano (Actions > «Paquete para Google Play» > Run workflow) y queda como artefacto «rolar-play» 30 días.
 # Necesita cuatro secretos de Actions (Settings > Secrets and variables > Actions > Secrets):
-#   PANKRA_UPLOAD_KEYSTORE_BASE64 (el .jks en base64), PANKRA_UPLOAD_STORE_PASSWORD, PANKRA_UPLOAD_KEY_ALIAS y
-#   PANKRA_UPLOAD_KEY_PASSWORD. La llave vive fuera del repo (Documents\Palestra-Play) y nunca se sube.
+#   ROLAR_UPLOAD_KEYSTORE_BASE64 (el .jks en base64), ROLAR_UPLOAD_STORE_PASSWORD, ROLAR_UPLOAD_KEY_ALIAS y
+#   ROLAR_UPLOAD_KEY_PASSWORD. La llave vive fuera del repo (Documents\Palestra-Play) y nunca se sube.
 # El APK de pruebas (apk.yml) sigue firmado con la llave de depuración: no se instala encima del de Play.
 name: Paquete para Google Play
 
@@ -39,10 +39,10 @@ jobs:
           echo "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$key" >> "$GITHUB_ENV"
       - name: Que estén los secretos de la llave
         env:
-          KEYSTORE: ${{ secrets.PANKRA_UPLOAD_KEYSTORE_BASE64 }}
-          STORE_PASSWORD: ${{ secrets.PANKRA_UPLOAD_STORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.PANKRA_UPLOAD_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.PANKRA_UPLOAD_KEY_PASSWORD }}
+          KEYSTORE: ${{ secrets.ROLAR_UPLOAD_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ROLAR_UPLOAD_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ROLAR_UPLOAD_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ROLAR_UPLOAD_KEY_PASSWORD }}
         run: |
           for v in KEYSTORE STORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
             [ -n "${!v}" ] || { echo "::error::Falta el secreto de la llave de subida ($v)."; exit 1; }
@@ -70,17 +70,17 @@ jobs:
         working-directory: apps/mobile/android
       - name: Llave de subida
         env:
-          KEYSTORE: ${{ secrets.PANKRA_UPLOAD_KEYSTORE_BASE64 }}
+          KEYSTORE: ${{ secrets.ROLAR_UPLOAD_KEYSTORE_BASE64 }}
         run: echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/upload-key.jks"
       # Solo ARM (los teléfonos: arm64 y los viejos de 32 bits); Play entrega a cada uno la suya. x86 es de emuladores y
       # Chromebooks. Con las cuatro a la vez, la máquina gratis de un repo privado se quedó sin memoria y cortó la compilación.
       - name: Compilar el AAB firmado
         working-directory: apps/mobile/android
         env:
-          PANKRA_UPLOAD_STORE_FILE: ${{ runner.temp }}/upload-key.jks
-          PANKRA_UPLOAD_STORE_PASSWORD: ${{ secrets.PANKRA_UPLOAD_STORE_PASSWORD }}
-          PANKRA_UPLOAD_KEY_ALIAS: ${{ secrets.PANKRA_UPLOAD_KEY_ALIAS }}
-          PANKRA_UPLOAD_KEY_PASSWORD: ${{ secrets.PANKRA_UPLOAD_KEY_PASSWORD }}
+          ROLAR_UPLOAD_STORE_FILE: ${{ runner.temp }}/upload-key.jks
+          ROLAR_UPLOAD_STORE_PASSWORD: ${{ secrets.ROLAR_UPLOAD_STORE_PASSWORD }}
+          ROLAR_UPLOAD_KEY_ALIAS: ${{ secrets.ROLAR_UPLOAD_KEY_ALIAS }}
+          ROLAR_UPLOAD_KEY_PASSWORD: ${{ secrets.ROLAR_UPLOAD_KEY_PASSWORD }}
         run: ./gradlew bundleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a --max-workers=2
       - name: Revisar la firma y los permisos
         run: |
@@ -91,6 +91,6 @@ jobs:
         if: always()
       - uses: actions/upload-artifact@v4
         with:
-          name: pankra-play
+          name: rolar-play
           path: apps/mobile/android/app/build/outputs/bundle/release/app-release.aab
           retention-days: 30

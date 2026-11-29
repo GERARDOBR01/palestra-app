@@ -1,5 +1,5 @@
 {
-  "name": "@pankra/core",
+  "name": "@rolar/core",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -10,7 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@pankra/catalog": "*"
+    "@rolar/catalog": "*"
   },
   "devDependencies": {
     "typescript": "^6.0.3",

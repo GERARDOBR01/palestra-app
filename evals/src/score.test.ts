@@ -1,4 +1,4 @@
-import { GymLog } from '@pankra/catalog';
+import { GymLog } from '@rolar/catalog';
 import { describe, expect, it } from 'vitest';
 
 import { extraQuestions, outcome, scoreCase, summarize, summarizeOutcomes } from './score';

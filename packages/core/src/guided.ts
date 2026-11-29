@@ -1,7 +1,7 @@
 // El entreno que se va marcando en el gym (rutina guiada) o que se escribe a mano. Es un borrador: vive en el teléfono
 // hasta que se guarda, y solo entonces se vuelve un registro (GymLog) que se manda por el buzón de salida.
 // Funciones puras: reciben un borrador y devuelven otro, nunca lo modifican.
-import type { GymLog, GymSet } from '@pankra/catalog';
+import type { GymLog, GymSet } from '@rolar/catalog';
 
 import type { Focus } from './body';
 import {

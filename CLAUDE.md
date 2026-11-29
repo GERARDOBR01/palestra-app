@@ -1,4 +1,4 @@
-# Pankra (antes Palestra): reglas del proyecto
+# Rolar (antes Palestra): reglas del proyecto
 
 Proyecto personal de GERARDOBR01. Se trabaja desde la PC (Windows) y desde el celular (sesiones en la nube).
 Habla en español con el usuario.

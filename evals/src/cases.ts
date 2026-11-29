@@ -1,4 +1,4 @@
-import { GymLog } from '@pankra/catalog';
+import { GymLog } from '@rolar/catalog';
 import { z } from 'zod';
 
 import gymCasesData from '../gym/cases.json';
