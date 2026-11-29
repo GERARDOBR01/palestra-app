@@ -1,6 +1,6 @@
 // El cuerpo como lo dice la app: grupos musculares, articulaciones y los tres días de gym (empuje, jalón y pierna).
 // Lo que sabe de cada ejercicio sale del catálogo (packages/catalog); aquí solo se nombra y se agrupa.
-import { EXERCISES, type BodyRegion, type Exercise, type Joint, type Muscle } from '@palestra/catalog';
+import { EXERCISES, type BodyRegion, type Exercise, type Joint, type Muscle } from '@pankra/catalog';
 
 const BY_ID = new Map(EXERCISES.map((e) => [e.id, e]));
 

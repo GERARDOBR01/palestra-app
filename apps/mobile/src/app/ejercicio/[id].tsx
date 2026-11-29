@@ -11,7 +11,7 @@ import {
   summarizeSets,
   trendOf,
   type GymActivity,
-} from '@palestra/core';
+} from '@pankra/core';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo } from 'react';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';

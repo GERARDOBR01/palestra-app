@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
-const NOMBRE = process.argv[2] || 'Palestra';
+const NOMBRE = process.argv[2] || 'Pankra';
 const USUARIO = process.argv[3] || `${NOMBRE.toLowerCase()}.app`;
 const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const FUENTES = process.env.FUENTES || path.resolve(AQUI, '../../node_modules/@expo-google-fonts/inter');

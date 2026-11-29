@@ -2,7 +2,7 @@
 // Con la confirmación de correo de Supabase activa, crear la cuenta manda un enlace: al abrirlo la cuenta queda
 // confirmada (la página dice «Tu cuenta quedó confirmada») y ya se puede entrar aquí. Si no llegó, se manda otra vez.
 // Para que el correo llegue a cualquiera hace falta un SMTP propio en Supabase (decisión 0019).
-import { needsConfirmation } from '@palestra/core';
+import { needsConfirmation } from '@pankra/core';
 import * as Linking from 'expo-linking';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, Text, useWindowDimensions, View } from 'react-native';
@@ -22,7 +22,7 @@ export default function Entrar() {
   const { scheme } = useTheme();
   const win = useWindowDimensions();
   const tone = toneOf(1, scheme);
-  // Primero qué es Palestra; el correo, cuando ya sabes si vas a crear cuenta o a entrar.
+  // Primero qué es Pankra; el correo, cuando ya sabes si vas a crear cuenta o a entrar.
   const [mode, setMode] = useState<Mode | null>(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -76,7 +76,7 @@ export default function Entrar() {
     );
   }
 
-  // El correo trae a la app (nueva-clave.tsx). Supabase debe permitir palestra://** como dirección de vuelta.
+  // El correo trae a la app (nueva-clave.tsx). Supabase debe permitir pankra://** como dirección de vuelta.
   async function forgot() {
     if (!email.includes('@')) return setMessage({ text: 'Escribe tu correo arriba y vuelve a tocar aquí.', error: true });
     setBusy(true);
@@ -159,7 +159,7 @@ export default function Entrar() {
             }}
           />
           {mode === 'entrar' && supabaseConfigured && <Button variant="ghost" label="Olvidé mi contraseña" onPress={forgot} disabled={busy} />}
-          <Muted style={styles.footnote}>En la antigua Grecia, la palestra era la escuela de lucha: el lugar al que se iba cada día a practicar.</Muted>
+          <Muted style={styles.footnote}>Pankra viene del pancracio: la lucha total de la antigua Grecia, con golpes y agarres. Lo más parecido al MMA.</Muted>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

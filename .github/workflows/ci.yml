@@ -17,7 +17,7 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
-      - run: npm run lint -w @palestra/mobile
+      - run: npm run lint -w @pankra/mobile
       # Edge Functions: el bundle del parser se arma y Deno revisa los tipos, como al desplegar.
       - run: npm run fn:build
       - uses: denoland/setup-deno@v2

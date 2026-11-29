@@ -1,7 +1,7 @@
 // Tú: tu cinta, tu contexto (qué te duele, tu jiu jitsu), cómo prefieres entrenar y tu cuenta. Como los Ajustes del
 // teléfono: cada cosa es una fila con cómo está, y al tocarla se cambia. Lo de entrenar se guarda en el teléfono
 // (lib/prefs.ts); los dolores y el próximo jiu jitsu van por el buzón, como siempre.
-import { BAR, BELT_NAME, BELTS, BJJ_KIND_NAME, capitalize, exerciseName, futureDay, JOINT, localDate, PAIN_LEVEL_NAME, PLATES, profileStats, tournamentChoices } from '@palestra/core';
+import { BAR, BELT_NAME, BELTS, BJJ_KIND_NAME, capitalize, exerciseName, futureDay, JOINT, localDate, PAIN_LEVEL_NAME, PLATES, profileStats, tournamentChoices } from '@pankra/core';
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';

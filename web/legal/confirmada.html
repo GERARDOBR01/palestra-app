@@ -18,6 +18,12 @@
   // El enlace del correo de Supabase llega aquí con la sesión (o el error) después de «#». La sesión no se usa: se
   // entra en la app. Se borra de la barra para que no quede en el historial.
   const datos = new URLSearchParams(location.hash.slice(1));
+  // Si Supabase aún no permite pankra://** como vuelta, el correo de «Olvidé mi contraseña» cae aquí: se pasa a la app.
+  if (datos.get('type') === 'recovery' && !datos.get('error')) {
+    document.getElementById('titulo').textContent = 'Abre Pankra';
+    document.getElementById('texto').textContent = 'Si no se abrió sola, abre este enlace en el teléfono donde tienes Pankra.';
+    location.replace('pankra://nueva-clave' + location.hash);
+  }
   if (location.hash) history.replaceState(null, '', location.pathname);
   if (datos.get('error')) {
     document.getElementById('titulo').textContent = 'El enlace ya no sirve';

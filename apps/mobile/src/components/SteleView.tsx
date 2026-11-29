@@ -1,6 +1,6 @@
 // La estela del año: doce filas de piedra (los meses), un punto por día. Lleno el gym, claro el jiu jitsu, y
 // los dos el mismo día, lleno con borde. Sin números: se lee de un vistazo.
-import type { Stele, SteleDay } from '@palestra/core';
+import type { Stele, SteleDay } from '@pankra/core';
 import { Text, View } from 'react-native';
 
 import { font, makeStyles, space } from '@/theme';

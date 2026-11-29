@@ -1,9 +1,9 @@
-// La bienvenida (decisión 0017): qué es Palestra en una pantalla, siete preguntas que cambian algo de verdad y, al final,
+// La bienvenida (decisión 0017): qué es Pankra en una pantalla, siete preguntas que cambian algo de verdad y, al final,
 // «Tu plan»: tu semana, qué toca cada día y por qué. Un minuto. Todo se puede saltar y se cambia después en Tú.
 // Se guarda en el teléfono (lib/prefs.ts), salvo los dolores, que van por el buzón como siempre.
 // Sale una vez, la primera vez que abres Hoy.
-import type { Joint } from '@palestra/catalog';
-import { capitalize, JOINT, localDate, planSummary } from '@palestra/core';
+import type { Joint } from '@pankra/catalog';
+import { capitalize, JOINT, localDate, planSummary } from '@pankra/core';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { ScrollView, Text, useWindowDimensions, View } from 'react-native';

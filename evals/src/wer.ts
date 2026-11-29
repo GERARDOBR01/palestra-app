@@ -1,4 +1,4 @@
-import { normalizeTerm } from '@palestra/catalog';
+import { normalizeTerm } from '@pankra/catalog';
 
 // "cuatro" y "4" son lo mismo para el registro: no se cuentan como error de transcripción.
 const NUMBER_WORDS: Record<string, string> = {

@@ -1,7 +1,7 @@
 // La rutina de tu entrenador (decisión 0018): la pegas como te la mandó (un mensaje, una nota) y se lee sin IA, con
 // reglas (core/routine-text.ts). Ves lo que entendió antes de guardar; lo que no reconoció lo eliges tú o lo quitas.
 // Se guarda como rutinas tuyas, en tu plan, en el orden del texto.
-import { exerciseName, readRoutineText, summarizeSets, type ReadRoutine, type Template } from '@palestra/core';
+import { exerciseName, readRoutineText, summarizeSets, type ReadRoutine, type Template } from '@pankra/core';
 import { randomUUID } from 'expo-crypto';
 import { router } from 'expo-router';
 import { useState } from 'react';

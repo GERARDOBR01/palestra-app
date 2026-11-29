@@ -1,6 +1,6 @@
 // La barra que flota: Hoy, Diario y Tú, y «+» para anotar lo que no salió de la hoja. Si hay un entreno empezado, queda
 // arriba de la barra con «Seguir», en cualquier pestaña (decisión 0015).
-import { exerciseList, FOCUS, progressOf, type Draft } from '@palestra/core';
+import { exerciseList, FOCUS, progressOf, type Draft } from '@pankra/core';
 import { router } from 'expo-router';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { createContext, useContext, useEffect, useRef, useState, type ComponentRef } from 'react';

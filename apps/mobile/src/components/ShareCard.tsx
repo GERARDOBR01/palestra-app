@@ -1,5 +1,5 @@
 // La tarjeta de una sesión para compartir: la marca y qué hiciste. Sin ranking ni comparaciones.
-import { capitalize, sessionCard, type Activity } from '@palestra/core';
+import { capitalize, sessionCard, type Activity } from '@pankra/core';
 import { useRef, useState, type ComponentRef } from 'react';
 import { Text, View } from 'react-native';
 

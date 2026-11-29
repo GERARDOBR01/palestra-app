@@ -3,7 +3,7 @@
 // Cómo llegas y «Me duele», a un toque: lo que duele sale de la rutina al momento (decisión 0017). Si hoy es distinto,
 // el entrenador. El detalle de los dolores y el próximo jiu jitsu viven en Tú.
 // Las reglas deciden (packages/core): aquí solo se pintan. Funciona sin señal con lo último guardado y lo del buzón.
-import type { Joint } from '@palestra/catalog';
+import type { Joint } from '@pankra/catalog';
 import {
   activityTitle,
   addDays,
@@ -37,7 +37,7 @@ import {
   type DayStamp as Day,
   type Draft,
   type Energy,
-} from '@palestra/core';
+} from '@pankra/core';
 import { randomUUID } from 'expo-crypto';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
@@ -438,7 +438,7 @@ function Today({
               onPress={() => setAsking(true)}
               style={styles.pill}
             />
-            {/* Me duele: un toque y lo que carga esa zona sale de la rutina. Lo que define a Palestra. */}
+            {/* Me duele: un toque y lo que carga esa zona sale de la rutina. Lo que define a Pankra. */}
             <Button
               variant="secondary"
               icon="hurt"

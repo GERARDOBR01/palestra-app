@@ -1,6 +1,6 @@
 // El tipo de una serie, como se elige en el entreno: normal, calentamiento, al fallo o descendente.
 // En el registro vive en dos campos (`set_type` y `to_failure`); aquí se leen y se escriben juntos.
-import type { GymSet } from '@palestra/catalog';
+import type { GymSet } from '@pankra/catalog';
 
 export type SetKind = 'normal' | 'warmup' | 'failure' | 'drop';
 

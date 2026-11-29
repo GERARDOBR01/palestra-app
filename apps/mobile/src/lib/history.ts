@@ -1,6 +1,6 @@
 // Lo que ya se guardó en la nube: sesiones de gym y jiu jitsu, lo que falta revisar y tu contexto de hoy.
 // Lo comparten Hoy y Diario. Cómo se vuelve cada fila lo que usan las pantallas está en rows.ts.
-import { addDays, localDate, type Energy } from '@palestra/core';
+import { addDays, localDate, type Energy } from '@pankra/core';
 
 import { supabase, timeoutSignal } from './supabase';
 import type { BjjRow, DayData, HistoryData, PainRow, PendingParse, SessionRow } from './rows';

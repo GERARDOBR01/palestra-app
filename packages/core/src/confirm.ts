@@ -1,6 +1,6 @@
 // Lo que necesita la pantalla Confirmar: qué preguntar, cómo editar el registro y qué se guarda al confirmar.
 // Funciones puras: reciben un registro y devuelven otro nuevo, nunca lo modifican.
-import { EXERCISES, GymLog, normalizeTerm, type GymExerciseEntry, type GymSet } from '@palestra/catalog';
+import { EXERCISES, GymLog, normalizeTerm, type GymExerciseEntry, type GymSet } from '@pankra/catalog';
 
 import { ownExercise } from './own';
 import { loadLabel } from './weight';

@@ -1,4 +1,4 @@
-// Lo que mide tu reloj o tu teléfono (Health Connect): tu sueño de anoche y tu pulso en reposo. Palestra es el cerebro:
+// Lo que mide tu reloj o tu teléfono (Health Connect): tu sueño de anoche y tu pulso en reposo. Pankra es el cerebro:
 // con eso llena «Cómo llegas» sola, si tú no lo dijiste. Lo que tú digas siempre manda (recommend usa tu respuesta).
 // Las reglas, sencillas y prudentes:
 // - Dormir menos de 6 horas baja el rendimiento y sube el riesgo de lesión: día suave.

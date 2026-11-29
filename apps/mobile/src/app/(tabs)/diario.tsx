@@ -44,7 +44,7 @@ import {
   type WeekStreak,
   type Zone,
   type ZoneState,
-} from '@palestra/core';
+} from '@pankra/core';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, Text, View } from 'react-native';

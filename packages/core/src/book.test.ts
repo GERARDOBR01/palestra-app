@@ -1,4 +1,4 @@
-import { EXERCISES } from '@palestra/catalog';
+import { EXERCISES } from '@pankra/catalog';
 import { describe, expect, it } from 'vitest';
 
 import { browseExercises, exerciseSheet, exercisesByMuscle, principle, volumeState, weeklyVolume, WEEKLY_SETS } from './book';

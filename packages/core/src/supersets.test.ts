@@ -1,4 +1,4 @@
-import type { GymLog } from '@palestra/catalog';
+import type { GymLog } from '@pankra/catalog';
 import { describe, expect, it } from 'vitest';
 
 import { draftFromSession, draftRemoveExercise, draftToLog, draftToggleSuperset, toggleDone, type Draft } from './guided';

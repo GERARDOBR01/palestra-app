@@ -1,5 +1,5 @@
 // Tus preferencias: se guardan en el teléfono, por cuenta. No hace falta la nube para algo que solo cambia cómo se ve.
-import { fitFor, styleFor, type Belt, type BjjSchedule, type Experience, type Fit, type Gear, type Place, type TrainingGoal, type TrainingStyle } from '@palestra/core';
+import { fitFor, styleFor, type Belt, type BjjSchedule, type Experience, type Fit, type Gear, type Place, type TrainingGoal, type TrainingStyle } from '@pankra/core';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState, useSyncExternalStore } from 'react';
 

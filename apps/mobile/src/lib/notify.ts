@@ -1,4 +1,4 @@
-// Las notificaciones locales de Palestra: todas se programan en el teléfono, sin servidor y sin costo.
+// Las notificaciones locales de Pankra: todas se programan en el teléfono, sin servidor y sin costo.
 // - «descanso»: el aviso de que terminó el descanso (con la pantalla apagada).
 // - «entreno»: la notificación fija con la serie que sigue, para verla con el teléfono bloqueado.
 // - «carta»: el aviso del domingo de que hay carta nueva (se apaga en Tú).

@@ -1,6 +1,6 @@
 // El entreno en curso, guardado en el teléfono con cada cambio: si la app se cierra en el gym, no se pierde nada.
 // Uno a la vez por cuenta. Se borra al guardarlo (pasa al buzón de salida) o al descartarlo.
-import type { Draft } from '@palestra/core';
+import type { Draft } from '@pankra/core';
 
 import { clearCache, readCache, writeCache } from './cache';
 

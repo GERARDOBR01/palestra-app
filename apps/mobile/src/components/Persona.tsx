@@ -3,7 +3,7 @@
 // - Emblema: la figura en blanco sobre el disco con el color de qué tan cerca está el tapete.
 // Las poses son datos (figures/pictos.ts): trazos con puntas redondas que no intentan ser humanos. Se pintan en la misma
 // caja de 390 × 332 que los dibujos de antes, así nada se movió en las pantallas.
-import type { Belt } from '@palestra/core';
+import type { Belt } from '@pankra/core';
 import { memo, useId, type ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Circle, ClipPath, Defs, G, Line, LinearGradient, Pattern, RadialGradient, Rect, Stop } from 'react-native-svg';

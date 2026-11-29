@@ -29,7 +29,7 @@ expo-env.d.ts
 supabase/.temp/
 supabase/.branches/
 # bundle del parser para las Edge Functions: se genera con `npm run fn:build`
-supabase/functions/_shared/palestra.js
+supabase/functions/_shared/pankra.js
 
 # resultados del banco de pruebas: se regeneran; las conclusiones van en docs/
 evals/results/

@@ -1,4 +1,4 @@
-import { groundLog } from '@palestra/parser';
+import { groundLog } from '@pankra/parser';
 import { describe, expect, it } from 'vitest';
 
 import { GYM_CASES } from './cases';

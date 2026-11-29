@@ -1,5 +1,5 @@
 {
-  "name": "@palestra/evals",
+  "name": "@pankra/evals",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -15,8 +15,8 @@
     "lab:pull": "tsx src/lab-pull.ts"
   },
   "dependencies": {
-    "@palestra/catalog": "*",
-    "@palestra/parser": "*",
+    "@pankra/catalog": "*",
+    "@pankra/parser": "*",
     "zod": "^4.6.7"
   },
   "devDependencies": {

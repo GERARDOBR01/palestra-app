@@ -1,8 +1,8 @@
-// Qué te duele: cada articulación con su nivel. Un dolor queda abierto hasta que lo quitas, así Palestra sabe desde
+// Qué te duele: cada articulación con su nivel. Un dolor queda abierto hasta que lo quitas, así Pankra sabe desde
 // cuándo dura. «Duele» y «Fuerte» apartan de la rutina lo que carga esa articulación; una molestia no.
 // Cada cambio va al buzón de salida al momento: no hay botón de guardar.
-import type { Joint } from '@palestra/catalog';
-import { capitalize, JOINT, localDate, PAIN_LEVEL_NAME, type PainLevel } from '@palestra/core';
+import type { Joint } from '@pankra/catalog';
+import { capitalize, JOINT, localDate, PAIN_LEVEL_NAME, type PainLevel } from '@pankra/core';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView } from 'react-native';

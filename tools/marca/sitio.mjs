@@ -17,6 +17,8 @@ fs.mkdirSync(path.join(OUT, 'img'), { recursive: true });
 for (const f of ['hoy.jpg', 'me-duele.jpg', 'hoja.jpg', 'hecho.jpg']) fs.copyFileSync(path.join(CAPTURAS, f), path.join(OUT, 'img', f));
 fs.copyFileSync(path.join(AQUI, 'pantalla.jpg'), path.join(OUT, 'img', 'pantalla.jpg'));
 fs.writeFileSync(path.join(OUT, 'favicon.svg'), disco('bjj'));
+// Las páginas legales (privacidad, borrar cuenta, cuenta confirmada) salen de web/legal: la app y Supabase enlazan a /legal/.
+fs.cpSync(path.resolve(AQUI, '../../web/legal'), path.join(OUT, 'legal'), { recursive: true });
 
 const probar = `mailto:${CORREO}?subject=${encodeURIComponent('Avísame cuando salga Pankra')}&body=${encodeURIComponent('Avísame cuando salga. Entreno: jiu jitsu / MMA / los dos\n')}`;
 
@@ -192,7 +194,7 @@ footer a{text-decoration:none;color:rgba(255,255,255,.75)}
 <footer>
   <div class="fila">
     <span>© 2026 Gerardo Barrera. Pankra no diagnostica: si algo duele fuerte o dura más de una semana, que lo vea un profesional.</span>
-    <span><a href="https://gerardobr01.github.io/palestra-legal/">Privacidad</a> · <a href="https://github.com/GERARDOBR01/palestra-app">Código</a> · <a href="mailto:${CORREO}">Contacto</a></span>
+    <span><a href="https://gerardobr01.github.io/pankra/legal/">Privacidad</a> · <a href="https://github.com/GERARDOBR01/pankra-app">Código</a> · <a href="mailto:${CORREO}">Contacto</a></span>
   </div>
 </footer>
 </div>

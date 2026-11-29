@@ -59,8 +59,8 @@ Las decisiones y sus razones: [`docs/decisions/`](docs/decisions/).
 Solo hace falta Node 20 o más y Git.
 
 ```bash
-git clone https://github.com/GERARDOBR01/palestra-app.git
-cd palestra-app
+git clone https://github.com/GERARDOBR01/pankra-app.git
+cd pankra-app
 npm install
 npm run typecheck
 npm test

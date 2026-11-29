@@ -11,6 +11,19 @@ Lo que cambia es dónde se mide: con tus registros de todos los días en la app,
 
 Punto de partida, con tu voz: el oído acierta 92% de las palabras; el cerebro solo, 78% perfecto y 9% roto. Los números están en [`docs/research/voz.md`](docs/research/voz.md#línea-base-con-tu-voz-2026-11-11). Son de antes de `gym-3`.
 
+## 28 de noviembre, noche: todo se llama Pankra ([decisión 0027](docs/decisions/0027-todo-se-llama-pankra.md))
+
+- Repo `GERARDOBR01/pankra-app`, paquete `com.gerardobr01.pankra`, esquema `pankra://`, páginas legales en
+  `https://gerardobr01.github.io/pankra/legal/`.
+- **Tu parte:**
+  - En el teléfono: quita la app vieja (Palestra) e instala `pankra.apk`. Lo de la nube sigue; vuelves a entrar.
+  - Supabase > Authentication > URL Configuration: Site URL `https://gerardobr01.github.io/pankra/legal/confirmada.html`;
+    en Redirect URLs agrega `pankra://**` y `https://gerardobr01.github.io/pankra/**`.
+  - Supabase > Authentication > Emails: el remitente y las dos plantillas dicen Palestra; cámbialos a Pankra.
+  - Para el AAB de Play: `bash subir-secretos.sh` en `Documents\Palestra-Play` (ya apunta a `pankra-app`).
+- **Minutos de Actions:** el repo es público, así que CI, el APK y el emulador no gastan minutos. Lo que se acabó es la
+  cuota de los repos privados (el respaldo `Palestra`).
+
 ## Lo del 27 y 28 de noviembre: lista para usarse
 
 Todo pasó por el recorrido completo en el emulador antes de entrar a main.
@@ -121,7 +134,7 @@ Que no se rompa, que sepa qué entrenar hoy y que dé gusto abrirla. Las razones
    `https://ckzbjztpmnjmesvkdhry.supabase.co`. Mientras, el APK usa ese valor conocido y avisa en la compilación.
 2. ✅ **Secreto para la nube:** `SUPABASE_ACCESS_TOKEN` (con permisos de escritura) ya está. Actions > Nube > Run workflow
    aplica las migraciones y despliega el entrenador; la voz, marcando «voz».
-3. **Supabase > Authentication > URL Configuration:** agregar `palestra://**` a Redirect URLs.
+3. **Supabase > Authentication > URL Configuration:** agregar `pankra://**` a Redirect URLs.
 4. **Probar en el teléfono el diseño nuevo (decisión 0015) y lo de la 0014:** claro y oscuro,
    deslizar las opciones de Hoy, el menú al tocar un ejercicio de la hoja, «+» para anotar, Diario > Tu cuerpo, Tú > Tu cinta,
    «Hoy es distinto», y en guiado «El descanso arranca: Cuando lo pida».
@@ -281,7 +294,7 @@ Mientras tanto, cada corrección ya mejora la app sola: se guarda como alias per
 - **Edge Function `parse-recording`** (`supabase/functions/parse-recording/`):
   - Recibe el `recording_id`, baja el audio, transcribe con la pista y tus alias, interpreta con respaldo, ancla y guarda una fila en `parses`.
   - La lógica está en `packages/parser/src/pipeline.ts` (`processRecording`) y `edge.ts`, con tests. Es el mismo camino del Lab.
-  - **Deno y el parser:** se resolvió con un bundle de esbuild (`npm run fn:build` → `supabase/functions/_shared/palestra.js`, no va al repo). El parser usa imports sin extensión, nombres de paquete y JSON, que Deno no resuelve solo.
+  - **Deno y el parser:** se resolvió con un bundle de esbuild (`npm run fn:build` → `supabase/functions/_shared/pankra.js`, no va al repo). El parser usa imports sin extensión, nombres de paquete y JSON, que Deno no resuelve solo.
   - **Proveedores** en `providers.ts`: Whisper turbo y GPT-OSS 120B por la API REST de Workers AI; Gemini como oído y cerebro de respaldo si está su clave.
   - El oído también tiene respaldo: si se acaba la cuota de Workers AI, sin oído no habría registro.
   - Probada en Deno con Supabase simulado y Cloudflare real. Ese día la cuota estaba agotada: guardó la fila con el motivo, como debe.
@@ -340,7 +353,7 @@ npm run mobile                                     # Expo: escanea el QR con Exp
 
 - **Redesplegar la voz con el catálogo 3** (`npm run fn:deploy`, desde la PC): antes, `npm run eval:text` para ver que los 57 ejercicios
   nuevos en el prompt no empeoran ni gastan de más. Hasta entonces la voz no los conoce: se eligen al revisar.
-- **«Olvidé mi contraseña»:** en Supabase > Authentication > URL Configuration, agregar `palestra://**` a Redirect URLs.
+- **«Olvidé mi contraseña»:** en Supabase > Authentication > URL Configuration, agregar `pankra://**` a Redirect URLs.
 - **Una llave de firma propia** si algún día va a una tienda (hoy se firma con la de depuración de la plantilla).
 - **EAS (opcional):** el token del entorno es de un robot de `gerardobrs-team` y el proyecto es de `gerardobr`. Ya no hace falta para el APK.
 - **Tus referencias visuales:** cuando las tengas, se ajustan paleta y tipografía en `theme.ts` (ver «Pendiente» en `docs/ESENCIA.md`).

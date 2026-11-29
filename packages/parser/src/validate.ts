@@ -1,4 +1,4 @@
-import { GymLog, isExerciseId } from '@palestra/catalog';
+import { GymLog, isExerciseId } from '@pankra/catalog';
 
 export type ValidationResult =
   | {

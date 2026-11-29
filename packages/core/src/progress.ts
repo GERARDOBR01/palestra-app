@@ -1,6 +1,6 @@
 // La línea de cierre después de guardar: «Tercera sesión de la semana. Press banca: 5 kg más que la última vez.»
 // Una línea, no un reporte (docs/ESENCIA.md). Solo dice lo que mejoró; si nada mejoró, no dice nada de eso.
-import type { GymSet } from '@palestra/catalog';
+import type { GymSet } from '@pankra/catalog';
 
 import { exerciseName } from './confirm';
 import { sameWeek } from './dates';

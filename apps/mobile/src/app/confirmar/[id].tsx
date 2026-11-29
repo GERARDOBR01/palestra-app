@@ -1,7 +1,7 @@
 // Revisar: la sesión como bitácora. Arriba solo lo que hay que contestar; cada línea se toca para corregirla;
 // lo que se oyó queda plegado, con el audio original. Nada se guarda sin «Guardar» (docs/ESENCIA.md).
 // Si la voz no dio un registro, se captura a mano desde aquí. Volver a guardar un registro viejo lo reemplaza.
-import type { GymLog, GymSet } from '@palestra/catalog';
+import type { GymLog, GymSet } from '@pankra/catalog';
 import {
   addExercise,
   addSet,
@@ -23,7 +23,7 @@ import {
   updateSet,
   type LearnedAlias,
   type Question,
-} from '@palestra/core';
+} from '@pankra/core';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';

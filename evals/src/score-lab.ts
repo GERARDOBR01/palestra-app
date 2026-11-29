@@ -1,8 +1,8 @@
 // Tabla de resultados del laboratorio de oído local (evals/lab-stt).
-// Uso: npm run lab:score -w @palestra/evals -- results/lab-fleurs-<stamp>.json [--errors 5]
+// Uso: npm run lab:score -w @pankra/evals -- results/lab-fleurs-<stamp>.json [--errors 5]
 import { readFileSync } from 'node:fs';
 
-import { gymVocabulary } from '@palestra/parser';
+import { gymVocabulary } from '@pankra/parser';
 
 import { summarizeLab, type LabRow } from './lab';
 import { wer } from './wer';
