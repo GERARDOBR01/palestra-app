@@ -28,6 +28,7 @@ export * from './stats';
 export * from './body-signals';
 export * from './lockscreen';
 export * from './bjjlog';
+export * from './season';
 export * from './weight';
 export * from './sheet';
 export * from './profile';
