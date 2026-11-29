@@ -1,10 +1,14 @@
-// Tus preferencias: se guardan en el teléfono, por cuenta. No hace falta la nube para algo que solo cambia cómo se ve.
+// Tus preferencias: se guardan en el teléfono, por cuenta, y lo de cómo entrenas también en tu cuenta (prefs-cloud.ts),
+// para que al reinstalar o cambiar de teléfono no tengas que contestar la bienvenida otra vez.
 import { fitFor, styleFor, type Belt, type BjjSchedule, type Experience, type Fit, type Gear, type Place, type TrainingGoal, type TrainingStyle } from '@pankra/core';
+import type { User } from '@supabase/supabase-js';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState, useSyncExternalStore } from 'react';
 
 import { readCache, subscribe, writeCache } from './cache';
+import { cloudPart, readCloudCopy, sameCloudPrefs, syncAction, withCloud } from './prefs-cloud';
 import { useSession } from './session';
+import { supabase } from './supabase';
 
 export interface Prefs {
   /**
@@ -101,6 +105,30 @@ export function routineProfile(p: Prefs): { style?: TrainingStyle; goal?: Traini
 
 export type Art = 'atardecer' | 'emblema';
 
+let pushTimer: ReturnType<typeof setTimeout> | undefined;
+
+/**
+ * Sube cómo entrenas a tu cuenta, con la hora del cambio. Espera un momento para juntar varios cambios seguidos, y nunca
+ * corre dentro del aviso de la sesión (Supabase se traba si se le llama desde ahí). Sin señal no pasa nada: al abrir la
+ * app otra vez, `syncPrefs` ve que la cuenta se quedó atrás y lo vuelve a subir.
+ */
+function pushPrefs(p: Partial<Prefs>, at: number, wait = 1500) {
+  clearTimeout(pushTimer);
+  pushTimer = setTimeout(() => {
+    supabase.auth.updateUser({ data: { prefs: { prefs: cloudPart(p), at } } }).catch(() => {});
+  }, wait);
+}
+
+/** Al abrir la sesión: trae de tu cuenta lo de cómo entrenas (si reinstalaste) o sube lo que no alcanzó a subir. */
+export function syncPrefs(user: User | null | undefined) {
+  if (!user) return;
+  const local = readCache<Partial<Prefs>>(key(user.id));
+  const cloud = readCloudCopy(user.user_metadata);
+  const action = syncAction(local, cloud);
+  if (action === 'pull' && cloud) writeCache(key(user.id), withCloud(local?.value, cloud.prefs));
+  if (action === 'push' && local) pushPrefs(local.value, local.savedAt, 0);
+}
+
 export const readPrefs = (userId: string | undefined): Prefs =>
   userId ? { ...DEFAULT_PREFS, ...(readCache<Partial<Prefs>>(key(userId))?.value ?? {}) } : DEFAULT_PREFS;
 
@@ -115,9 +143,12 @@ export function usePrefs(): [Prefs, (patch: Partial<Prefs>) => void] {
       if (!userId) return;
       // Sobre lo guardado, no sobre lo que leyó esta pantalla: otra pudo cambiar algo mientras tanto.
       // Se escribe aquí mismo, así una pantalla que se cierra justo después no pierde el cambio.
-      const next = { ...readPrefs(userId), ...patch };
+      const before = readPrefs(userId);
+      const next = { ...before, ...patch };
       writeCache(key(userId), next);
       setPrefs(next);
+      // La foto, el nombre y los avisos se quedan en el teléfono: solo sube si cambió algo de cómo entrenas.
+      if (!sameCloudPrefs(cloudPart(before), cloudPart(next))) pushPrefs(next, Date.now());
     },
     [userId],
   );

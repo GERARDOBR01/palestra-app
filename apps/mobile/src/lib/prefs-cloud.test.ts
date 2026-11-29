@@ -1,0 +1,51 @@
+import { describe, expect, it } from 'vitest';
+
+import { cloudPart, readCloudCopy, sameCloudPrefs, syncAction, withCloud } from './prefs-cloud';
+
+const mine = { onboarded: true, welcome: 2, goal: 'strength' as const, gymDays: [1, 3], belt: 'white' as const };
+
+describe('cómo entrenas, en tu cuenta', () => {
+  it('la foto, el nombre y los avisos no salen del teléfono', () => {
+    const part = cloudPart({ ...mine, avatar: 'file:///foto.jpg', name: 'Ana', reminder: 7, health: true, lockScreen: false });
+    expect(part).toEqual(mine);
+  });
+
+  it('reinstalaste: el teléfono no tiene nada y la cuenta sí, se trae', () => {
+    expect(syncAction(null, { prefs: mine, at: 1 })).toBe('pull');
+  });
+
+  it('nada en ningún lado: la bienvenida, como siempre', () => {
+    expect(syncAction(null, null)).toBe('none');
+  });
+
+  it('quien ya contestó en este teléfono y su cuenta no lo tiene: se sube', () => {
+    expect(syncAction({ value: mine, savedAt: 5 }, null)).toBe('push');
+  });
+
+  it('un teléfono sin contestar no pisa lo de la cuenta', () => {
+    expect(syncAction({ value: { onboarded: false }, savedAt: 99 }, null)).toBe('none');
+    expect(syncAction({ value: { onboarded: false, belt: 'white' }, savedAt: 99 }, { prefs: mine, at: 1 })).toBe('pull');
+  });
+
+  it('gana lo más nuevo', () => {
+    const other = { ...mine, gymDays: [2, 4] };
+    expect(syncAction({ value: mine, savedAt: 10 }, { prefs: other, at: 20 })).toBe('pull');
+    expect(syncAction({ value: mine, savedAt: 30 }, { prefs: other, at: 20 })).toBe('push');
+  });
+
+  it('iguales aunque la cuenta cambie el orden de las llaves: no se sube otra vez', () => {
+    const reordered = { welcome: 2, belt: 'white' as const, gymDays: [1, 3], onboarded: true, goal: 'strength' as const };
+    expect(sameCloudPrefs(mine, reordered)).toBe(true);
+    expect(syncAction({ value: mine, savedAt: 30 }, { prefs: reordered, at: 1 })).toBe('none');
+  });
+
+  it('al traerlo, lo de este teléfono se queda', () => {
+    expect(withCloud({ name: 'Ana', avatar: 'a.jpg', onboarded: false }, mine)).toEqual({ name: 'Ana', avatar: 'a.jpg', ...mine });
+  });
+
+  it('lee solo una copia con forma de copia', () => {
+    expect(readCloudCopy(undefined)).toBeNull();
+    expect(readCloudCopy({ prefs: 'x' })).toBeNull();
+    expect(readCloudCopy({ prefs: { prefs: { ...mine, avatar: 'a.jpg' }, at: 3 } })).toEqual({ prefs: mine, at: 3 });
+  });
+});
