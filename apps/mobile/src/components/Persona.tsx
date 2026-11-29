@@ -1,15 +1,16 @@
 // La persona del día (decisión 0023): un pictograma sobre el disco, en el estilo que elijas en Tú.
 // - Atardecer: siluetas tinta con luz de borde contra un cielo de atardecer, con sol, franjas y grano.
 // - Emblema: la figura en blanco sobre el disco con el color de qué tan cerca está el tapete.
-// Las poses son datos (figures/pictos.ts): trazos con puntas redondas que no intentan ser humanos. Se pintan en la misma
+// Las poses son datos (figures/pictos.ts) y cada hueso se rellena con músculo (figures/shapes.ts). Se pintan en la misma
 // caja de 390 × 332 que los dibujos de antes, así nada se movió en las pantallas.
 import type { Belt } from '@rolar/core';
 import { memo, useId, type ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
-import Svg, { Circle, ClipPath, Defs, G, Line, LinearGradient, Pattern, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, ClipPath, Defs, G, Line, LinearGradient, Path, Pattern, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import { FIGURE_BOX, type Pose } from '@/figures';
 import { FLOOR, PICTOS, type Picto, type Seg } from '@/figures/pictos';
+import { figureShapes } from '@/figures/shapes';
 import { useArt, type Art } from '@/lib/prefs';
 import { beltColors, pictoColors as C, type Tone } from '@/theme';
 
@@ -27,6 +28,21 @@ const OX = (FIGURE_BOX.width - 200 * SCALE) / 2;
 const OY = (FIGURE_BOX.height - 200 * SCALE) / 2;
 /** Hacia dónde cae la luz de borde en el atardecer: arriba a la derecha, de donde viene el sol. */
 const RIM: [number, number] = [1.6, -1.6];
+/** La línea fina donde una parte pasa sobre otra (el brazo sobre el tronco): define el músculo sin volverlo maniquí. */
+const CUT: [number, number] = [0.9, -0.9];
+
+const shapes = (ds: string[], fill: string, key: string) => ds.map((d, k) => <Path key={`${key}${k}`} d={d} fill={fill} />);
+
+/** Cada parte con su línea de luz tenue atrás, en orden: así se ve dónde termina el brazo y empieza el tronco. */
+const layered = (ds: string[], fill: string, key: string) =>
+  ds.map((d, k) => (
+    <G key={`${key}${k}`}>
+      <G transform={`translate(${CUT[0]} ${CUT[1]})`}>
+        <Path d={d} fill={C.rim} fillOpacity={0.5} />
+      </G>
+      <Path d={d} fill={fill} />
+    </G>
+  ));
 
 const lines = (segs: Seg[], stroke: string, key: string, opacity = 1, [dx, dy]: [number, number] = [0, 0]) =>
   segs.map(([x1, y1, x2, y2, w], k) => (
@@ -63,21 +79,20 @@ function plate(p: Picto, dark: boolean): ReactNode {
 /** La figura en claro: para el emblema, el sello y sobre un disco grande. */
 export function lightFigure(pose: Pose, belt: Belt): ReactNode {
   const p = PICTOS[pose];
+  const f = figureShapes(p);
   return (
     <>
       {props(p, C.figure, 'p')}
       {plate(p, false)}
-      {lines(p.back, C.figure, 'b', 0.55)}
-      {lines(p.front, C.figure, 'f')}
-      {p.belt && lines([p.belt], belt === 'white' ? C.beltOnLight : beltColors[belt].cloth, 'c')}
-      <Circle cx={p.head[0]} cy={p.head[1]} r={11} fill={C.figure} />
-      {p.other && (
+      {f.other && (
         <>
-          {lines(p.other.segs, C.ink, 'o')}
-          {lines([p.other.belt], C.figure, 'ob', 0.7)}
-          <Circle cx={p.other.head[0]} cy={p.other.head[1]} r={11} fill={C.ink} />
+          {shapes(f.other, C.ink, 'o')}
+          {p.other && lines([p.other.belt], C.figure, 'ob', 0.7)}
         </>
       )}
+      <G opacity={0.55}>{shapes(f.back, C.figure, 'b')}</G>
+      {shapes(f.front, C.figure, 'f')}
+      {p.belt && lines([p.belt], belt === 'white' ? C.beltOnLight : beltColors[belt].cloth, 'c')}
     </>
   );
 }
@@ -85,8 +100,8 @@ export function lightFigure(pose: Pose, belt: Belt): ReactNode {
 /** La escena del atardecer: cielo, sol con franjas, grano, horizonte y las siluetas con luz de borde. */
 function sunset(pose: Pose, belt: Belt, id: string): ReactNode {
   const p = PICTOS[pose];
-  const everything = [...p.back, ...p.front, ...(p.other?.segs ?? [])];
-  const heads = [p.head, ...(p.other ? [p.other.head] : [])];
+  const f = figureShapes(p);
+  const everything = [...(f.other ?? []), ...f.back, ...f.front];
   return (
     <>
       <Defs>
@@ -116,20 +131,12 @@ function sunset(pose: Pose, belt: Belt, id: string): ReactNode {
         <Rect x={0} y={FLOOR} width={200} height={40} fill={C.night} />
         {props(p, C.night, 'p')}
         {plate(p, true)}
-        {lines(everything, C.rim, 'r', 1, RIM)}
-        {heads.map(([x, y], k) => (
-          <Circle key={`rh${k}`} cx={x + RIM[0]} cy={y + RIM[1]} r={11} fill={C.rim} />
-        ))}
-        {lines(p.back, C.nightSoft, 'b')}
-        {lines(p.front, C.night, 'f')}
+        <G transform={`translate(${RIM[0]} ${RIM[1]})`}>{shapes(everything, C.rim, 'r')}</G>
+        {f.other && layered(f.other, C.nightSoft, 'o')}
+        {p.other && lines([p.other.belt], C.figure, 'ob', 0.5)}
+        {layered(f.back, C.nightSoft, 'b')}
+        {layered(f.front, C.night, 'f')}
         {p.belt && lines([p.belt], beltColors[belt].cloth, 'c', belt === 'black' ? 0.9 : 0.8)}
-        <Circle cx={p.head[0]} cy={p.head[1]} r={11} fill={C.night} />
-        {p.other && (
-          <>
-            {lines(p.other.segs, C.nightSoft, 'o')}
-            <Circle cx={p.other.head[0]} cy={p.other.head[1]} r={11} fill={C.nightSoft} />
-          </>
-        )}
       </G>
       <Circle cx={100} cy={100} r={92} fill="none" stroke={C.figure} strokeOpacity={0.18} strokeWidth={2} />
     </>

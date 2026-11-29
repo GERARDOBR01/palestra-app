@@ -1,6 +1,6 @@
 // Los pictogramas de Rolar (decisión 0023): cada pose es una lista de trazos con puntas redondas, en una caja de
-// 200 × 200 con el disco al centro (radio 92). No intentan ser humanos: tronco, muslos, piernas, brazos y una cabeza,
-// con grosores fijos. Por eso se leen de un vistazo, se ven bien en cualquier tamaño y una pose nueva son unos puntos.
+// 200 × 200 con el disco al centro (radio 92): tronco, muslos, piernas, brazos y una cabeza. Cada trazo se rellena con
+// músculo según qué parte es (shapes.ts), así se leen de un vistazo y una pose nueva siguen siendo unos puntos.
 // Los colores no van aquí: los pone Persona según el estilo (atardecer o emblema).
 import type { Pose } from './index';
 
@@ -93,34 +93,36 @@ export const PICTOS: Record<Pose, Picto> = {
     ],
     head: [110, 76],
   },
+  // El agarre de pie, con distancia: uno toma el cuello y el otro la manga, y las cabezas no se juntan (antes, frente a
+  // frente y a la misma altura, parecía que se besaban).
   bjj: {
     back: [
       [64, 122, 56, 142, 17],
       [56, 142, 44, 162, 14],
     ],
     front: [
-      [64, 122, 84, 88, 24],
+      [64, 122, 80, 89, 24],
       [64, 122, 74, 144, 17],
       [74, 144, 62, 164, 14],
       [62, 164, 74, 166, 10],
-      [84, 88, 104, 98, 12],
-      [104, 98, 116, 84, 11],
+      [80, 89, 97, 99, 12],
+      [97, 99, 112, 86, 11],
     ],
-    head: [90, 70],
-    belt: [58.5, 109.4, 77.5, 120.6, 5],
+    head: [85, 74],
+    belt: [57.3, 110.6, 77.1, 120.2, 5],
     other: {
       segs: [
         [137, 122, 145, 142, 17],
         [145, 142, 157, 162, 14],
-        [137, 122, 117, 88, 24],
+        [137, 122, 121, 89, 24],
         [137, 122, 127, 144, 17],
         [127, 144, 139, 164, 14],
         [139, 164, 127, 166, 10],
-        [117, 88, 97, 100, 12],
-        [97, 100, 86, 86, 11],
+        [121, 89, 111, 106, 12],
+        [111, 106, 98, 102, 11],
       ],
-      head: [111, 70],
-      belt: [123.5, 120.6, 142.5, 109.4, 5],
+      head: [116, 74],
+      belt: [123.9, 120.2, 143.7, 110.6, 5],
     },
   },
 };
