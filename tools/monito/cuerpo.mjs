@@ -1,4 +1,4 @@
-// Boceto: el cuerpo de siluetas suaves (15 huesos). Lo usa estilos.mjs. No lo usa la app.
+// Boceto: el cuerpo de siluetas suaves (15 huesos), con ropa por parte. Lo usan estilos.mjs, mezclas.mjs y lugares.mjs. No lo usa la app.
 // El cuerpo de Rolar: esqueleto de 15 huesos y siluetas suaves. Caja de 200, piso en 166.
 import fs from 'node:fs';
 
@@ -105,10 +105,13 @@ function foot(an, fa, s, c, g = 0) {
   return path(smooth(pts), c);
 }
 const grip = (h, c, g = 0) => `<circle cx="${h[0].toFixed(2)}" cy="${h[1].toFixed(2)}" r="${4.1 + g}" fill="${c}"/>`;
+// Ropa: un color por parte del cuerpo (col.parts), si se pide. Si no, todo del mismo color.
+let CUR = null;
+const pc = (part, c) => (CUR && CUR[part]) || c;
 function armShape(a, k, c, g = 0) {
   const ant = k.s;
-  return path(along([a[0], a[1]], PROF.upper, ant, g), c) + path(along([a[1], a[2]], PROF.fore, ant, g), c) +
-    (k.p.grip ? grip(lerp(a[2], a[3], 0.5), c, g) : path(along([a[2], a[3]], PROF.hand, ant, g), c));
+  return path(along([a[0], a[1]], PROF.upper, ant, g), pc('upper', c)) + path(along([a[1], a[2]], PROF.fore, ant, g), pc('fore', c)) +
+    (k.p.grip ? grip(lerp(a[2], a[3], 0.5), pc('hand', c), g) : path(along([a[2], a[3]], PROF.hand, ant, g), pc('hand', c)));
 }
 function footFront(an, side, c, g = 0) {
   const x = an[0] + side * 1.2, y = an[1] + 1.6;
@@ -116,24 +119,32 @@ function footFront(an, side, c, g = 0) {
 }
 function legShape(l, k, c, g = 0, side = 0) {
   const ant = k.s;
-  const ft = k.front && !k.p.sideFeet ? footFront(l[2], side, c, g) : foot(l[2], l[3], k.s, c, g);
-  return path(along([l[0], l[1]], PROF.thigh, ant, g), c) + path(along([l[1], l[2]], PROF.shin, ant, g), c) + ft;
+  const ft = k.front && !k.p.sideFeet ? footFront(l[2], side, pc('foot', c), g) : foot(l[2], l[3], k.s, pc('foot', c), g);
+  return path(along([l[0], l[1]], PROF.thigh, ant, g), pc('thigh', c)) + path(along([l[1], l[2]], PROF.shin, ant, g), pc('shin', c)) + ft;
 }
 function headShape(k, c, g = 0) {
   const [x, y] = k.head; const rot = -(k.hA - 180);
-  return `<ellipse cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" rx="${(k.front ? 7.6 : 8.2) + g}" ry="${9.6 + g}" transform="rotate(${rot.toFixed(1)} ${x.toFixed(2)} ${y.toFixed(2)})" fill="${c}"/>`;
+  return `<ellipse cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" rx="${(k.front ? 7.6 : 8.2) + g}" ry="${9.6 + g}" transform="rotate(${rot.toFixed(1)} ${x.toFixed(2)} ${y.toFixed(2)})" fill="${pc('head', c)}"/>`;
 }
 export function body(pose, col, g = 0) {
   const k = build(pose); const { main, back, cut } = col;
-  const torso = path(along([add(k.root, k.p.spine?.[0] ?? k.p.torso, -4), k.waist, k.mid, k.neck0], k.front ? PROF.torsoFront : PROF.torsoSide, -k.s, g), main);
-  const neck = path(along([add(k.neck0, k.a3 + 180, 3), k.neck1], PROF.neck, -k.s, g), main);
+  CUR = col.parts ?? null;
+  const torso = path(along([add(k.root, k.p.spine?.[0] ?? k.p.torso, -4), k.waist, k.mid, k.neck0], k.front ? PROF.torsoFront : PROF.torsoSide, -k.s, g), pc('torso', main));
+  const neck = path(along([add(k.neck0, k.a3 + 180, 3), k.neck1], PROF.neck, -k.s, g), pc('neck', main));
   const useCut = cut && !g && k.p.cut;
   const fArm = (useCut ? armShape(k.armF, k, cut, 1.3) : '') + armShape(k.armF, k, main, g);
   if (k.front) {
     const bArm = (useCut ? armShape(k.armB, k, cut, 1.3) : '') + armShape(k.armB, k, main, g);
-    return legShape(k.legB, k, main, g, 1) + legShape(k.legF, k, main, g, -1) + torso + neck + headShape(k, main, g) + bArm + fArm;
+    const out = legShape(k.legB, k, main, g, 1) + legShape(k.legF, k, main, g, -1) + torso + neck + headShape(k, main, g) + bArm + fArm;
+    CUR = null;
+    return out;
   }
-  return armShape(k.armB, k, back, g) + legShape(k.legB, k, back, g) + torso + neck + headShape(k, main, g) + legShape(k.legF, k, main, g) + fArm;
+  CUR = col.backParts ?? col.parts ?? null;
+  const backs = armShape(k.armB, k, back, g) + legShape(k.legB, k, back, g);
+  CUR = col.parts ?? null;
+  const out = backs + torso + neck + headShape(k, main, g) + legShape(k.legF, k, main, g) + armShape(k.armF, k, main, g);
+  CUR = null;
+  return out;
 }
 
 export const POSES = {
@@ -141,7 +152,7 @@ export const POSES = {
   standSide: { view: 'side', facing: 1, root: [100, 93], spine: [176, 180, 184], neckA: 186, headA: 180, armF: [-4, 6], armB: [6, 14], legF: [-2, 0], legB: [3, 2] },
 };
 
-if (process.argv[1].endsWith('cuerpo.mjs')) {
+if ((process.argv[1] ?? '').endsWith('cuerpo.mjs')) {
   const col = { main: '#14102B', back: '#4A3F7A', cut: '#F2F2F7' };
   const svg = (name) => `<svg width="840" height="840" viewBox="0 0 200 200"><line x1="0" x2="200" y1="166" y2="166" stroke="#ccc"/>${body(POSES[name], col)}</svg>`;
   fs.writeFileSync('cuerpo.html', `<!doctype html><body style="margin:0;background:#F2F2F7;display:flex">${svg('stand')}${svg('standSide')}</body>`);
