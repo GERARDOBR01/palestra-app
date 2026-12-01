@@ -94,7 +94,8 @@ toca "Tú"; hay "Estilo"; foto tu
 toca "Lugares"; toca "Atardecer"; toca "Hoy"; foto hoy-atardecer
 desliza "atardecer"; foto hoy-atardecer-deslizar
 toca "Tú"; toca "Atardecer"; toca "Emblema"; toca "Hoy"; foto hoy-emblema
-toca "Tú"; toca "Emblema"; toca "Lugares"; toca "Hoy"; hay "Jiu jitsu"
+# De vuelta en Lugares. La opción que elegiste al deslizar se queda hasta reabrir: se reabre para empezar por la primera.
+toca "Tú"; toca "Emblema"; toca "Lugares"; toca "Hoy"; abrir; hay "Jiu jitsu"
 
 # ── En oscuro ──
 adb shell cmd uimode night yes; abrir; hay "Jiu jitsu"; foto hoy-oscuro

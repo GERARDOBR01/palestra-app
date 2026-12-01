@@ -62,8 +62,8 @@ import { dayKey, readDraft } from '@/lib/draft';
 import { dayContext, fetchDay, toLogged, withPending, type PainRow, type PendingParse } from '@/lib/history';
 import { readBody } from '@/lib/health';
 import { useOutbox } from '@/lib/outbox';
-import { sceneFor } from '@/lib/scenes';
 import { readPrefs, useLook, usePrefs, WELCOME_VERSION } from '@/lib/prefs';
+import { sceneFor } from '@/lib/scenes';
 import { useSession } from '@/lib/session';
 import { useTemplates } from '@/lib/templates';
 import { describe, type Upload } from '@/lib/upload-steps';
@@ -211,8 +211,10 @@ export default function Hoy() {
       ? [gymDone?.type === 'gym' ? (sessionFocus(gymDone.exercises) ?? 'push') : 'bjj']
       : shownOptions.map((o) => poseOf(o, mat));
   const heroAt = draft || finishedToday || !shownOptions.length ? 0 : pick % shownOptions.length;
-  const firstPose = heroPoses[0] ?? 'rest';
-  const scene = sceneFor(sceneKind({ mat: finishedToday ? !gymDone : mat, gym: firstPose !== 'rest' && firstPose !== 'bjj' }), today);
+  const firstPose = heroPoses[0];
+  // Solo en los lugares y cuando ya se sabe qué toca: pedirla hace avanzar la vuelta de ese tipo de lugar.
+  const scene =
+    lugares && firstPose ? sceneFor(sceneKind({ mat: finishedToday ? !gymDone : mat, gym: firstPose !== 'rest' && firstPose !== 'bjj' }), today) : null;
   // Entera si cabe; si no, se recorta el cielo para que el botón no quede tan abajo (nunca menos que la fecha y el monito).
   const fullScene = (screen.width * SCENE_BOX.height) / SCENE_BOX.width;
   const heroHeight = Math.round(Math.min(fullScene, Math.max(screen.height - room - BELOW_SCENE, insets.top + MIN_SCENE)));

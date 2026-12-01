@@ -5,7 +5,8 @@ _Antes se llamaba Palestra._
 **El gym de quien pelea.** Tu gym, acomodado a tu jiu jitsu: cada día te dice qué toca según tu semana, cómo llegas y
 cuándo ruedas, y si algo te duele, cambia la rutina sola.
 
-- Qué entrenar hoy y por qué, en una frase. La hoja del día o serie por serie, con el descanso.
+- Qué entrenar hoy y por qué, en una frase, en un lugar impreso que cambia cada día y con tu monito en pixel art.
+- La hoja del día o serie por serie, con el descanso.
 - Tus rutinas: créalas, pega la de tu entrenador o toma un programa del libro (más de 150 ejercicios con cómo se hacen).
 - Tu jiu jitsu: qué hiciste y qué te falta mejorar; Rolar te lo recuerda antes de tu siguiente clase.
 - Tu racha de semanas, tus récords, tu perfil y tu año.
@@ -15,8 +16,8 @@ cuándo ruedas, y si algo te duele, cambia la rutina sola.
 Rolar no diagnostica. Si algo duele fuerte o dura más de una semana, que lo vea un profesional.
 
 <p align="center">
-  <img src="docs/capturas/hoy.jpg" width="200" alt="Hoy: qué toca, en una frase">
-  <img src="docs/capturas/me-duele.jpg" width="200" alt="Si algo duele, la rutina cambia sola">
+  <img src="docs/capturas/hoy.jpg" width="200" alt="Hoy, día de jiu jitsu: tu monito de kimono, con tu cinta, en Brasil">
+  <img src="docs/capturas/gym.jpg" width="200" alt="Hoy, día de gym: qué toca y por qué, en Miami">
   <img src="docs/capturas/hoja.jpg" width="200" alt="La hoja del día">
   <img src="docs/capturas/hecho.jpg" width="200" alt="Hecho: tu sesión en una línea">
 </p>

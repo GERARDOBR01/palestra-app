@@ -9,6 +9,7 @@ import { ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
 import type { Pose } from '@/figures';
 import { SCENE_BOX, type Scene } from '@/figures/scenes';
 import { SPRITES } from '@/figures/sprites';
+import { sceneColors } from '@/theme';
 
 import { pixelSize, Sprite } from './Sprite';
 
@@ -69,7 +70,8 @@ export function SceneView({
 
 /**
  * Hoy en los lugares: la escena a todo lo ancho, con lo de arriba (la fecha y el «Hoy») encima. Deslizar cambia el
- * monito por el de la otra opción del día; la escena se queda.
+ * monito por el de la otra opción del día; la escena se queda. Sin escena todavía (no se sabe qué toca), solo el papel
+ * con lo de arriba, del mismo alto: así nada brinca cuando llega.
  */
 export function SceneHero({
   scene,
@@ -81,7 +83,7 @@ export function SceneHero({
   height,
   header,
 }: {
-  scene: Scene;
+  scene: Scene | null;
   /** El monito de cada opción del día, en orden. */
   poses: Pose[];
   at: number;
@@ -97,8 +99,9 @@ export function SceneHero({
     pager.current?.scrollTo({ x: at * width, animated: true });
   }, [at, width]);
   return (
-    <View style={{ width, height, overflow: 'hidden' }}>
-      <Backdrop scene={scene} width={width} height={height} />
+    // El papel de fondo: mientras llega la escena, y en oscuro, la fecha en tinta se sigue leyendo.
+    <View style={{ width, height, overflow: 'hidden', backgroundColor: sceneColors.paper }}>
+      {scene && <Backdrop scene={scene} width={width} height={height} />}
       <ScrollView
         ref={pager}
         horizontal
@@ -109,6 +112,7 @@ export function SceneHero({
         style={{ position: 'absolute', left: 0, top: 0, width, height }}
       >
         {poses.map((pose, k) => {
+          if (!scene) return <View key={k} style={{ width, height }} />;
           const spot = spriteSpot(scene, pose, width, height);
           return (
             <View key={k} style={{ width, height }}>
