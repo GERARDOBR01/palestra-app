@@ -1,5 +1,6 @@
-# Prueba de humo: compila la app para un emulador de Android, la abre y deja el registro del teléfono en la salida.
-# Sirve para ver por qué no abre (un cierre al arrancar) sin tener un teléfono a la mano.
+# Prueba de humo de la compilación de verdad (la que habla con tu Supabase), en un emulador de Android: que abra sin
+# cerrarse, que pida entrar y que la nube real conteste a un intento con un correo inventado (tools/prueba/humo.sh).
+# Antes revisa que el APK no traiga los dobles y que la nube tenga lo que usa la app (tools/prueba/nube.mjs).
 # Corre a mano (Run workflow) o con un commit que diga [humo] en una rama de trabajo. Tarda unos 30 minutos.
 name: Humo
 
@@ -71,28 +72,23 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      - name: Revisar que sea el APK de verdad
+        run: tools/prueba/apk-real.sh rolar.apk "$EXPO_PUBLIC_SUPABASE_URL"
+      - name: Contrato con la nube
+        run: node tools/prueba/nube.mjs
       - name: Abrir la app en el emulador
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 33
           arch: x86_64
           target: google_apis
+          profile: pixel_6
           disable-animations: true
           emulator-boot-timeout: 900
-          script: |
-            adb install rolar.apk
-            adb logcat -c
-            adb shell monkey -p com.gerardobr01.rolar -c android.intent.category.LAUNCHER 1
-            sleep 40
-            adb exec-out screencap -p > pantalla.png
-            adb logcat -d > logcat.txt
-            echo "== errores =="; grep -E "FATAL EXCEPTION|AndroidRuntime|ReactNativeJS|SoLoader|UnsatisfiedLink|libc    : Fatal|DEBUG   :|Process: com.gerardobr01" logcat.txt | head -150 || true
-            echo "== proceso vivo =="; adb shell pidof com.gerardobr01.rolar || { echo "::error::La app se cerró al abrir."; exit 1; }
+          script: OUT=humo tools/prueba/humo.sh rolar.apk
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: humo
-          path: |
-            pantalla.png
-            logcat.txt
+          path: humo/
           retention-days: 7

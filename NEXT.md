@@ -20,8 +20,14 @@ Punto de partida, con tu voz: el oído acierta 92% de las palabras; el cerebro s
 - **Probado:** Vitest (la escena del día y los monitos), la app en el navegador con una Supabase de mentira y el
   **recorrido en el emulador** (workflow «Recorrido», en cada PR de la app): días de jiu jitsu, gym y descanso, un entreno
   de punta a punta, los tres estilos y el modo oscuro, con fotos.
-- **Tu parte:** instalar el APK nuevo cuando salga (se compila solo al entrar a main) y decir qué lugar o qué monito
-  cambiarías.
+- **Tu parte, al llegar a casa:**
+  1. En el teléfono, abre GitHub (la app o github.com con tu sesión) > `GERARDOBR01/rolar-app` > Releases > el borrador
+     «Rolar para Android» > `rolar.apk`. Solo tú lo ves. Se instala encima de la anterior sin perder nada; si tenías
+     Pankra, esa es otra app: entra con tu cuenta de siempre en Rolar.
+  2. Entra con tu correo y contraseña: habla con la Supabase real (lo revisan el contrato, el humo y el candado del APK).
+  3. Dime qué lugar o qué monito cambiarías.
+  - Sigue pendiente de antes (28-nov), si no lo hiciste: Supabase > Authentication > URL Configuration con `rolar://**`
+    para que los enlaces de confirmar cuenta y de nueva contraseña abran la app.
 - **Después, en otras actualizaciones:** los sellos de la semana en pixel art; una pose por ejercicio; que el monito
   respire en guardia (dos cuadros); escoger tu academia (Japón, Brasil o EUA) y el tono de piel del monito; la vista web
   con la nube de verdad (hoy solo abre con los dobles: falta esperar a que abra la base, como `dobles/entrada-web.js`).

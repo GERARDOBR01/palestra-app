@@ -39,7 +39,12 @@ eso la regla del proyecto es poner la lógica en `core`.
 la app), cambia la fecha del teléfono para pasar por días de jiu jitsu, gym y descanso, toca como lo harías tú
 (`toca "Ver la hoja"`), revisa que aparezca lo que debe (`hay "Hecho."`) y saca fotos. Usa una Supabase **de mentira**
 (`apps/mobile/dobles/supabase.ts`, solo con `ROLAR_DOBLES=1`) para no tocar datos reales; la misma sirve para ver la
-app en el navegador. Lección que nos dejó: esos datos viven en memoria y se
+app en el navegador.
+
+Con la nube de verdad hay dos más, que no escriben nada (`tools/prueba/README.md`): el **contrato** (`nube.mjs`) revisa,
+sin sesión, que existan las tablas, columnas y funciones que usa la app, y el **humo** abre la compilación real e intenta
+entrar con un correo inventado: si la nube contesta «El correo o la contraseña no coinciden.», la app habla con ella. El
+APK real no se publica si trae los dobles o si la nube no tiene lo que usa. Lección que nos dejó: esos datos viven en memoria y se
 borran si Android reinicia la pantalla (al cambiar el tamaño de letra), y eso pareció un error de la app que no lo era.
 **Un falso positivo también es un error: el de la prueba.**
 

@@ -101,6 +101,7 @@ La app sale con la voz en beta ([decisión 0008](decisions/0008-beta-con-mejora-
 | Los sellos (pictogramas) y el cuerpo por zonas (vectores) | `figures/{pictos.ts,body.json}`, `components/{Picto,DayStamp,BodyMap}.tsx`; el cuerpo: `tools/personas/` | ✅ |
 | Supabase de mentira (pruebas y vista web) | `apps/mobile/dobles/`, `apps/mobile/metro.config.js` (solo con `ROLAR_DOBLES=1`) | ✅ |
 | Recorrido en el emulador de Android | `tools/prueba/recorrido.sh`, `.github/workflows/recorrido.yml` (en cada PR de la app) | ✅ |
+| La versión de verdad: contrato con la nube, humo y candado del APK | `tools/prueba/{nube.mjs,humo.sh,apk-real.sh}`, workflows «Humo» y «APK» | ✅ |
 | Fechas en español, semana y línea de cierre | `packages/core/src/{dates,progress}.ts` | ✅ Con tests |
 | Cola sin conexión (audio en Documentos, estado en SQLite) | `apps/mobile/src/lib/{uploads.tsx,upload-steps.ts}` | ✅ Pasos con tests |
 | BJJ: sesiones (tipo, minutos, esfuerzo) | `bjj_sessions` | ✅ Cuentan para la fatiga |
