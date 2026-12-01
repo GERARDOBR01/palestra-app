@@ -1,8 +1,8 @@
 // Boceto: Hoy con lugares por tipo de día (Japón, Brasil, California, playa, Miami). Uso: SPR=px node lugares.mjs → lugares-px.html. No lo usa la app.
 import fs from 'node:fs';
 import { body, build } from './cuerpo.mjs';
-import { giGuard, gymFlex, gymBag, toSvg } from './sprites.mjs';
-const FONT = new URL('../../node_modules/@expo-google-fonts/inter', import.meta.url).pathname;
+import { giGuard, gymFlex, gymBag, toSvg } from './sprites-boceto.mjs';
+const FONT = new URL('../../../node_modules/@expo-google-fonts/inter', import.meta.url).pathname;
 const ff = (w, p) => `@font-face{font-family:Inter;font-weight:${w};src:url("file://${FONT}/${p}")}`;
 const fonts = ff(400, '400Regular/Inter_400Regular.ttf') + ff(600, '600SemiBold/Inter_600SemiBold.ttf') + ff(700, '700Bold/Inter_700Bold.ttf') + ff(800, '800ExtraBold/Inter_800ExtraBold.ttf') + ff(900, '900Black/Inter_900Black.ttf');
 const P = '#4B2FD1', PAPER = '#F2EADB', DEEP = '#2A1E5C';

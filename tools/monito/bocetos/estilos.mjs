@@ -1,7 +1,7 @@
 // Boceto: la pantalla Hoy en cinco estilos (actual, paisaje, horizonte, mascota, póster). Uso: node estilos.mjs → estilos.html (copia antes tools/marca/hoy.png como actual.png). No lo usa la app.
 import fs from 'node:fs';
 import { body } from './cuerpo.mjs';
-const FONT = new URL('../../node_modules/@expo-google-fonts/inter', import.meta.url).pathname;
+const FONT = new URL('../../../node_modules/@expo-google-fonts/inter', import.meta.url).pathname;
 const ff = (w, p) => `@font-face{font-family:Inter;font-weight:${w};src:url("file://${FONT}/${p}")}`;
 const fonts = ff(400, '400Regular/Inter_400Regular.ttf') + ff(500, '500Medium/Inter_500Medium.ttf') + ff(600, '600SemiBold/Inter_600SemiBold.ttf') + ff(700, '700Bold/Inter_700Bold.ttf') + ff(800, '800ExtraBold/Inter_800ExtraBold.ttf') + ff(900, '900Black/Inter_900Black.ttf');
 

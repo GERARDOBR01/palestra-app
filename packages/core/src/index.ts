@@ -32,6 +32,7 @@ export * from './weight';
 export * from './sheet';
 export * from './profile';
 export * from './mat';
+export * from './scene';
 export * from './book';
 export * from './routine-text';
 export * from './pains';

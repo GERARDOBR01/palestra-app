@@ -1,125 +1,196 @@
-// Boceto: sprites de pixel art dibujados en la cuadrícula (kimono en guardia, doble bíceps, con maleta). No los usa la app.
-// Sprites de pixel art dibujados en la cuadrícula: partes con material, luz de arriba a la izquierda,
-// sombra de un tono, brillo y contorno de un pixel (afuera y entre partes que se enciman).
-const MAT = {
-  skin: ['#F2A27C', '#C9725A', '#FFC9A8'], hair: ['#2A1E5C', '#1C1240', '#4B3A8C'],
-  gi: ['#FFFFFF', '#C8C0EA', '#FFFFFF'], belt: ['#1F5FD0', '#123D8F', '#4F86E8'],
-  tank: ['#4B2FD1', '#33208F', '#6E56E8'], shorts: ['#2A1E5C', '#1A1240', '#41327E'],
-  shoe: ['#FFFFFF', '#C8C0EA', '#FFFFFF'], bag: ['#FF5A36', '#C23E22', '#FF8A6A'], band: ['#FF5A36', '#C23E22', '#FF8A6A'],
-};
-const OUT = '#24173F';
-const ell = (cx, cy, rx, ry) => (x, y) => ((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2 <= 1;
-const rect = (x0, y0, x1, y1) => (x, y) => x >= x0 && x <= x1 && y >= y0 && y <= y1;
-const seg = (a, b, w) => (x, y) => { const px = x + 0.5, py = y + 0.5, dx = b[0] - a[0], dy = b[1] - a[1]; const t = Math.max(0, Math.min(1, ((px - a[0]) * dx + (py - a[1]) * dy) / (dx * dx + dy * dy))); return Math.hypot(px - a[0] - t * dx, py - a[1] - t * dy) <= w / 2; };
-const taper = (a, b, w1, w2) => (x, y) => { const px = x + 0.5, py = y + 0.5, dx = b[0] - a[0], dy = b[1] - a[1]; const t = Math.max(0, Math.min(1, ((px - a[0]) * dx + (py - a[1]) * dy) / (dx * dx + dy * dy))); return Math.hypot(px - a[0] - t * dx, py - a[1] - t * dy) <= (w1 + (w2 - w1) * t) / 2; };
-const poly = (pts) => (x, y) => { const px = x + 0.5, py = y + 0.5; let ins = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > py) !== (yj > py) && px < ((xj - xi) * (py - yi)) / (yj - yi) + xi) ins = !ins; } return ins; };
-const and = (a, b) => (x, y) => a(x, y) && b(x, y);
-const mirror = (W, fn) => (x, y) => fn(W - 1 - x, y);
+// Los monitos de Rolar en pixel art (decisión 0029): uno por tipo de día, de frente, con las proporciones de un juego de
+// peleas (cabeza, manos y pies grandes). Se dibujan con formas sobre la cuadrícula (pixel.mjs) y se guardan como datos
+// en apps/mobile/src/figures/sprites.ts. Los colores los pone la app; la cinta del de kimono es la tuya.
+//
+//   node tools/monito/sprites.mjs           escribe sprites.ts
+//   node tools/monito/sprites.mjs --ver     además, tools/monito/sprites.html para revisarlos en grande
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-function render(W, H, parts, marks = []) {
-  const id = new Int16Array(W * H).fill(-1);
-  parts.forEach((p, i) => { for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (p.test(x, y)) id[y * W + x] = i; });
-  const at = (x, y) => (x < 0 || y < 0 || x >= W || y >= H ? -1 : id[y * W + x]);
-  const col = new Array(W * H).fill(null);
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const i = at(x, y);
-    if (i < 0) { if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => at(x + dx, y + dy) >= 0)) col[y * W + x] = OUT; continue; }
-    const p = parts[i], g = p.group ?? i;
-    // contorno entre partes: si una parte de enfrente me toca, yo pongo la línea
-    if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => { const j = at(x + dx, y + dy); return j > i && (parts[j].group ?? j) !== g && !parts[j].noLine; })) { col[y * W + x] = OUT; continue; }
-    const [base, sh, hi] = MAT[p.mat];
-    const same = (dx, dy) => { const j = at(x + dx, y + dy); return j >= 0 && (parts[j].group ?? j) === g; };
-    let c = base;
-    if (!same(2, 0) || !same(1, 2) || (p.shadeLeft && !same(-2, 0))) c = sh;
-    else if ((!same(-1, 0) || !same(0, -1)) && !p.noHi) c = hi;
-    col[y * W + x] = c;
+import { and, bone, ell, EMPTY, MATERIALS, mirror, OUTLINE, poly, rect, render } from './pixel.mjs';
+
+const AQUI = path.dirname(fileURLToPath(import.meta.url));
+const SALIDA = path.resolve(AQUI, '../../apps/mobile/src/figures/sprites.ts');
+const H = 60;
+const SKIN_SHADE = MATERIALS.skin[1];
+
+// ── La cabeza, igual en todos ───────────────────────────────────────────────
+function head(cx, { band = false } = {}) {
+  const parts = [{ mat: 'skin', test: ell(cx, 9.5, 5.8, 6.4), group: 'head' }];
+  if (band) {
+    parts.push({ mat: 'hair', test: and(ell(cx, 6.8, 6.4, 4.6), (x, y) => y <= 5 || ((x <= cx - 6 || x >= cx + 5) && y <= 8)), group: 'head' });
+    parts.push({ mat: 'band', test: and(ell(cx, 9.5, 6.4, 7), (x, y) => y === 6 || y === 7), group: 'head' });
+  } else {
+    parts.push({
+      mat: 'hair',
+      test: and(ell(cx, 7.2, 6.6, 5.4), (x, y) => y <= 6 || x <= cx - 6 || x >= cx + 5 || (y <= 7 && (x === cx - 5 || x === cx + 4))),
+      group: 'head',
+    });
   }
-  for (const [x, y, c] of marks) col[y * W + x] = c;
-  return { W, H, col };
+  return parts;
 }
-export function toSvg(spr, x, y, s) {
-  let r = '';
-  for (let j = 0; j < spr.H; j++) { let i = 0; while (i < spr.W) { const c = spr.col[j * spr.W + i]; if (!c) { i++; continue; } let k = i; while (k + 1 < spr.W && spr.col[j * spr.W + k + 1] === c) k++; r += `<rect x="${i}" y="${j}" width="${k - i + 1}" height="1" fill="${c}"/>`; i = k + 1; } }
-  return `<g transform="translate(${x} ${y}) scale(${s})" shape-rendering="crispEdges">${r}</g>`;
+/** Ojos, cejas y boca. `firme`: cejas de concentración; `tranquilo`: cejas rectas y media sonrisa. */
+function face(cx, mood) {
+  const eyes = [[cx - 3, 9], [cx - 3, 10], [cx + 2, 9], [cx + 2, 10]].map(([x, y]) => [x, y, OUTLINE]);
+  const brows =
+    mood === 'firme'
+      ? [[cx - 4, 7], [cx - 3, 8], [cx + 2, 8], [cx + 3, 7]]
+      : [[cx - 4, 8], [cx - 3, 8], [cx + 2, 8], [cx + 3, 8]];
+  const mouth = mood === 'firme' ? [[cx - 1, 13], [cx, 13]] : [[cx - 2, 13], [cx - 1, 14], [cx, 14], [cx + 1, 13]];
+  return [...eyes, ...brows.map(([x, y]) => [x, y, OUTLINE]), ...mouth.map(([x, y]) => [x, y, SKIN_SHADE])];
 }
+/** Playera sin mangas y short, con el cuello en V. `top`: hombros; `waist`: dónde empieza el short. */
+function gymBody(cx, { top = 18, waist = 32, hem = 44, chest = 12 } = {}) {
+  return [
+    { mat: 'shorts', test: poly([[cx - 12, waist], [cx + 12, waist], [cx + 13, hem], [cx + 1, hem], [cx, hem - 3], [cx - 1, hem], [cx - 13, hem]]), group: 'shorts' },
+    { mat: 'skin', test: rect(cx - 2, 13, cx + 1, top), group: 'neck' },
+    { mat: 'skin', test: poly([[cx - chest, top], [cx + chest, top], [cx + 7, waist + 1], [cx - 7, waist + 1]]), group: 'torso' },
+    { mat: 'tank', test: poly([[cx - 6, top], [cx - 3, top], [cx, top + 4], [cx + 3, top], [cx + 6, top], [cx + 7, waist + 1], [cx - 7, waist + 1]]), group: 'tank', noLine: true },
+  ];
+}
+const pair = (w, part) => [part, { ...part, test: mirror(w, part.test), group: part.group ? `${part.group}-r` : undefined }];
 
-// ── El de kimono, en guardia ────────────────────────────────────────────────
-export function giGuard() {
-  const W = 40, H = 58, L = (fn) => fn, R = (fn) => mirror(W, fn);
-  const face = [[17, 9, OUT], [17, 10, OUT], [22, 9, OUT], [22, 10, OUT], [16, 8, OUT], [17, 8, OUT], [22, 8, OUT], [23, 8, OUT], [19, 13, '#C9725A'], [20, 13, '#C9725A']];
+// ── Jiu jitsu: el de kimono en guardia ──────────────────────────────────────
+function bjj() {
+  const w = 40, cx = 20;
+  const lapel = [];
+  for (let y = 25; y <= 30; y++) lapel.push([Math.round(17 + (y - 18) * 0.25), y, MATERIALS.gi[1]], [Math.round(22 - (y - 18) * 0.25), y, MATERIALS.gi[1]]);
   const parts = [
-    // piernas de atrás hacia adelante: pantalón y pies
-    { mat: 'skin', test: L(ell(9.5, 55, 4.5, 2.4)), group: 'fl' }, { mat: 'skin', test: R(ell(9.5, 55, 4.5, 2.4)), group: 'fr' },
-    { mat: 'gi', test: L(taper([15, 38], [11, 46], 8.5, 7.5)), group: 'll' }, { mat: 'gi', test: L(taper([11, 46], [10, 53.5], 7.5, 6.5)), group: 'll' },
-    { mat: 'gi', test: R(taper([15, 38], [11, 46], 8.5, 7.5)), group: 'lr' }, { mat: 'gi', test: R(taper([11, 46], [10, 53.5], 7.5, 6.5)), group: 'lr' },
-    // saco: tronco y falda
+    ...pair(w, { mat: 'skin', test: ell(9.5, 55, 4.5, 2.4), group: 'foot' }),
+    ...pair(w, { mat: 'gi', test: (x, y) => bone([15, 38], [11, 46], 8.5, 7.5)(x, y) || bone([11, 46], [10, 53.5], 7.5, 6.5)(x, y), group: 'leg' }),
     { mat: 'skin', test: rect(18, 13, 21, 18), group: 'neck' },
     { mat: 'gi', test: poly([[10, 18], [30, 18], [28, 31], [29, 40], [11, 40], [12, 31]]), group: 'torso' },
     { mat: 'skin', test: poly([[17.5, 18], [22.5, 18], [20, 25]]), group: 'chest', noLine: true },
-    { mat: 'belt', test: rect(11, 31, 28, 33), group: 'belt' }, { mat: 'belt', test: seg([19, 33], [16.5, 39], 2.2), group: 'belt' }, { mat: 'belt', test: seg([21, 33], [23, 39], 2.2), group: 'belt' },
-    // brazos en guardia: el codo abajo y afuera, la mano arriba y al centro
-    { mat: 'gi', test: L(taper([11, 20], [7, 29], 7.5, 6.5)), group: 'al' }, { mat: 'gi', test: L(taper([7, 29], [12.5, 22], 6.5, 5.5)), group: 'al' },
-    { mat: 'gi', test: R(taper([11, 20], [7, 29], 7.5, 6.5)), group: 'ar' }, { mat: 'gi', test: R(taper([7, 29], [12.5, 22], 6.5, 5.5)), group: 'ar' },
-    { mat: 'skin', test: L(ell(13.5, 19.5, 3.3, 3.6)), group: 'hl' }, { mat: 'skin', test: R(ell(13.5, 19.5, 3.3, 3.6)), group: 'hr' },
-    // cabeza y pelo
-    { mat: 'skin', test: ell(20, 9.5, 5.8, 6.4), group: 'head' },
-    { mat: 'hair', test: and(ell(20, 7.2, 6.6, 5.4), (x, y) => y <= 6 || x <= 14 || x >= 25 || (y <= 7 && (x === 15 || x === 24))), group: 'head', noHi: false },
+    { mat: 'belt', test: (x, y) => rect(11, 31, 28, 33)(x, y) || bone([19, 33], [16.5, 39], 2.2)(x, y) || bone([21, 33], [23, 39], 2.2)(x, y), group: 'belt' },
+    ...pair(w, { mat: 'gi', test: (x, y) => bone([11, 20], [7, 29], 7.5, 6.5)(x, y) || bone([7, 29], [12.5, 22], 6.5, 5.5)(x, y), group: 'arm' }),
+    ...pair(w, { mat: 'skin', test: ell(13.5, 19.5, 3.3, 3.6), group: 'hand' }),
+    ...head(cx),
   ];
-  // la solapa: línea de sombra en V
-  const lapel = []; for (let y = 18; y <= 30; y++) { lapel.push([Math.round(17 + (y - 18) * 0.25), y, '#C8C0EA']); lapel.push([Math.round(22 - (y - 18) * 0.25), y, '#C8C0EA']); }
-  return render(W, H, parts, [...lapel.filter(([x, y]) => y > 24), ...face]);
+  return render(w, H, parts, [...lapel, ...face(cx, 'firme')]);
 }
 
-// ── El listo para el gym: doble bíceps ──────────────────────────────────────
-export function gymFlex() {
-  const W = 48, H = 58, R = (fn) => mirror(W, fn);
-  const cx = 24;
-  const face = [[21, 9, OUT], [21, 10, OUT], [26, 9, OUT], [26, 10, OUT], [20, 8, OUT], [21, 8, OUT], [26, 8, OUT], [27, 8, OUT], [23, 13, '#C9725A'], [24, 13, '#C9725A'], [25, 13, '#C9725A']];
+// ── Empuje: press con mancuernas sobre la cabeza ────────────────────────────
+function push() {
+  const w = 52, cx = 26, d = 2; // d: todo se corre 2 a la derecha respecto al boceto de 48
+  const dumbbell = (fx) => ({
+    mat: 'iron',
+    test: (x, y) => rect(fx - 7, 4, fx - 5, 13)(x, y) || rect(fx + 5, 4, fx + 7, 13)(x, y) || bone([fx - 5, 8.5], [fx + 5, 8.5], 2.4)(x, y),
+    group: 'iron',
+  });
   const parts = [
-    { mat: 'shoe', test: ell(16.5, 55, 4.8, 2.6), group: 'fl' }, { mat: 'shoe', test: R(ell(16.5, 55, 4.8, 2.6)), group: 'fr' },
-    { mat: 'skin', test: taper([19, 41], [17, 53], 7.5, 5.5), group: 'll' }, { mat: 'skin', test: R(taper([19, 41], [17, 53], 7.5, 5.5)), group: 'lr' },
-    { mat: 'shorts', test: poly([[14, 33], [34, 33], [35, 44], [25, 44], [24, 41], [23, 44], [13, 44]]), group: 'shorts' },
-    { mat: 'skin', test: rect(21, 13, 26, 18), group: 'neck' },
-    { mat: 'skin', test: poly([[12, 18], [36, 18], [31, 34], [17, 34]]), group: 'torso' },
-    { mat: 'tank', test: poly([[17, 18], [21, 18], [24, 22], [27, 18], [31, 18], [30, 34], [18, 34]]), group: 'tank', noLine: true },
-    { mat: 'band', test: rect(16, 32, 32, 34), group: 'band' },
-    // brazos: hombro, codo afuera a la altura del hombro, puño arriba
-    { mat: 'skin', test: taper([13, 20], [4.5, 21], 9, 7), group: 'al' }, { mat: 'skin', test: taper([4.5, 21], [6.5, 9], 7.5, 6.5), group: 'al' }, { mat: 'skin', test: ell(7.5, 8.5, 4.2, 4.2), group: 'al' },
-    { mat: 'skin', test: R(taper([13, 20], [4.5, 21], 9, 7)), group: 'ar' }, { mat: 'skin', test: R(taper([4.5, 21], [6.5, 9], 7.5, 6.5)), group: 'ar' }, { mat: 'skin', test: R(ell(7.5, 8.5, 4.2, 4.2)), group: 'ar' },
-    { mat: 'skin', test: ell(cx, 9.5, 5.8, 6.4), group: 'head' },
-    { mat: 'hair', test: and(ell(cx, 6.8, 6.4, 4.6), (x, y) => y <= 5), group: 'head' },
-    { mat: 'band', test: and(ell(cx, 9.5, 6.4, 7), (x, y) => y === 6 || y === 7), group: 'head' },
+    ...pair(w, { mat: 'shoe', test: ell(16.5 + d, 55, 4.8, 2.6), group: 'foot' }),
+    ...pair(w, { mat: 'skin', test: bone([19 + d, 41], [17 + d, 53], 7.5, 5.5), group: 'leg' }),
+    ...gymBody(cx, { chest: 12 }),
+    { mat: 'band', test: rect(cx - 8, 31, cx + 7, 33), group: 'belt' },
+    dumbbell(7.5 + d),
+    { ...dumbbell(7.5 + d), test: mirror(w, dumbbell(7.5 + d).test), group: 'iron-r' },
+    ...pair(w, { mat: 'skin', test: (x, y) => bone([13 + d, 20], [4.5 + d, 21], 9, 7)(x, y) || bone([4.5 + d, 21], [6.5 + d, 10], 7.5, 6.5)(x, y), group: 'arm' }),
+    ...pair(w, { mat: 'skin', test: ell(7.5 + d, 8.5, 3.6, 3.6), group: 'fist' }),
+    ...head(cx, { band: true }),
   ];
-  // bíceps: un brillo; abdomen: unas líneas de sombra
-  const abs = [[22, 26, '#C9725A'], [25, 26, '#C9725A'], [22, 29, '#C9725A'], [25, 29, '#C9725A']];
-  return render(W, H, parts, [...face]);
+  return render(w, H, parts, face(cx, 'firme'));
 }
 
-// ── El listo para el gym, con su maleta ─────────────────────────────────────
-export function gymBag() {
-  const W = 40, H = 58, R = (fn) => mirror(W, fn);
-  const face = [[17, 9, OUT], [17, 10, OUT], [22, 9, OUT], [22, 10, OUT], [16, 8, OUT], [17, 8, OUT], [22, 8, OUT], [23, 8, OUT], [19, 13, '#C9725A'], [20, 13, '#C9725A']];
+// ── Jalón: colgado de la barra ──────────────────────────────────────────────
+function pull() {
+  const w = 46, cx = 23;
   const parts = [
-    { mat: 'shoe', test: ell(14.5, 55, 4.6, 2.6), group: 'fl' }, { mat: 'shoe', test: R(ell(14.5, 55, 4.6, 2.6)), group: 'fr' },
-    { mat: 'skin', test: taper([16.5, 41], [15, 53], 7, 5.2), group: 'll' }, { mat: 'skin', test: R(taper([16.5, 41], [15, 53], 7, 5.2)), group: 'lr' },
-    { mat: 'shorts', test: poly([[12, 32], [28, 32], [29, 44], [21, 44], [20, 41], [19, 44], [11, 44]]), group: 'shorts' },
-    { mat: 'skin', test: rect(18, 13, 21, 18), group: 'neck' },
-    { mat: 'skin', test: poly([[9, 18], [31, 18], [27, 33], [13, 33]]), group: 'torso' },
-    { mat: 'tank', test: poly([[14, 18], [17, 18], [20, 22], [23, 18], [26, 18], [26, 33], [14, 33]]), group: 'tank', noLine: true },
-    { mat: 'skin', test: taper([10, 20], [8, 30], 8, 6.5), group: 'al' }, { mat: 'skin', test: taper([8, 30], [9, 38], 6.5, 5.5), group: 'al' }, { mat: 'skin', test: ell(9.5, 39.5, 3.3, 3.3), group: 'al' },
-    { mat: 'skin', test: R(taper([10, 20], [8, 30], 8, 6.5)), group: 'ar' }, { mat: 'skin', test: R(taper([8, 30], [9, 38], 6.5, 5.5)), group: 'ar' },
-    { mat: 'hair', test: (x, y) => { const d = Math.hypot(x + 0.5 - 30.5, y + 0.5 - 42.5); return d <= 4.2 && d >= 2.6 && y <= 42; }, group: 'handle' },
-    { mat: 'bag', test: poly([[23.5, 42], [37.5, 42], [38.5, 52], [22.5, 52]]), group: 'bag' },
-    { mat: 'skin', test: R(ell(9.5, 40.5, 3.3, 3.3)), group: 'ar' },
-    { mat: 'skin', test: ell(20, 9.5, 5.8, 6.4), group: 'head' },
-    { mat: 'hair', test: and(ell(20, 6.8, 6.4, 4.6), (x, y) => y <= 5 || ((x <= 14 || x >= 25) && y <= 8)), group: 'head' },
+    { mat: 'iron', test: (x, y) => rect(2, 4, w - 3, 6)(x, y), group: 'bar' },
+    ...pair(w, { mat: 'shoe', test: ell(cx - 4.5, 55, 3.6, 2.6), group: 'foot' }),
+    ...pair(w, { mat: 'skin', test: bone([cx - 5, 44], [cx - 4.5, 54], 7, 5.2), group: 'leg' }),
+    ...gymBody(cx, { top: 21, waist: 34, hem: 45, chest: 11 }),
+    ...pair(w, { mat: 'skin', test: (x, y) => bone([cx - 10, 23], [cx - 12, 13], 8.5, 7)(x, y) || bone([cx - 12, 13], [cx - 11, 5.5], 7, 6)(x, y), group: 'arm' }),
+    ...pair(w, { mat: 'skin', test: ell(cx - 10.5, 5.5, 3.4, 3.2), group: 'fist' }),
+    ...head(cx, { band: true }).map((p) => ({ ...p, test: ((t) => (x, y) => t(x, y - 4))(p.test) })),
   ];
-  return render(W, H, parts, face);
+  return render(w, H, parts, face(cx, 'firme').map(([x, y, c]) => [x, y + 4, c]));
 }
 
-if ((process.argv[1] ?? '').endsWith('sprites.mjs')) {
-  const fs = await import('node:fs');
-  const show = (spr, s) => `<svg width="${spr.W * s}" height="${spr.H * s}" viewBox="0 0 ${spr.W * s} ${spr.H * s}">${toSvg(spr, 0, 0, s)}</svg>`;
-  const all = [giGuard(), gymFlex(), gymBag()];
-  fs.writeFileSync('sprites.html', `<!doctype html><body style="margin:0;padding:24px;background:#F2EADB;display:flex;gap:40px;align-items:flex-end">${all.map((s) => show(s, 8)).join('')}${all.map((s) => show(s, 2)).join('')}</body>`);
+// ── Pierna: sentadilla con la barra en la espalda ───────────────────────────
+function legs() {
+  const w = 62, cx = 31;
+  const parts = [
+    { mat: 'iron', test: (x, y) => rect(2, 13, 6, 27)(x, y) || rect(w - 7, 13, w - 3, 27)(x, y) || rect(7, 15, 8, 25)(x, y) || rect(w - 9, 15, w - 8, 25)(x, y), group: 'plates' },
+    { mat: 'iron', test: rect(6, 19, w - 7, 21), group: 'bar' },
+    ...pair(w, { mat: 'shoe', test: ell(cx - 13, 55, 4.8, 2.6), group: 'foot' }),
+    ...pair(w, { mat: 'skin', test: (x, y) => bone([cx - 6, 38], [cx - 14, 45], 8.5, 7.5)(x, y) || bone([cx - 14, 45], [cx - 13, 54], 7, 5.5)(x, y), group: 'leg' }),
+    { mat: 'shorts', test: poly([[cx - 11, 31], [cx + 11, 31], [cx + 14, 41], [cx + 2, 40], [cx, 37], [cx - 2, 40], [cx - 14, 41]]), group: 'shorts' },
+    { mat: 'skin', test: rect(cx - 2, 13, cx + 1, 18), group: 'neck' },
+    { mat: 'skin', test: poly([[cx - 12, 18], [cx + 12, 18], [cx + 8, 32], [cx - 8, 32]]), group: 'torso' },
+    { mat: 'tank', test: poly([[cx - 6, 18], [cx - 3, 18], [cx, 22], [cx + 3, 18], [cx + 6, 18], [cx + 8, 32], [cx - 8, 32]]), group: 'tank', noLine: true },
+    ...pair(w, { mat: 'skin', test: (x, y) => bone([cx - 11, 21], [cx - 16, 29], 8, 7)(x, y) || bone([cx - 16, 29], [cx - 14, 21], 6.5, 6)(x, y), group: 'arm' }),
+    ...pair(w, { mat: 'skin', test: ell(cx - 14, 20, 3.4, 3.4), group: 'fist' }),
+    ...head(cx, { band: true }),
+  ];
+  return render(w, H, parts, face(cx, 'firme'));
+}
+
+// ── Descanso: toalla al cuello y su botella ─────────────────────────────────
+function rest() {
+  const w = 42, cx = 21;
+  const parts = [
+    ...pair(w, { mat: 'shoe', test: ell(cx - 5.5, 55, 4.6, 2.6), group: 'foot' }),
+    ...pair(w, { mat: 'skin', test: bone([cx - 4.5, 42], [cx - 5, 54], 7, 5.2), group: 'leg' }),
+    ...gymBody(cx, { chest: 11 }),
+    { mat: 'skin', test: (x, y) => bone([cx - 10, 20], [cx - 12, 30], 8, 6.5)(x, y) || bone([cx - 12, 30], [cx - 11, 38], 6.5, 5.5)(x, y), group: 'arm-l' },
+    { mat: 'skin', test: ell(cx - 11, 39.5, 3.3, 3.3), group: 'arm-l' },
+    { mat: 'skin', test: (x, y) => bone([cx + 10, 20], [cx + 12, 30], 8, 6.5)(x, y) || bone([cx + 12, 30], [cx + 11, 37], 6.5, 5.5)(x, y), group: 'arm-r' },
+    { mat: 'band', test: (x, y) => rect(cx + 9, 33, cx + 14, 45)(x, y) || rect(cx + 10, 31, cx + 13, 32)(x, y), group: 'bottle' },
+    { mat: 'skin', test: ell(cx + 11.5, 37, 3.4, 3.2), group: 'arm-r' },
+    // La toalla: rodea el cuello y cae corta y ancha sobre el pecho, con una franja.
+    { mat: 'gi', test: (x, y) => bone([cx - 6, 17], [cx - 6, 25], 5, 5)(x, y) || bone([cx + 5, 17], [cx + 5, 25], 5, 5)(x, y) || bone([cx - 6, 16.5], [cx + 5, 16.5], 4.4)(x, y), group: 'towel' },
+    { mat: 'band', test: (x, y) => y === 23 && (bone([cx - 6, 17], [cx - 6, 25], 5, 5)(x, y) || bone([cx + 5, 17], [cx + 5, 25], 5, 5)(x, y)), group: 'towel' },
+    ...head(cx),
+  ];
+  return render(w, H, parts, face(cx, 'tranquilo'));
+}
+
+export const SPRITES = { push: push(), pull: pull(), legs: legs(), rest: rest(), bjj: bjj() };
+
+/** Los colores para revisar fuera de la app (la app usa los de theme.ts). */
+export const PREVIEW_COLORS = { o: '#24173F', a: '#F2A27C', A: '#C9725A', b: '#FFC9A8', h: '#2A1E5C', H: '#1C1240', i: '#4B3A8C', g: '#FFFFFF', G: '#C8C0EA', f: '#FFFFFF', e: '#1F5FD0', E: '#123D8F', d: '#4F86E8', t: '#4B2FD1', T: '#33208F', u: '#6E56E8', s: '#2A1E5C', S: '#1A1240', r: '#41327E', w: '#FFFFFF', W: '#C8C0EA', v: '#FFFFFF', n: '#FF5A36', N: '#C23E22', m: '#FF8A6A', p: '#5B5670', P: '#3A3550', q: '#8E89A8' };
+
+/** Un monito como SVG de pixeles, para las vistas previas. */
+export const spriteSvg = (rows, x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})" shape-rendering="crispEdges">${rows.map((r, yy) => [...r].map((c, xx) => (c === EMPTY ? '' : `<rect x="${xx}" y="${yy}" width="1" height="1" fill="${PREVIEW_COLORS[c]}"/>`)).join('')).join('')}</g>`;
+
+const main = process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1]);
+
+// ── Escribir los datos ──────────────────────────────────────────────────────
+function write() {
+const ground = (rows) => rows.length - [...rows].reverse().findIndex((r) => r.replace(/\./g, ''));
+const body = Object.entries(SPRITES)
+  .map(([pose, rows]) => `  ${pose}: {\n    w: ${rows[0].length},\n    h: ${rows.length},\n    ground: ${ground(rows)},\n    rows: [\n${rows.map((r) => `      '${r}',`).join('\n')}\n    ],\n  },`)
+  .join('\n');
+const letters = Object.entries(MATERIALS).map(([m, [b, s, h]]) => `${m}: ${b} ${s} ${h}`).join(' · ');
+fs.writeFileSync(
+  SALIDA,
+  `// Generado por tools/monito/sprites.mjs: no se edita a mano (decisión 0029).
+// Los monitos en pixel art: una cuadrícula de letras por pose. «${EMPTY}» es vacío y «${OUTLINE}» el contorno; cada material
+// tiene tres letras (base, sombra, brillo): ${letters}. Los colores los pone \`spritePalette\` en theme.ts.
+import type { Pose } from './index';
+
+export interface Sprite {
+  w: number;
+  h: number;
+  /** La fila donde el monito pisa el piso (la de abajo de su contorno, más uno). */
+  ground: number;
+  rows: readonly string[];
+}
+
+export const SPRITES: Record<Pose, Sprite> = {
+${body}
+};
+`,
+);
+console.log('sprites.ts', Object.entries(SPRITES).map(([p, r]) => `${p} ${r[0].length}×${r.length}`).join(', '));
+}
+
+if (main) {
+  write();
+  if (process.argv.includes('--ver')) {
+    const svg = (rows, s) => `<svg width="${rows[0].length * s}" height="${rows.length * s}">${spriteSvg(rows, 0, 0, s)}</svg>`;
+    const all = Object.values(SPRITES);
+    fs.writeFileSync(path.join(AQUI, 'sprites.html'), `<!doctype html><body style="margin:0;padding:24px;background:#F2EADB;display:flex;flex-wrap:wrap;gap:36px;align-items:flex-end">${all.map((r) => svg(r, 7)).join('')}<div style="width:100%"></div>${all.map((r) => svg(r, 2)).join('')}</body>`);
+  }
 }
