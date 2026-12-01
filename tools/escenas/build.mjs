@@ -69,7 +69,7 @@ fs.writeFileSync(
   DATOS,
   `// Generado por tools/escenas/build.mjs: no se edita a mano (decisión 0029).
 // Los lugares de Hoy: escenas impresas en papel, sin personaje. El monito va encima, parado en \`ground\` y centrado en
-// \`x\`, medidos en la caja de la escena (SCENE_BOX). Cuál sale cada día lo decide \`sceneOfDay\` (packages/core).
+// \`x\`, medidos en la caja de la escena (SCENE_BOX). Cuál sale hoy lo decide lib/scenes.ts (nextScene, en packages/core).
 import type { SceneKind } from '@rolar/core';
 
 export interface Scene {

@@ -4,7 +4,7 @@
 // - Emblema: en el disco con el color de qué tan cerca está el tapete.
 // Se pinta en la misma caja de 390 × 332 que los dibujos de antes, así nada se movió en las pantallas. Los monitos son
 // datos (figures/sprites.ts) y el de kimono lleva tu cinta.
-import { localDate, type Belt } from '@rolar/core';
+import type { Belt } from '@rolar/core';
 import { Image } from 'expo-image';
 import { memo, useId } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
@@ -14,9 +14,10 @@ import { FIGURE_BOX, type Pose } from '@/figures';
 import { SUNSET } from '@/figures/scenes';
 import { SPRITES } from '@/figures/sprites';
 import { useLook } from '@/lib/prefs';
+import { sceneFor } from '@/lib/scenes';
 import { radius, sceneColors, type Tone } from '@/theme';
 
-import { kindOfPose, sceneFor, SceneView } from './Scene';
+import { kindOfPose, SceneView } from './Scene';
 import { pixelSize, Sprite } from './Sprite';
 
 /** El disco ocupa casi todo lo alto de la caja; el monito, la mitad del disco. */
@@ -89,7 +90,7 @@ export const Persona = memo(function Persona({
     );
   }
   if (look === 'lugares') {
-    return <SceneView scene={sceneFor(kindOfPose(pose), localDate(new Date()))} pose={pose} belt={belt} width={width} height={height} style={[styles.card, style]} />;
+    return <SceneView scene={sceneFor(kindOfPose(pose))} pose={pose} belt={belt} width={width} height={height} style={[styles.card, style]} />;
   }
   const size = height * DISC;
   const halo = look === 'atardecer' ? sceneColors.sunHalo : tone.to;

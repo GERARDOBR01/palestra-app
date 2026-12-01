@@ -1,43 +1,59 @@
 import { describe, expect, it } from 'vitest';
 
 import { addDays } from './dates';
-import { sceneKind, sceneOfDay } from './scene';
+import { nextScene, sceneKind, sceneOfDay, type SceneTurn } from './scene';
 
-describe('sceneOfDay', () => {
-  it('cambia de escena cada día, sin repetir la de ayer', () => {
-    let day = '2026-11-20';
-    for (let k = 0; k < 30; k++) {
-      const next = addDays(day, 1);
-      expect(sceneOfDay(next, 3)).not.toBe(sceneOfDay(day, 3));
-      day = next;
+describe('nextScene', () => {
+  it('la primera vez empieza por la fecha', () => {
+    expect(nextScene(null, '2026-12-01', 3)).toEqual({ date: '2026-12-01', index: sceneOfDay('2026-12-01', 3) });
+  });
+
+  it('es la misma todo el día', () => {
+    const first = nextScene(null, '2026-12-01', 3);
+    expect(nextScene(first, '2026-12-01', 3)).toEqual(first);
+  });
+
+  it('cada día que sale, la siguiente: lunes, miércoles, viernes y lunes nunca repiten la anterior', () => {
+    let last: SceneTurn | null = null;
+    const seen: number[] = [];
+    for (const day of ['2026-11-30', '2026-12-02', '2026-12-04', '2026-12-07', '2026-12-09']) {
+      last = nextScene(last, day, 3);
+      seen.push(last.index);
     }
+    for (let k = 1; k < seen.length; k++) expect(seen[k]).not.toBe(seen[k - 1]);
+    // En tres días de gym se ven los tres lugares.
+    expect([...new Set(seen.slice(0, 3))]).toHaveLength(3);
   });
 
-  it('da la vuelta: en tantos días como escenas, sale cada una una vez', () => {
-    const seen = [0, 1, 2].map((k) => sceneOfDay(addDays('2026-12-01', k), 3));
-    expect([...seen].sort()).toEqual([0, 1, 2]);
-    expect(sceneOfDay(addDays('2026-12-01', 3), 3)).toBe(seen[0]);
+  it('no importa cuántos días pasen en medio', () => {
+    const last = { date: '2026-12-01', index: 1 };
+    expect(nextScene(last, '2026-12-03', 3).index).toBe(2);
+    expect(nextScene(last, '2027-02-01', 3).index).toBe(2);
   });
 
-  it('es la misma todo el día y en cualquier teléfono: solo depende de la fecha', () => {
-    expect(sceneOfDay('2026-12-01', 2)).toBe(sceneOfDay('2026-12-01', 2));
+  it('da la vuelta al final de la lista', () => {
+    expect(nextScene({ date: '2026-12-01', index: 2 }, '2026-12-02', 3).index).toBe(0);
   });
 
-  it('funciona con fechas anteriores al primer día de la cuenta', () => {
-    const before = sceneOfDay('2025-12-30', 3);
-    expect(before).toBeGreaterThanOrEqual(0);
-    expect(before).toBeLessThan(3);
-    expect(sceneOfDay('2025-12-31', 3)).not.toBe(before);
-  });
-
-  it('con una sola escena, siempre esa', () => {
-    expect(sceneOfDay('2026-12-01', 1)).toBe(0);
-    expect(sceneOfDay('2027-03-15', 1)).toBe(0);
+  it('si la lista se acorta (una escena menos), el índice guardado sigue cayendo dentro', () => {
+    expect(nextScene({ date: '2026-12-01', index: 2 }, '2026-12-01', 2).index).toBe(0);
+    expect(nextScene({ date: '2026-12-01', index: 2 }, '2026-12-02', 2).index).toBe(1);
   });
 
   it('sin escenas es un error del programa, no un día sin dibujo', () => {
-    expect(() => sceneOfDay('2026-12-01', 0)).toThrow(RangeError);
+    expect(() => nextScene(null, '2026-12-01', 0)).toThrow(RangeError);
     expect(() => sceneOfDay('2026-12-01', 1.5)).toThrow(RangeError);
+  });
+});
+
+describe('sceneOfDay', () => {
+  it('solo depende de la fecha y cae dentro de la lista, también antes del primer día de la cuenta', () => {
+    for (let k = -5; k < 10; k++) {
+      const i = sceneOfDay(addDays('2026-01-01', k), 3);
+      expect(i).toBeGreaterThanOrEqual(0);
+      expect(i).toBeLessThan(3);
+    }
+    expect(sceneOfDay('2026-12-01', 1)).toBe(0);
   });
 });
 

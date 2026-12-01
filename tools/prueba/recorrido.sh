@@ -28,6 +28,19 @@ toca() {
   viva "después de tocar «$1»"
 }
 atras() { adb shell input keyevent 4; sleep 2; }
+# El lugar que se ve («Lugar: Miami»), y que dos días del mismo tipo no lo repitan.
+lugar() { leer; python3 "$AQUI/ui.py" empieza "Lugar:" ui.xml || true; }
+distintos() { [ -n "$1" ] && [ "$1" != "$2" ] || { echo "::error::Se repitió el lugar ($3): «$1» y «$2»."; exit 1; }; }
+# El monito que se ve (su etiqueta de accesibilidad).
+monito() { leer; python3 "$AQUI/ui.py" empieza "Tu monito" ui.xml || true; }
+# Desliza a la izquierda en la parte de arriba (la escena o el disco) y revisa que cambie el monito.
+desliza() {
+  local antes despues
+  antes=$(monito)
+  adb shell input swipe 950 760 130 760 800; sleep 3; viva "al deslizar"
+  despues=$(monito)
+  [ -n "$antes" ] && [ "$antes" != "$despues" ] || { echo "::error::Deslizar no cambió el monito ($1): «$antes» → «$despues»."; foto "no-deslizo"; exit 1; }
+}
 # La fecha del teléfono (YYYY-MM-DD) a las 10 de la mañana; la app se abre de cero para que lo tome.
 dia() {
   local y=${1:0:4} m=${1:5:2} d=${1:8:2}
@@ -47,17 +60,25 @@ adb install -r "$APK" > /dev/null
 adb logcat -c
 
 # ── Los días: jiu jitsu (martes y jueves), gym (lunes, miércoles, viernes) y descanso, cada uno con su lugar ──
-dia 2026-12-01; hay "Jiu jitsu"; hay "Anotar jiu jitsu"; foto hoy-martes-jiu-jitsu
-dia 2026-12-03; hay "Jiu jitsu"; foto hoy-jueves-jiu-jitsu
-dia 2026-12-08; hay "Jiu jitsu"; foto hoy-martes-otro-lugar
-dia 2026-12-04; hay "Ver la hoja"; foto hoy-viernes-gym
-dia 2026-12-07; hay "Ver la hoja"; foto hoy-lunes-gym
-dia 2026-12-06; hay "Descanso"; foto hoy-domingo-descanso
-dia 2026-12-12; hay "Descanso"; foto hoy-sabado-descanso
+dia 2026-12-01; hay "Jiu jitsu"; hay "Anotar jiu jitsu"; foto hoy-martes-jiu-jitsu; j1=$(lugar)
+dia 2026-12-03; hay "Jiu jitsu"; foto hoy-jueves-jiu-jitsu; j2=$(lugar)
+dia 2026-12-08; hay "Jiu jitsu"; foto hoy-martes-otro-lugar; j3=$(lugar)
+distintos "$j1" "$j2" "martes y jueves"; distintos "$j2" "$j3" "jueves y martes"; distintos "$j1" "$j3" "tres días de jiu jitsu"
+dia 2026-12-04; hay "Ver la hoja"; foto hoy-viernes-gym; g1=$(lugar)
+dia 2026-12-07; hay "Ver la hoja"; foto hoy-lunes-gym; g2=$(lugar)
+distintos "$g1" "$g2" "viernes y lunes de gym"
+dia 2026-12-06; hay "Descanso"; foto hoy-domingo-descanso; d1=$(lugar)
+dia 2026-12-12; hay "Descanso"; foto hoy-sabado-descanso; d2=$(lugar)
+distintos "$d1" "$d2" "dos descansos"
+echo "Lugares: jiu jitsu $j1, $j2, $j3; gym $g1, $g2; descanso $d1, $d2."
 
-# Deslizar cambia el monito por el de la otra opción del día.
+# Los puntos y deslizar cambian el monito por el de la otra opción del día; la escena se queda.
 dia 2026-12-02; hay "Ver la hoja"; foto hoy-miercoles-gym
-adb shell input swipe 900 600 150 600 300; sleep 2; viva "al deslizar"; foto hoy-otra-opcion
+antes=$(monito); toca "Otra opción"; despues=$(monito)
+[ -n "$antes" ] && [ "$antes" != "$despues" ] || { echo "::error::«Otra opción» no cambió el monito: «$antes» → «$despues»."; foto "no-cambio"; exit 1; }
+foto hoy-otra-opcion
+desliza "lugares"; foto hoy-deslizar
+dia 2026-12-02
 
 # ── Un entreno de principio a fin ──
 toca "Ver la hoja"; hay "Salió como en la hoja"; foto la-hoja
@@ -71,6 +92,7 @@ dia 2026-12-01; toca "Anotar jiu jitsu"; hay "Qué fue"; foto anotar-jiu-jitsu; 
 # ── Los tres estilos: Lugares, Atardecer y Emblema ──
 toca "Tú"; hay "Estilo"; foto tu
 toca "Lugares"; toca "Atardecer"; toca "Hoy"; foto hoy-atardecer
+desliza "atardecer"; foto hoy-atardecer-deslizar
 toca "Tú"; toca "Atardecer"; toca "Emblema"; toca "Hoy"; foto hoy-emblema
 toca "Tú"; toca "Emblema"; toca "Lugares"; toca "Hoy"; hay "Jiu jitsu"
 

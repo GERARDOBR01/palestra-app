@@ -17,8 +17,11 @@ pictogramas).
   papel, con trama de puntos y grano. La morada es de Rolar y va en todas; la segunda cambia con el lugar.
   - Jiu jitsu: Japón, Brasil y California. Gym: playa (un gym al aire libre, homenaje sin marca), Miami y una azotea.
     Descanso: lago y hamaca.
-  - Cuál sale lo decide `sceneOfDay` (`packages/core/src/scene.ts`): una distinta cada día, en vuelta, así nunca se
-    repite la de ayer. Es la misma todo el día y en cualquier teléfono.
+  - Cuál sale lo decide `nextScene` (`packages/core/src/scene.ts`) con lo que recuerda el teléfono
+    (`apps/mobile/src/lib/scenes.ts`): cada día que sale un tipo de lugar, el siguiente de ese tipo, en vuelta. Así dos días
+    de gym seguidos nunca repiten, aunque en medio haya jiu jitsu o descanso. Contar por días del calendario (la primera
+    versión) repetía el lugar de viernes a lunes; lo encontró el recorrido del emulador. Es el mismo todo el día y en cada
+    pantalla.
   - Son imágenes (WebP, de 115 a 183 KB) y no SVG en vivo: la trama y el grano costarían mucho en Android.
 - **Monitos en pixel art** (`tools/monito/sprites.mjs` → `apps/mobile/src/figures/sprites.ts`): uno por tipo de día, de
   frente, con proporciones de juego de peleas. Empuje: press con mancuernas; jalón: colgado de la barra; pierna:
@@ -39,7 +42,7 @@ pictogramas).
   cada escena es del lugar y vive solo en la imagen.
 
 **Cómo se prueba.**
-- Vitest: la regla de la escena (`scene.test.ts`) y que cada monito se pueda pintar con cualquier cinta
+- Vitest: la regla de los lugares (`scene.test.ts`, también con lunes-miércoles-viernes) y que cada monito se pueda pintar con cualquier cinta
   (`sprites.test.ts`).
 - Una Supabase de mentira (`apps/mobile/dobles/`, solo con `ROLAR_DOBLES=1`) para ver la app sin datos reales: en el
   navegador (que vuelve a funcionar) y en el **recorrido del emulador** (`tools/prueba/recorrido.sh`, workflow

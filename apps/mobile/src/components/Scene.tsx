@@ -1,13 +1,13 @@
-// Los lugares (decisión 0029): una escena impresa y tu monito parado en ella. La escena sale del tipo de día y de la fecha
-// (sceneOfDay, en packages/core); el monito, de lo que toca. Si no cabe entera, se recorta el cielo: el piso, el monito
-// y lo de abajo siempre se ven.
-import { sceneOfDay, type Belt, type SceneKind } from '@rolar/core';
+// Los lugares (decisión 0029): una escena impresa y tu monito parado en ella. Qué escena sale hoy lo decide
+// lib/scenes.ts; el monito, lo que toca. Si no cabe entera, se recorta el cielo: el piso, el monito y lo de abajo siempre
+// se ven.
+import type { Belt, SceneKind } from '@rolar/core';
 import { Image } from 'expo-image';
 import { useEffect, useRef, type ComponentRef, type ReactNode } from 'react';
 import { ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import type { Pose } from '@/figures';
-import { SCENE_BOX, SCENES, type Scene } from '@/figures/scenes';
+import { SCENE_BOX, type Scene } from '@/figures/scenes';
 import { SPRITES } from '@/figures/sprites';
 
 import { pixelSize, Sprite } from './Sprite';
@@ -17,12 +17,6 @@ const SPRITE_HEIGHT = 126;
 
 /** El tipo de lugar de una pose: el kimono va al tapete, el descanso a descansar, lo demás al gym. */
 export const kindOfPose = (pose: Pose): SceneKind => (pose === 'bjj' ? 'bjj' : pose === 'rest' ? 'rest' : 'gym');
-
-/** La escena de un tipo de día en una fecha (YYYY-MM-DD). */
-export function sceneFor(kind: SceneKind, date: string): Scene {
-  const options = SCENES.filter((s) => s.kind === kind);
-  return options[sceneOfDay(date, options.length)]!;
-}
 
 /** Dónde va el monito: su esquina de arriba a la izquierda, en puntos, dentro de una escena de ancho `width` y alto `height`. */
 function spriteSpot(scene: Scene, pose: Pose, width: number, height: number) {
@@ -40,7 +34,8 @@ function Backdrop({ scene, width, height }: { scene: Scene; width: number; heigh
       source={scene.image}
       style={{ position: 'absolute', left: 0, bottom: 0, width, height: (SCENE_BOX.height * width) / SCENE_BOX.width }}
       contentFit="cover"
-      accessible={false}
+      accessible
+      accessibilityLabel={`Lugar: ${scene.name}`}
       // Las escenas vienen en la app: sin transición, para que no parpadee al volver a la pantalla.
       transition={null}
     />
