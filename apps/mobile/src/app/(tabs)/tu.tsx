@@ -24,7 +24,7 @@ import { PRIVACY_URL } from '@/lib/links';
 import { scheduleGymReminders } from '@/lib/notify';
 import { useOutbox } from '@/lib/outbox';
 import { usePrefs, type Prefs } from '@/lib/prefs';
-import { ART_HELP, ART_OPTIONS, BJJ_KINDS, EXPERIENCE_OPTIONS, GOAL_OPTIONS, MINUTES, MODE_HELP, MODES, PLACE_OPTIONS, REMINDER_HOURS, REST_START_HELP, REST_STARTS } from '@/lib/profile-options';
+import { BJJ_KINDS, EXPERIENCE_OPTIONS, GOAL_OPTIONS, LOOK_HELP, LOOK_OPTIONS, MINUTES, MODE_HELP, MODES, PLACE_OPTIONS, REMINDER_HOURS, REST_START_HELP, REST_STARTS } from '@/lib/profile-options';
 import { useSession } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
 import { beltColors, makeStyles, space, type, useTheme } from '@/theme';
@@ -195,8 +195,8 @@ export default function Tu() {
           </Group>
 
           {/* Arriba, junto a tu cinta: es lo que más se ve de la app (decisión 0023). */}
-          <Group title="Cómo se ve" note={ART_HELP[prefs.art]}>
-            <SelectRow label="Estilo de los dibujos" options={ART_OPTIONS} value={prefs.art} onChange={(art) => change({ art })} />
+          <Group title="Cómo se ve" note={LOOK_HELP[prefs.look]}>
+            <SelectRow label="Estilo" options={LOOK_OPTIONS} value={prefs.look} onChange={(look) => change({ look })} />
           </Group>
 
           <Group title="Tu plan" note="Con esto armo cada día: qué toca, cuántos ejercicios, cuántas repeticiones y qué tan duro.">

@@ -21,7 +21,7 @@ export const CLOUD_KEYS = [
   'belt',
   'onboarded',
   'welcome',
-  'art',
+  'look',
 ] as const satisfies readonly (keyof Prefs)[];
 
 export type CloudPrefs = Partial<Pick<Prefs, (typeof CLOUD_KEYS)[number]>>;

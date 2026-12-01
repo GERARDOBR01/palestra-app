@@ -1,4 +1,4 @@
-import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold } from '@expo-google-fonts/inter';
+import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Inter_900Black } from '@expo-google-fonts/inter';
 import { useFonts } from 'expo-font';
 import * as Notifications from 'expo-notifications';
 import { router, Stack } from 'expo-router';
@@ -24,7 +24,7 @@ export { ErrorScreen as ErrorBoundary };
 
 export default function RootLayout() {
   // Con useFonts funcionan también en Expo Go. Si una fuente falla, la app sigue con la del sistema.
-  const [fontsLoaded, fontError] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold });
+  const [fontsLoaded, fontError] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Inter_900Black });
   const { scheme } = useTheme();
   // Lo que se ve detrás de las pantallas mientras cambian: sin esto, en oscuro parpadea blanco.
   useEffect(() => {
