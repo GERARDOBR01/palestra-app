@@ -73,6 +73,13 @@ jobs:
       - run: ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a
         working-directory: apps/mobile/android
       - run: cp apps/mobile/android/app/build/outputs/apk/release/app-release.apk rolar.apk
+      # Antes de publicarlo: que hable con la nube de verdad y no traiga la Supabase de mentira de las pruebas.
+      - name: Revisar que sea el APK de verdad
+        run: tools/prueba/apk-real.sh rolar.apk "$EXPO_PUBLIC_SUPABASE_URL"
+      # Y que la nube tenga todo lo que esta versión usa (tablas, columnas, funciones), sin sesión y sin escribir nada.
+      # Va después de compilar: si este push trae una migración, el flujo «Nube» ya tuvo tiempo de aplicarla.
+      - name: Contrato con la nube
+        run: node tools/prueba/nube.mjs
       - name: Borrador de release (solo lo ve el dueño)
         env:
           GH_TOKEN: ${{ github.token }}
