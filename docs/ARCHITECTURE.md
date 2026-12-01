@@ -79,7 +79,7 @@ La app sale con la voz en beta ([decisión 0008](decisions/0008-beta-con-mejora-
 | Guardar el registro anclado y el confirmado en `parses` | `supabase/migrations/*_parses_grounded_and_confirmed.sql` | ✅ Aplicada en la nube |
 | Confirmar en una transacción (`confirm_parse`) | `supabase/migrations/*_confirm_parse.sql` | ✅ Aplicada en la nube |
 | Reglas de confirmar: preguntas, edición, validación, resumen | `packages/core/src/confirm.ts` | ✅ Con tests |
-| Pantallas: entrar, bienvenida, Hoy (qué toca hoy), Diario (sesiones, tu cuerpo, ejercicios), Tú, el entrenador, grabar, Revisar, Entreno (hoja, foco o lista), un ejercicio, jiu jitsu, dolores, contraseña | `apps/mobile/src/app/` (pestañas en `(tabs)/`, barra en `components/TabBar.tsx`) | ✅ Vistas en web con una nube simulada |
+| Pantallas: entrar, bienvenida, Hoy (qué toca hoy, en su lugar), Diario (sesiones, tu cuerpo, ejercicios), Tú, el entrenador, grabar, Revisar, Entreno (hoja, foco o lista), un ejercicio, jiu jitsu, dolores, contraseña | `apps/mobile/src/app/` (pestañas en `(tabs)/`, barra en `components/TabBar.tsx`) | ✅ Vistas en web con una nube simulada |
 | Entreno guiado: borrador, marcar series, qué se guarda | `packages/core/src/guided.ts` | ✅ Con tests |
 | Descanso entre series y cuándo subir el peso | `packages/core/src/training.ts` (reloj y aviso en `apps/mobile/src/lib/rest-timer.ts`) | ✅ Con tests |
 | Récords, 1RM estimado, tendencia y sesiones por semana | `packages/core/src/records.ts` | ✅ Con tests |
@@ -94,9 +94,13 @@ La app sale con la voz en beta ([decisión 0008](decisions/0008-beta-con-mejora-
 | Dictar series (gramática) y el oído del teléfono | `packages/core/src/spoken.ts`, `apps/mobile/src/lib/dictation.ts` | ✅ Gramática con tests; falta probar en un teléfono |
 | La nube sin PC (migraciones y funciones) | `.github/workflows/nube.yml` | ⏳ Falta poner los tres secretos |
 | APK sin PC | `.github/workflows/apk.yml` → release `apk` ([decisión 0011](decisions/0011-apk-y-uso-diario.md)) | ✅ |
-| Tema: claro y oscuro según el teléfono, escala de iOS, color por cercanía al tapete | `apps/mobile/src/theme.ts` (ver [`ESENCIA.md`](ESENCIA.md) y la [decisión 0015](decisions/0015-personas-y-cercania.md)) | ✅ |
+| Tema: papel en claro, oscuro según el teléfono, escala de iOS, letra de póster, color por cercanía al tapete | `apps/mobile/src/theme.ts` (ver [`ESENCIA.md`](ESENCIA.md) y las decisiones [0015](decisions/0015-personas-y-cercania.md) y [0029](decisions/0029-lugares-y-monitos.md)) | ✅ |
 | Cercanía al tapete, la semana y el mes en sellos | `packages/core/src/mat.ts` | ✅ Con tests |
-| Las personas, los sellos y el cuerpo por zonas (vectores) | `apps/mobile/src/figures/`, `components/{Persona,DayStamp,BodyMap}.tsx`; cómo se hacen: `tools/personas/` | ✅ |
+| Los lugares (escenas impresas) y la escena de cada día | `apps/mobile/assets/escenas/`, `figures/scenes.ts`, `components/Scene.tsx`; la regla: `packages/core/src/scene.ts`; cómo se hacen: `tools/escenas/` | ✅ Con tests ([decisión 0029](decisions/0029-lugares-y-monitos.md)) |
+| Los monitos en pixel art (con tu cinta) y sus tres estilos | `figures/sprites.ts`, `components/{Sprite,Persona}.tsx`; cómo se hacen: `tools/monito/` | ✅ Con tests |
+| Los sellos (pictogramas) y el cuerpo por zonas (vectores) | `figures/{pictos.ts,body.json}`, `components/{Picto,DayStamp,BodyMap}.tsx`; el cuerpo: `tools/personas/` | ✅ |
+| Supabase de mentira (pruebas y vista web) | `apps/mobile/dobles/`, `apps/mobile/metro.config.js` (solo con `ROLAR_DOBLES=1`) | ✅ |
+| Recorrido en el emulador de Android | `tools/prueba/recorrido.sh`, `.github/workflows/recorrido.yml` (en cada PR de la app) | ✅ |
 | Fechas en español, semana y línea de cierre | `packages/core/src/{dates,progress}.ts` | ✅ Con tests |
 | Cola sin conexión (audio en Documentos, estado en SQLite) | `apps/mobile/src/lib/{uploads.tsx,upload-steps.ts}` | ✅ Pasos con tests |
 | BJJ: sesiones (tipo, minutos, esfuerzo) | `bjj_sessions` | ✅ Cuentan para la fatiga |

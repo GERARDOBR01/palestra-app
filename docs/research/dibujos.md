@@ -1,8 +1,8 @@
 # Los dibujos: qué usan las apps
 
 30-nov-2026. Qué hacen las apps que se ven bien para tener dibujos y personajes con estilo, y qué le sirve a Rolar.
-Punto de partida: los pictogramas de la [decisión 0023](../decisions/0023-pictogramas.md) y la hoja
-`capturas/dibujos-actuales.png`.
+Punto de partida: los pictogramas de la [decisión 0023](../decisions/0023-pictogramas.md). Lo que salió de aquí está en
+la [decisión 0029](../decisions/0029-lugares-y-monitos.md); los bocetos, en `docs/diseno/` y `tools/monito/bocetos/`.
 
 ## Las cinco maneras
 
