@@ -35,9 +35,11 @@ eso la regla del proyecto es poner la lógica en `core`.
 
 ## El recorrido en el emulador
 
-`tools/prueba/prueba.sh` (en la rama temporal de pruebas) abre la app en un Android de verdad, toca como lo harías tú
-(`tap "Me duele"`), revisa que aparezca lo que debe (`hay "Hombro"`) y saca fotos. Usa una Supabase **de mentira**
-(`apps/mobile/dobles/supabase.js`) para no tocar datos reales. Lección que nos dejó: esos datos viven en memoria y se
+`tools/prueba/recorrido.sh` abre la app en un Android de verdad (el workflow «Recorrido», en cada pull request que toque
+la app), cambia la fecha del teléfono para pasar por días de jiu jitsu, gym y descanso, toca como lo harías tú
+(`toca "Ver la hoja"`), revisa que aparezca lo que debe (`hay "Hecho."`) y saca fotos. Usa una Supabase **de mentira**
+(`apps/mobile/dobles/supabase.ts`, solo con `ROLAR_DOBLES=1`) para no tocar datos reales; la misma sirve para ver la
+app en el navegador. Lección que nos dejó: esos datos viven en memoria y se
 borran si Android reinicia la pantalla (al cambiar el tamaño de letra), y eso pareció un error de la app que no lo era.
 **Un falso positivo también es un error: el de la prueba.**
 

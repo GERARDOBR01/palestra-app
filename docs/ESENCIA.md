@@ -78,21 +78,28 @@ Hoy: lo que toca y por qué ──(un botón)──► La hoja: el día entero d
 
 ## Cómo se ve
 
-Como una buena app de iOS, con algo suyo: **personas que hacen el ejercicio y un disco con color** ([decisión 0015](decisions/0015-personas-y-cercania.md)).
+Como una buena app de iOS hecha de papel, con algo suyo: **un lugar impreso cada día y tu monito en pixel art**, como un
+juego de peleas de los 90 ([decisión 0029](decisions/0029-lugares-y-monitos.md)).
 
-- **Las personas** (`components/Persona.tsx`, `src/figures/pictos.ts`, [decisión 0023](decisions/0023-pictogramas.md)). Pictogramas:
-  trazos gruesos con puntas redondas que no intentan ser humanos, quietos, una pose por día. Empuje (banca), jalón (dominada), pierna
-  (sentadilla), descanso, y en jiu jitsu dos agarrados: uno lleva tu cinta. Dos estilos que eliges en Tú: **Atardecer** (siluetas con luz
-  de borde contra el sol, con franjas y grano; el de siempre) y **Emblema** (blanco sobre el disco del tapete). Detrás, un halo: que no se vea plano.
-- **El disco.** Lo único con color en cada pantalla, junto con su botón. Es el disco de pesas, el círculo del tapete, el botón que marca
-  la serie, el aro del descanso, el sello del día y el ícono.
-- **El color es la cercanía al tapete** (`toneOf`). Azul lejos, índigo a uno o dos días, morado el día de jiu jitsu. Lo demás es blanco, negro y
-  grises. La figura también lo dice: nadie depende de ver bien el color.
+- **Los lugares** (`components/Scene.tsx`, `figures/scenes.ts`). Escenas impresas a dos tintas sobre papel, con trama y
+  grano: la morada de Rolar y una del lugar. Jiu jitsu en Japón, Brasil o California; gym en la playa, Miami o una
+  azotea; descanso en el lago o la hamaca. Cada día que sale un tipo de lugar, el siguiente de ese tipo (`nextScene`). En Hoy van arriba, a todo lo ancho.
+- **Tu monito** (`components/Sprite.tsx`, `figures/sprites.ts`). Pixel art de frente, uno por tipo de día: press con
+  mancuernas, colgado de la barra, sentadilla, descanso con toalla y, en jiu jitsu, de kimono en guardia **con tu cinta**.
+  No intenta ser humano: cabeza, manos y pies grandes, contorno de un pixel. Deslizar en Hoy enseña el de la otra opción.
+- **Tres estilos** que eliges en Tú: **Lugares** (el de siempre), **Atardecer** (el monito en un disco con el sol impreso)
+  y **Emblema** (en el disco con el color del tapete).
+- **La letra de póster.** En Hoy, lo que toca va grande, en mayúsculas y pesado, como un cartel de pelea; lo demás sigue
+  con la escala de iOS.
+- **El color es la cercanía al tapete** (`toneOf`). Azul lejos, índigo a uno o dos días, morado el día de jiu jitsu: en
+  el botón principal, los sellos y el título de Hoy. La segunda tinta de cada escena es del lugar y se queda en la escena.
+  Lo demás es papel, tinta y grises cálidos. La figura también lo dice: nadie depende de ver bien el color.
+- **El disco.** El disco de pesas, el botón que marca la serie, el aro del descanso, el sello del día y el ícono.
 - **Los sellos** (`components/DayStamp.tsx`). Cada día entrenado queda como un disco con su silueta, en la semana y en el mes. Hoy es un aro;
   el jiu jitsu que viene, un aro suave. Los sellos no se pierden; la racha cuenta semanas (ver «Lo que te da gusto»).
 - **Tu cuerpo** (`components/BodyMap.tsx`). De frente y de espaldas: sin color lo fresco, claro lo que se recupera, lleno lo cargado. Las palabras van debajo.
 - **La cinta** (`components/BeltBand.tsx`). De lado a lado en Tú, y puesta en la persona de jiu jitsu.
-- **Claro y oscuro**, según el teléfono.
+- **Claro y oscuro**, según el teléfono. En claro, papel; las escenas se ven igual en los dos.
 - **Formas de iOS.** Título grande, listas agrupadas, cápsulas, hojas que suben, menú junto a lo que tocas y barra que flota. Lo que flota va
   sólido y con sombra: desenfocar en vivo sale caro en Android.
 - **Tipografía.** Inter, con la escala de iOS y números tabulares para que las series se alineen.

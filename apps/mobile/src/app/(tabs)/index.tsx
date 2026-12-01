@@ -28,6 +28,7 @@ import {
   nextInPlan,
   progressOf,
   recommend,
+  sceneKind,
   sessionFocus,
   weekStamps,
   withPlan,
@@ -40,6 +41,7 @@ import {
 } from '@rolar/core';
 import { randomUUID } from 'expo-crypto';
 import { router, useFocusEffect } from 'expo-router';
+import { setStatusBarStyle } from 'expo-status-bar';
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, RefreshControl, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -48,9 +50,11 @@ import { DayStamp } from '@/components/DayStamp';
 import { Disc } from '@/components/Disc';
 import { Icon } from '@/components/Icon';
 import { Persona } from '@/components/Persona';
+import { SceneHero } from '@/components/Scene';
 import { useTabRoom } from '@/components/TabBar';
 import { ask, BottomSheet, Button, Card, Group, LinkRow, Muted, SelectList, StatusBand, Toggles } from '@/components/ui';
 import { FIGURE_BOX, type Pose } from '@/figures';
+import { SCENE_BOX } from '@/figures/scenes';
 import { ENERGY } from '@/lib/profile-options';
 import { putPain } from '@/lib/pains';
 import { useCached } from '@/lib/cache';
@@ -58,12 +62,13 @@ import { dayKey, readDraft } from '@/lib/draft';
 import { dayContext, fetchDay, toLogged, withPending, type PainRow, type PendingParse } from '@/lib/history';
 import { readBody } from '@/lib/health';
 import { useOutbox } from '@/lib/outbox';
-import { readPrefs, useArt, usePrefs, WELCOME_VERSION } from '@/lib/prefs';
+import { readPrefs, useLook, usePrefs, WELCOME_VERSION } from '@/lib/prefs';
+import { sceneFor } from '@/lib/scenes';
 import { useSession } from '@/lib/session';
 import { useTemplates } from '@/lib/templates';
 import { describe, type Upload } from '@/lib/upload-steps';
 import { useUploads } from '@/lib/uploads';
-import { makeStyles, space, toneOf, type, useTheme, type Tone } from '@/theme';
+import { font, makeStyles, posterSize, sceneColors, space, toneOf, type, useTheme, type Tone } from '@/theme';
 
 /** La hora de un día local como ISO, para anotar algo de ayer sin hora. */
 function atLocal(date: string, hour: number): string {
@@ -76,6 +81,9 @@ export default function Hoy() {
   const { color, scheme } = useTheme();
   const insets = useSafeAreaInsets();
   const room = useTabRoom();
+  const screen = useWindowDimensions();
+  // En los lugares (decisión 0029), la escena del día va arriba a todo lo ancho y el monito vive en ella.
+  const lugares = useLook() === 'lugares';
   const userId = useSession().session?.user.id;
   const { pending: queue, finished, retryNow, retry, discard } = useUploads();
   const outbox = useOutbox();
@@ -110,6 +118,15 @@ export default function Hoy() {
       if (finished >= 0 && outbox.delivered >= 0) load();
     }, [load, finished, outbox.delivered, userId, reloadRoutines]),
   );
+  // Sobre el papel de la escena, la hora y la batería van oscuras, también en modo oscuro. Al salir, como siempre.
+  useFocusEffect(
+    useCallback(() => {
+      if (!lugares) return;
+      setStatusBarStyle('dark');
+      return () => setStatusBarStyle('auto');
+    }, [lugares]),
+  );
+
   // Para que «reintento en 30 s» avance solo.
   useEffect(() => {
     if (!uploading.length) return;
@@ -185,19 +202,61 @@ export default function Hoy() {
 
   const finishedToday = !draft && doneToday.length > 0 && !!data && !alsoGym;
 
+  // El monito de la escena: el del entreno en curso, el de lo que ya hiciste o el de cada opción del día.
+  const mat = matDay && !alsoGym;
+  const gymDone = doneToday.find((a) => a.type === 'gym');
+  const heroPoses: Pose[] = draft
+    ? [draft.focus ?? 'push']
+    : finishedToday
+      ? [gymDone?.type === 'gym' ? (sessionFocus(gymDone.exercises) ?? 'push') : 'bjj']
+      : shownOptions.map((o) => poseOf(o, mat));
+  const heroAt = draft || finishedToday || !shownOptions.length ? 0 : pick % shownOptions.length;
+  const firstPose = heroPoses[0];
+  // Solo en los lugares y cuando ya se sabe qué toca: pedirla hace avanzar la vuelta de ese tipo de lugar.
+  const scene =
+    lugares && firstPose ? sceneFor(sceneKind({ mat: finishedToday ? !gymDone : mat, gym: firstPose !== 'rest' && firstPose !== 'bjj' }), today) : null;
+  // Entera si cabe; si no, se recorta el cielo para que el botón no quede tan abajo (nunca menos que la fecha y el monito).
+  const fullScene = (screen.width * SCENE_BOX.height) / SCENE_BOX.width;
+  const heroHeight = Math.round(Math.min(fullScene, Math.max(screen.height - room - BELOW_SCENE, insets.top + MIN_SCENE)));
+
   return (
     <View style={styles.screen}>
       <ScrollView
-        contentContainerStyle={[styles.content, { paddingTop: insets.top + space.lg, paddingBottom: room }]}
+        contentContainerStyle={[styles.content, { paddingTop: lugares ? 0 : insets.top + space.lg, paddingBottom: room }]}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={color.accent} colors={[color.accent]} progressViewOffset={insets.top} />}
       >
-        <View style={styles.head}>
-          <Text style={styles.date}>{capitalize(longDate(today))}</Text>
-          <Text accessibilityRole="header" style={styles.large}>
-            {finishedToday ? 'Listo' : 'Hoy'}
-          </Text>
-          <Week days={weekStamps(ctx?.activities ?? [], plan, today)} />
-        </View>
+        {lugares ? (
+          <>
+            <SceneHero
+              scene={scene}
+              poses={heroPoses}
+              at={heroAt}
+              onAt={setPick}
+              belt={mine.belt}
+              width={screen.width}
+              height={heroHeight}
+              header={
+                <View style={[styles.head, { paddingTop: insets.top + space.lg }]}>
+                  <Text style={styles.sceneDate}>{longDate(today)}</Text>
+                  <Text accessibilityRole="header" style={styles.sceneTitle}>
+                    {finishedToday ? 'Listo' : 'Hoy'}
+                  </Text>
+                </View>
+              }
+            />
+            <View style={styles.head}>
+              <Week days={weekStamps(ctx?.activities ?? [], plan, today)} />
+            </View>
+          </>
+        ) : (
+          <View style={styles.head}>
+            <Text style={styles.date}>{capitalize(longDate(today))}</Text>
+            <Text accessibilityRole="header" style={styles.large}>
+              {finishedToday ? 'Listo' : 'Hoy'}
+            </Text>
+            <Week days={weekStamps(ctx?.activities ?? [], plan, today)} />
+          </View>
+        )}
 
         <View style={styles.status}>
           {day.offline && <Muted>Sin conexión: ves lo último que se guardó.</Muted>}
@@ -235,7 +294,7 @@ export default function Hoy() {
         </View>
 
         {draft ? (
-          <InProgress draft={draft} tone={tone} />
+          <InProgress draft={draft} tone={tone} hero={!lugares} />
         ) : finishedToday ? (
           <Finished
             done={doneToday}
@@ -243,6 +302,7 @@ export default function Hoy() {
             exercises={exerciseList(data.gym.filter((g) => localDate(new Date(g.performed_at)) === today).flatMap((g) => g.gym_exercises.map((e) => e.exercise_id)))}
             tone={tone}
             belt={mine.belt}
+            hero={!lugares}
             reminder={reminder}
             // Hay quien hace técnica en la mañana y pesas en la tarde: el gym sigue a un toque, en suave.
             onGym={
@@ -262,6 +322,7 @@ export default function Hoy() {
             matDay={matDay && !alsoGym}
             near={near}
             belt={mine.belt}
+            hero={!lugares}
             notice={notice}
             reminder={reminder}
             sheet={mine.mode === 'sheet'}
@@ -292,7 +353,7 @@ export default function Hoy() {
           </View>
         )}
       </ScrollView>
-      <StatusBand color={color.bg} />
+      <StatusBand color={lugares ? sceneColors.paper : color.bg} />
     </View>
   );
 }
@@ -308,6 +369,11 @@ function useHero(extra = 0) {
 }
 
 const JOINTS = Object.keys(JOINT) as Joint[];
+
+/** Lo que va debajo de la escena de los lugares (semana, título, por qué y botones), para que el botón no se esconda. */
+const BELOW_SCENE = 400;
+/** Lo mínimo de escena debajo de la barra de estado: la fecha, el «Hoy» y el monito. */
+const MIN_SCENE = 290;
 
 /** «3 en tu plan», «2 guardadas» o «Arma la tuya». */
 const routineCount = (inPlan: number, all: number) =>
@@ -327,6 +393,7 @@ function Today({
   matDay,
   near,
   belt,
+  hero,
   notice,
   reminder,
   bodyNote,
@@ -342,6 +409,8 @@ function Today({
   matDay: boolean;
   near: number;
   belt: Belt;
+  /** El monito y su disco van aquí; en los lugares, la escena de arriba ya lo trae y el título va en letra de póster. */
+  hero: boolean;
   notice: string | null;
   /** Lo de la próxima en el tapete, hoy o mañana. */
   reminder: Reminder | null;
@@ -357,7 +426,7 @@ function Today({
 }) {
   const styles = useStyles();
   const { scheme } = useTheme();
-  const hero = useHero((reminder ? 52 : 0) + (bodyNote ? 52 : 0));
+  const size = useHero((reminder ? 52 : 0) + (bodyNote ? 52 : 0));
   const pager = useRef<ComponentRef<typeof ScrollView>>(null);
   const [asking, setAsking] = useState(false);
   const [hurting, setHurting] = useState(false);
@@ -370,32 +439,35 @@ function Today({
   const pose = poseOf(option, matDay);
   const tone = toneOf(near, scheme);
   const label = option.kind === 'rest' ? 'Hoy' : option.kind === 'light' ? 'Hoy toca, suave' : 'Hoy toca';
+  const title = pose === 'bjj' ? 'Jiu jitsu' : option.title;
 
   // Si cambia lo que toca (cómo llegas, algo nuevo anotado), la persona vuelve a la primera.
   useEffect(() => {
-    pager.current?.scrollTo({ x: at * hero.page, animated: true });
-  }, [at, hero.page]);
+    pager.current?.scrollTo({ x: at * size.page, animated: true });
+  }, [at, size.page]);
 
   return (
     <View>
-      <ScrollView
-        ref={pager}
-        horizontal
-        pagingEnabled
-        showsHorizontalScrollIndicator={false}
-        scrollEnabled={options.length > 1}
-        onMomentumScrollEnd={(e) => onAt(Math.max(0, Math.min(options.length - 1, Math.round(e.nativeEvent.contentOffset.x / hero.page))))}
-      >
-        {options.map((o) => (
-          <View key={o.template ?? o.focus ?? 'descanso'} style={[styles.page, { width: hero.page }]}>
-            <Persona pose={poseOf(o, matDay)} tone={o.kind === 'rest' && !matDay ? toneOf(near, scheme, 'rest') : tone} width={hero.wide} belt={belt} />
-          </View>
-        ))}
-      </ScrollView>
+      {hero && (
+        <ScrollView
+          ref={pager}
+          horizontal
+          pagingEnabled
+          showsHorizontalScrollIndicator={false}
+          scrollEnabled={options.length > 1}
+          onMomentumScrollEnd={(e) => onAt(Math.max(0, Math.min(options.length - 1, Math.round(e.nativeEvent.contentOffset.x / size.page))))}
+        >
+          {options.map((o) => (
+            <View key={o.template ?? o.focus ?? 'descanso'} style={[styles.page, { width: size.page }]}>
+              <Persona pose={poseOf(o, matDay)} tone={o.kind === 'rest' && !matDay ? toneOf(near, scheme, 'rest') : tone} width={size.wide} belt={belt} />
+            </View>
+          ))}
+        </ScrollView>
+      )}
 
-      <View style={styles.side}>
+      <View style={[styles.side, !hero && styles.sideBelow]}>
         <View style={styles.labelRow}>
-          <Text style={[styles.label, { color: tone.text }]}>{label}</Text>
+          <Text style={[hero ? styles.label : styles.kicker, { color: tone.text }]}>{label}</Text>
           {options.length > 1 && (
             <Pressable accessibilityRole="button" accessibilityLabel="Otra opción" hitSlop={20} onPress={() => onAt((at + 1) % options.length)} style={styles.dots}>
               {options.map((o, k) => (
@@ -404,8 +476,11 @@ function Today({
             </Pressable>
           )}
         </View>
-        <Text accessibilityRole="header" style={styles.title}>
-          {pose === 'bjj' ? 'Jiu jitsu' : option.title}
+        <Text
+          accessibilityRole="header"
+          style={hero ? styles.title : [styles.poster, posterSize(title), { color: tone.text }]}
+        >
+          {title}
         </Text>
         {option.reasons.length > 0 && <Text style={styles.reason}>{option.reasons.join(' ')}</Text>}
         {notice && <Text style={styles.notice}>{notice}</Text>}
@@ -480,16 +555,18 @@ function Today({
 }
 
 /** Un entreno empezado y sin guardar. «Seguir» va en la barra (components/TabBar.tsx), en cualquier pestaña. */
-function InProgress({ draft, tone }: { draft: Draft; tone: Tone }) {
+function InProgress({ draft, tone, hero }: { draft: Draft; tone: Tone; hero: boolean }) {
   const styles = useStyles();
-  const hero = useHero();
+  const size = useHero();
   const p = progressOf(draft);
   return (
     <View>
-      <View style={styles.page}>
-        <Persona pose={draft.focus ?? 'push'} tone={tone} width={hero.wide} />
-      </View>
-      <View style={styles.side}>
+      {hero && (
+        <View style={styles.page}>
+          <Persona pose={draft.focus ?? 'push'} tone={tone} width={size.wide} />
+        </View>
+      )}
+      <View style={[styles.side, !hero && styles.sideBelow]}>
         <Text style={[styles.label, { color: tone.text }]}>{draft.source === 'manual' ? 'Sesión escrita a mano' : 'Entreno en curso'}</Text>
         <Text accessibilityRole="header" style={styles.title}>
           {draft.focus ? FOCUS[draft.focus].title : exerciseList(draft.log.exercises.map((e) => e.exercise_id)) || 'Sin ejercicios aún'}
@@ -511,6 +588,7 @@ function Finished({
   exercises,
   tone,
   belt,
+  hero,
   reminder,
   onGym,
 }: {
@@ -519,34 +597,38 @@ function Finished({
   exercises: string;
   tone: Tone;
   belt: Belt;
+  /** Como en Today: en los lugares, el monito ya está en la escena de arriba. */
+  hero: boolean;
   reminder: Reminder | null;
   onGym: (() => void) | null;
 }) {
   const styles = useStyles();
-  const hero = useHero();
+  const size = useHero();
   const gym = done.find((a) => a.type === 'gym');
   const mats = done.filter((a) => a.type === 'bjj');
-  const art = useArt();
+  const look = useLook();
   // Lo que anotaste hoy para la próxima; si mañana hay clase, lo dice así.
   const next = reminder?.when === 'tomorrow' ? null : mats.map((a) => (a.type === 'bjj' ? parseBjjNote(a.note).next : '')).find(Boolean);
-  const disc = hero.tall * 0.94;
+  const disc = size.tall * 0.94;
   const wide = disc * 0.85;
   return (
     <View>
-      <View style={styles.page}>
-        {gym?.type === 'gym' && art === 'atardecer' ? (
-          // En atardecer, la persona del día en su escena; en emblema, sellada en el disco.
-          <Persona pose={sessionFocus(gym.exercises) ?? 'push'} tone={tone} width={hero.wide} />
-        ) : gym?.type === 'gym' ? (
-          <View style={[styles.sealed, { width: disc, height: disc }]}>
-            <Disc size={disc} tone={tone} style={styles.sealedDisc} />
-            <Persona pose={sessionFocus(gym.exercises) ?? 'push'} tone={tone} width={wide} ghost />
-          </View>
-        ) : (
-          <Persona pose="bjj" tone={tone} width={hero.wide} belt={belt} />
-        )}
-      </View>
-      <View style={styles.side}>
+      {hero && (
+        <View style={styles.page}>
+          {gym?.type === 'gym' && look === 'emblema' ? (
+            // En emblema, el monito sellado en el disco; en atardecer, en su disco con el sol.
+            <View style={[styles.sealed, { width: disc, height: disc }]}>
+              <Disc size={disc} tone={tone} style={styles.sealedDisc} />
+              <Persona pose={sessionFocus(gym.exercises) ?? 'push'} tone={tone} width={wide} ghost />
+            </View>
+          ) : gym?.type === 'gym' ? (
+            <Persona pose={sessionFocus(gym.exercises) ?? 'push'} tone={tone} width={size.wide} />
+          ) : (
+            <Persona pose="bjj" tone={tone} width={size.wide} belt={belt} />
+          )}
+        </View>
+      )}
+      <View style={[styles.side, !hero && styles.sideBelow]}>
         {gym ? <Text style={styles.closing}>{closing}</Text> : null}
         {gym && exercises ? <Text style={styles.reason}>{exercises}</Text> : null}
         {mats.map((a, k) => (
@@ -666,6 +748,11 @@ const useStyles = makeStyles(({ color }) => ({
   head: { paddingHorizontal: space.xl },
   date: { ...type.label, color: color.muted },
   large: { ...type.large, color: color.text },
+  sceneDate: { ...type.kicker, color: sceneColors.ink, opacity: 0.75 },
+  sceneTitle: { ...type.large, fontFamily: font.black, fontSize: 40, lineHeight: 46, letterSpacing: -1.5, color: sceneColors.ink },
+  sideBelow: { paddingTop: space.lg },
+  kicker: { ...type.kicker },
+  poster: { ...type.poster, marginTop: 2 },
   week: { flexDirection: 'row', justifyContent: 'space-between', marginTop: space.sm, marginHorizontal: -2 },
   weekDay: { alignItems: 'center', gap: 5 },
   letter: { ...type.caption },

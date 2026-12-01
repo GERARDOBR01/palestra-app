@@ -1,0 +1,109 @@
+#!/usr/bin/env bash
+# El recorrido de Rolar en un Android de verdad (decisión 0029): la app compilada con la Supabase de mentira
+# (apps/mobile/dobles, ROLAR_DOBLES=1) se abre en varios días, se toca como lo harías tú y se fotografía cada pantalla.
+# Falla si un texto que debe salir no sale o si la app se cierra. Lo corre .github/workflows/recorrido.yml.
+# Necesita un emulador con root (imagen google_apis) para cambiar la fecha. Uso: tools/prueba/recorrido.sh rolar.apk
+set -euo pipefail
+
+APK=${1:?Falta el APK}
+PKG=com.gerardobr01.rolar
+AQUI=$(cd "$(dirname "$0")" && pwd)
+OUT=${OUT:-capturas}
+mkdir -p "$OUT"
+n=0
+
+foto() { n=$((n + 1)); adb exec-out screencap -p > "$OUT/$(printf '%02d' $n)-$1.png"; }
+leer() { adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 || true; adb pull /sdcard/ui.xml ui.xml > /dev/null; }
+viva() { adb shell pidof $PKG > /dev/null || { echo "::error::La app se cerró ($1)."; foto "cerrada"; exit 1; }; }
+# Espera hasta 20 s a que aparezca un texto; si no, falla con foto.
+hay() {
+  for _ in $(seq 1 10); do leer; python3 "$AQUI/ui.py" hay "$1" ui.xml && return 0; sleep 2; done
+  echo "::error::No apareció «$1»."; foto "falta"; exit 1
+}
+toca() {
+  hay "$1"
+  read -r x y < <(python3 "$AQUI/ui.py" donde "$1" ui.xml)
+  adb shell input tap "$x" "$y"
+  sleep 2
+  viva "después de tocar «$1»"
+}
+atras() { adb shell input keyevent 4; sleep 2; }
+# El lugar que se ve («Lugar: Miami»), y que dos días del mismo tipo no lo repitan.
+lugar() { leer; python3 "$AQUI/ui.py" empieza "Lugar:" ui.xml || true; }
+distintos() { [ -n "$1" ] && [ "$1" != "$2" ] || { echo "::error::Se repitió el lugar ($3): «$1» y «$2»."; exit 1; }; }
+# El monito que se ve (su etiqueta de accesibilidad).
+monito() { leer; python3 "$AQUI/ui.py" empieza "Tu monito" ui.xml || true; }
+# Desliza a la izquierda en la parte de arriba (la escena o el disco) y revisa que cambie el monito.
+desliza() {
+  local antes despues
+  antes=$(monito)
+  adb shell input swipe 950 760 130 760 800; sleep 3; viva "al deslizar"
+  despues=$(monito)
+  [ -n "$antes" ] && [ "$antes" != "$despues" ] || { echo "::error::Deslizar no cambió el monito ($1): «$antes» → «$despues»."; foto "no-deslizo"; exit 1; }
+}
+# La fecha del teléfono (YYYY-MM-DD) a las 10 de la mañana; la app se abre de cero para que lo tome.
+dia() {
+  local y=${1:0:4} m=${1:5:2} d=${1:8:2}
+  adb shell date "${m}${d}1000${y}.00" > /dev/null
+  abrir
+}
+abrir() {
+  adb shell am force-stop $PKG
+  adb shell monkey -p $PKG -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1
+  sleep 10
+  viva "al abrir"
+}
+
+adb root > /dev/null; adb wait-for-device
+adb shell settings put global auto_time 0
+adb install -r "$APK" > /dev/null
+adb logcat -c
+
+# ── Los días: jiu jitsu (martes y jueves), gym (lunes, miércoles, viernes) y descanso, cada uno con su lugar ──
+dia 2026-12-01; hay "Jiu jitsu"; hay "Anotar jiu jitsu"; foto hoy-martes-jiu-jitsu; j1=$(lugar)
+dia 2026-12-03; hay "Jiu jitsu"; foto hoy-jueves-jiu-jitsu; j2=$(lugar)
+dia 2026-12-08; hay "Jiu jitsu"; foto hoy-martes-otro-lugar; j3=$(lugar)
+distintos "$j1" "$j2" "martes y jueves"; distintos "$j2" "$j3" "jueves y martes"; distintos "$j1" "$j3" "tres días de jiu jitsu"
+dia 2026-12-04; hay "Ver la hoja"; foto hoy-viernes-gym; g1=$(lugar)
+dia 2026-12-07; hay "Ver la hoja"; foto hoy-lunes-gym; g2=$(lugar)
+distintos "$g1" "$g2" "viernes y lunes de gym"
+dia 2026-12-06; hay "Descanso"; foto hoy-domingo-descanso; d1=$(lugar)
+dia 2026-12-12; hay "Descanso"; foto hoy-sabado-descanso; d2=$(lugar)
+distintos "$d1" "$d2" "dos descansos"
+echo "Lugares: jiu jitsu $j1, $j2, $j3; gym $g1, $g2; descanso $d1, $d2."
+
+# Los puntos y deslizar cambian el monito por el de la otra opción del día; la escena se queda.
+dia 2026-12-02; hay "Ver la hoja"; foto hoy-miercoles-gym
+antes=$(monito); toca "Otra opción"; despues=$(monito)
+[ -n "$antes" ] && [ "$antes" != "$despues" ] || { echo "::error::«Otra opción» no cambió el monito: «$antes» → «$despues»."; foto "no-cambio"; exit 1; }
+foto hoy-otra-opcion
+desliza "lugares"; foto hoy-deslizar
+dia 2026-12-02
+
+# ── Un entreno de principio a fin ──
+toca "Ver la hoja"; hay "Salió como en la hoja"; foto la-hoja
+toca "Salió como en la hoja"; sleep 3; hay "Hecho."; foto hecho
+toca "Listo"; hay "Listo"; foto hoy-listo
+
+# ── Diario y jiu jitsu ──
+toca "Diario"; hay "Sesiones"; foto diario
+dia 2026-12-01; toca "Anotar jiu jitsu"; hay "Qué fue"; foto anotar-jiu-jitsu; atras
+
+# ── Los tres estilos: Lugares, Atardecer y Emblema ──
+toca "Tú"; hay "Estilo"; foto tu
+toca "Lugares"; toca "Atardecer"; toca "Hoy"; foto hoy-atardecer
+desliza "atardecer"; foto hoy-atardecer-deslizar
+toca "Tú"; toca "Atardecer"; toca "Emblema"; toca "Hoy"; foto hoy-emblema
+# De vuelta en Lugares. La opción que elegiste al deslizar se queda hasta reabrir: se reabre para empezar por la primera.
+toca "Tú"; toca "Emblema"; toca "Lugares"; toca "Hoy"; abrir; hay "Jiu jitsu"
+
+# ── En oscuro ──
+adb shell cmd uimode night yes; abrir; hay "Jiu jitsu"; foto hoy-oscuro
+toca "Tú"; foto tu-oscuro
+adb shell cmd uimode night no
+
+adb logcat -d > "$OUT/logcat.txt"
+if grep -E "FATAL EXCEPTION|ReactNativeJS.*(Error|TypeError)" "$OUT/logcat.txt" | grep -v "Warning" | head -20; then
+  echo "::error::Hubo errores de la app en el registro (logcat.txt)."; exit 1
+fi
+echo "Recorrido completo: $n fotos."

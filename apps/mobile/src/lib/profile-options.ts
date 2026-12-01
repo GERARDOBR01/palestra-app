@@ -17,7 +17,7 @@ import {
   type TrainingGoal,
 } from '@rolar/core';
 
-import type { Art, Prefs } from './prefs';
+import type { Look, Prefs } from './prefs';
 
 export const MODES: { value: Prefs['mode']; label: string }[] = [
   { value: 'sheet', label: 'Con la hoja' },
@@ -54,13 +54,15 @@ export const MINUTES: { value: number; label: string }[] = [
 ];
 
 /** Cómo se pintan las personas (decisión 0023). */
-export const ART_OPTIONS: { value: Art; label: string }[] = [
+export const LOOK_OPTIONS: { value: Look; label: string }[] = [
+  { value: 'lugares', label: 'Lugares' },
   { value: 'atardecer', label: 'Atardecer' },
   { value: 'emblema', label: 'Emblema' },
 ];
-export const ART_HELP: Record<Art, string> = {
-  atardecer: 'Siluetas contra un atardecer, con sol y grano.',
-  emblema: 'La figura en blanco sobre el disco, con el color de qué tan cerca está el tapete.',
+export const LOOK_HELP: Record<Look, string> = {
+  lugares: 'Cada día un lugar impreso: Japón, Brasil o California si ruedas; la playa, Miami o una azotea si vas al gym.',
+  atardecer: 'Tu monito en un disco con el sol y el papel impreso.',
+  emblema: 'Tu monito en el disco, con el color de qué tan cerca está el tapete.',
 };
 
 /** El aviso de los días de gym: 0 es «sin aviso». En la bienvenida, pocas horas; en Tú, todas las comunes. */

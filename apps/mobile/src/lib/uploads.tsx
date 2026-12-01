@@ -11,7 +11,8 @@ import { isPermanentPgCode, isPermanentStatus, PermanentError } from './retry';
 import { supabase } from './supabase';
 import { advance, isDue, retry as retryUpload, STEP_TIMEOUT_MS, type StepDeps, type Upload } from './upload-steps';
 
-const AUDIO_DIR = new Directory(Paths.document, 'grabaciones');
+/** La carpeta de los audios. Se pide al usarla, no al cargar: así nada truena donde no hay archivos (la vista web). */
+const audioDir = () => new Directory(Paths.document, 'grabaciones');
 
 function save(u: Upload) {
   db.runSync(
@@ -136,8 +137,9 @@ export function UploadsProvider({ userId, children }: { userId: string | null; c
     ({ uri, mime, durationS }) => {
       if (!userId) return;
       const id = randomUUID();
-      AUDIO_DIR.create({ idempotent: true, intermediates: true });
-      const dest = new File(AUDIO_DIR, `${id}.m4a`);
+      const dir = audioDir();
+      dir.create({ idempotent: true, intermediates: true });
+      const dest = new File(dir, `${id}.m4a`);
       new File(uri).moveSync(dest);
       save({
         id,

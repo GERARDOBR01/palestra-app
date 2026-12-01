@@ -1,55 +1,57 @@
-// El tema de Rolar (decisión 0015): claro u oscuro según el teléfono, la escala de letra de iOS y un solo color que
-// camina del azul al morado según qué tan cerca está tu tapete (packages/core/src/mat.ts).
+// El tema de Rolar (decisiones 0015 y 0029): claro u oscuro según el teléfono, la escala de letra de iOS y un solo color
+// que camina del azul al morado según qué tan cerca está tu tapete (packages/core/src/mat.ts). En claro, la app es de
+// papel, como las escenas impresas de Hoy.
 // Todo color, fuente y espacio de la app sale de aquí: cambiar la paleta es cambiar este archivo. Ver docs/ESENCIA.md.
 import type { Belt } from '@rolar/core';
 import { StyleSheet, useColorScheme, type TextStyle } from 'react-native';
 
+// Papel (decisión 0029): los grises de iOS, pasados a cálidos para que la app y las escenas sean del mismo material.
 const claro = {
   /** Fondo de Hoy y de lo que va a pantalla completa. */
-  bg: '#FFFFFF',
+  bg: '#F3ECDF',
   /** Fondo de las listas agrupadas (Diario, Tú, la hoja). */
-  grouped: '#F2F2F7',
+  grouped: '#EEE6D6',
   /** Bloque de una lista agrupada. */
-  cell: '#FFFFFF',
+  cell: '#FBF7EF',
   /** Bloque suelto sobre `bg`: avisos. */
-  card: '#F2F2F7',
+  card: '#E9E0CE',
   /** Relleno de botones y campos que no son el principal. */
-  fill: '#E9E9EE',
+  fill: '#E4DAC7',
   /** Lo mismo, presionado. */
-  fillPressed: '#DBDBE1',
+  fillPressed: '#D8CDB8',
   /** El segmento elegido. */
-  thumb: '#FFFFFF',
+  thumb: '#FBF7EF',
   /** La hoja que sube desde abajo. */
-  sheet: '#F2F2F7',
+  sheet: '#EEE6D6',
   /** Barras y botones que flotan. Sólido: en Android desenfocar en vivo sale caro. */
-  floating: '#FFFFFF',
-  floatingLine: 'rgba(0, 0, 0, 0.07)',
+  floating: '#FBF7EF',
+  floatingLine: 'rgba(60, 40, 10, 0.09)',
   /** La pestaña elegida, dentro de la barra. */
-  floatingOn: '#E9E9ED',
-  shadow: '#000000',
+  floatingOn: '#ECE3D2',
+  shadow: '#2A1E10',
   /** Para lo que deja ver el fondo. */
   clear: 'transparent',
   /** Detrás de un menú o panel: oscurece lo demás sin taparlo. */
-  scrim: 'rgba(0, 0, 0, 0.28)',
-  line: 'rgba(60, 60, 67, 0.17)',
-  text: '#0A0A0C',
-  muted: '#66666D',
+  scrim: 'rgba(30, 20, 5, 0.28)',
+  line: 'rgba(70, 55, 30, 0.18)',
+  text: '#16130E',
+  muted: '#655F55',
   // Solo para líneas y marcas, nunca para texto: no llega al contraste mínimo.
-  faint: '#B9B9BF',
+  faint: '#BCB3A3',
   /** Índigo: ligas, lo elegido y el botón principal donde no hay un día que le dé color. */
   accent: '#4A3DEB',
   accentSolid: '#4E46EA',
   accentText: '#FFFFFF',
   accentSoft: 'rgba(78, 70, 234, 0.11)',
   ok: '#1E7B34',
-  warn: '#A35A00',
-  danger: '#D70015',
+  warn: '#9A5200',
+  danger: '#C80014',
   // Tu cuerpo (components/BodyMap.tsx).
-  bodyBase: '#E4E4E8',
-  bodyHair: '#C4C4CA',
+  bodyBase: '#E3DACA',
+  bodyHair: '#C6BCAA',
   bodyMid: '#8F96FF',
   bodyFull: '#6D2BE0',
-  bodyShade: 'rgba(0, 0, 0, 0.1)',
+  bodyShade: 'rgba(40, 25, 0, 0.1)',
 };
 
 export type Palette = typeof claro;
@@ -148,55 +150,76 @@ export function toneOf(near: number, scheme: Scheme, kind: ToneKind = 'train'): 
   return dark ? { from: mix(from, '#2A2A33', 0.45), to: mix(to, '#101016', 0.55), ...tone } : { from: mix(from, '#FFFFFF', 0.62), to: mix(to, '#FFFFFF', 0.66), ...tone };
 }
 
-// ── Las personas (components/Persona.tsx) ────────────────────────────────────
+// ── Los monitos (components/Sprite.tsx) y las escenas (components/Scene.tsx) ─────
 
-/** Color de cada parte del dibujo. Las que terminan en 2 son de quien está enfrente en jiu jitsu. */
-export type FigurePart =
-  | 'skin' | 'hair' | 'tee' | 'shorts' | 'sock' | 'shoe' | 'sole' | 'jacket' | 'pants' | 'lapel' | 'belt' | 'prop'
-  | 'skin2' | 'hair2' | 'jacket2' | 'pants2' | 'lapel2' | 'belt2' | 'shade';
-
-const PERSONA: Record<Scheme, Record<FigurePart, string>> = {
-  light: {
-    skin: '#B98660', hair: '#241E1B', tee: '#26262B', shorts: '#36363C', sock: '#EDEDF0', shoe: '#26262B', sole: '#DADADF', prop: '#B9B9C0',
-    jacket: '#29292E', pants: '#29292E', lapel: '#43434A', belt: '#FFFFFF',
-    skin2: '#D9A884', hair2: '#2B2320', jacket2: '#F5F5F7', pants2: '#EAEAEE', lapel2: '#D6D6DC', belt2: '#26262B',
-    shade: 'rgba(0, 0, 0, 0.16)',
-  },
-  dark: {
-    skin: '#B98660', hair: '#3A312C', tee: '#56565E', shorts: '#44444B', sock: '#EDEDF0', shoe: '#56565E', sole: '#DADADF', prop: '#6A6A72',
-    jacket: '#3C3C43', pants: '#3C3C43', lapel: '#57575F', belt: '#FFFFFF',
-    skin2: '#D9A884', hair2: '#3D332E', jacket2: '#F5F5F7', pants2: '#E6E6EA', lapel2: '#CFCFD6', belt2: '#2A2A30',
-    shade: 'rgba(0, 0, 0, 0.22)',
-  },
+// Las letras de figures/sprites.ts (tools/monito/pixel.mjs): base, sombra y brillo de cada material; «o» es el contorno.
+const SPRITE_BASE: Record<string, string> = {
+  o: '#24173F',
+  // piel
+  a: '#F2A27C', A: '#C9725A', b: '#FFC9A8',
+  // pelo
+  h: '#2A1E5C', H: '#1C1240', i: '#4B3A8C',
+  // kimono
+  g: '#FFFFFF', G: '#C8C0EA', f: '#FFFFFF',
+  // playera
+  t: '#4B2FD1', T: '#33208F', u: '#6E56E8',
+  // short
+  s: '#2A1E5C', S: '#1A1240', r: '#41327E',
+  // tenis
+  w: '#FFFFFF', W: '#C8C0EA', v: '#FFFFFF',
+  // banda, cinturón de gym, botella
+  n: '#FF5A36', N: '#C23E22', m: '#FF8A6A',
+  // fierro: barra, discos, mancuernas
+  p: '#5B5670', P: '#3A3550', q: '#8E89A8',
 };
 
-export const figureColors = (scheme: Scheme) => PERSONA[scheme];
+/** La cinta del de kimono, en pixeles: base, sombra y brillo. La blanca lleva sombra lila para verse sobre el kimono. */
+const SPRITE_BELT: Record<Belt, readonly [string, string, string]> = {
+  white: ['#F4F2FA', '#BDB7D3', '#FFFFFF'],
+  blue: ['#1F5FD0', '#123D8F', '#4F86E8'],
+  purple: ['#6A3FB5', '#4A2A85', '#8C66D1'],
+  brown: ['#6F4426', '#4A2C17', '#8F6040'],
+  black: ['#26262C', '#121216', '#44444E'],
+};
 
-/** Luz y sombra de los dibujos (la sombra en el piso, el brillo de la cinta, el disco sobre otro disco). */
+const palettes: Partial<Record<Belt, Readonly<Record<string, string>>>> = {};
+
+/** Los colores de un monito: lo de siempre y tu cinta en las letras e (base), E (sombra) y d (brillo). */
+export function spritePalette(belt: Belt): Readonly<Record<string, string>> {
+  const [e, E, d] = SPRITE_BELT[belt];
+  return (palettes[belt] ??= { ...SPRITE_BASE, e, E, d });
+}
+
+/**
+ * Lo que la app pinta junto a las escenas: el grano del emblema, el halo del disco del atardecer, y el papel y la tinta
+ * de las escenas, para lo que va encima de ellas (la fecha y el «Hoy»), que no cambia en oscuro.
+ */
+export const sceneColors = { grain: '#FFFFFF', sunHalo: '#FF7A4A', paper: '#F2EADB', ink: '#16130E' };
+
+/** El tamaño del póster de Hoy según el largo del título: los cortos, enormes; los largos, que quepan sin cortarse. */
+export function posterSize(title: string): { fontSize: number; lineHeight: number } {
+  const n = title.length;
+  const fontSize = n <= 10 ? 50 : n <= 14 ? 44 : n <= 20 ? 38 : 32;
+  return { fontSize, lineHeight: Math.round(fontSize * 1.04) };
+}
+
+/** Luz y sombra de la cinta de Tú (components/BeltBand.tsx). */
 export const light = '#FFFFFF';
 export const shade = '#000000';
 
 /**
- * Los pictogramas (decisión 0023). Emblema: la figura en blanco sobre el disco del tapete, la segunda persona en tinta.
- * Atardecer: siluetas tinta con luz de borde contra un cielo de atardecer, sol con franjas y grano.
+ * Los pictogramas de los sellos y las medallas (decisión 0023): la figura en blanco sobre el disco del tapete, la segunda
+ * persona en tinta; las medallas, con su cielo de atardecer y aro dorado.
  */
 export const pictoColors = {
   figure: '#FFFFFF',
   ink: '#1B1830',
   grain: '#FFFFFF',
   sky: ['#3B2BD9', '#C43AA8', '#FF8F45'] as const,
-  sun: ['#FFE3A3', '#FF7A59'] as const,
-  stripe: '#C43AA8',
-  night: '#14102B',
-  nightSoft: '#2A2350',
   rim: '#FFD2A1',
-  ember: '#FFB36B',
   /** La cinta blanca sobre una figura blanca: un gris lila para que se vea. */
   beltOnLight: '#D9D6EE',
 };
-
-/** El dibujo del sello: blanco sobre el disco; en jiu jitsu, uno oscuro y uno claro. */
-export const stampColors = { one: '#FFFFFF', dark: '#101014', soft: 'rgba(255, 255, 255, 0.3)', prop: 'rgba(255, 255, 255, 0.55)' };
 
 // ── La cinta ─────────────────────────────────────────────────────────────────
 
@@ -217,6 +240,8 @@ export const font = {
   medium: 'Inter_500Medium',
   bold: 'Inter_600SemiBold',
   heavy: 'Inter_700Bold',
+  /** Solo para la letra de póster de Hoy (decisión 0029). */
+  black: 'Inter_900Black',
 };
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 40 };
@@ -241,6 +266,10 @@ export const type = {
   small: { fontFamily: font.text, fontSize: 13, lineHeight: 18, letterSpacing: -0.1 },
   caption: { fontFamily: font.bold, fontSize: 12, lineHeight: 15 },
   data: { fontFamily: font.medium, fontSize: 17, letterSpacing: -0.3, fontVariant: ['tabular-nums'] },
+  /** El título de Hoy en los lugares: grande, pesado y en mayúsculas, como un cartel de pelea. */
+  poster: { fontFamily: font.black, fontSize: 50, lineHeight: 52, letterSpacing: -2, textTransform: 'uppercase' },
+  /** Lo que va arriba del póster («HOY TOCA»): chico, espaciado. */
+  kicker: { fontFamily: font.heavy, fontSize: 13, lineHeight: 17, letterSpacing: 2.6, textTransform: 'uppercase' },
 } satisfies Record<string, TextStyle>;
 
 /** Resorte suave, sin rebote: el único movimiento de la app. Para withSpring de reanimated. */

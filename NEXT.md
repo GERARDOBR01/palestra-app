@@ -11,6 +11,21 @@ Lo que cambia es dónde se mide: con tus registros de todos los días en la app,
 
 Punto de partida, con tu voz: el oído acierta 92% de las palabras; el cerebro solo, 78% perfecto y 9% roto. Los números están en [`docs/research/voz.md`](docs/research/voz.md#línea-base-con-tu-voz-2026-11-11). Son de antes de `gym-3`.
 
+## 1 de diciembre: lugares impresos y monitos en pixel art ([decisión 0029](docs/decisions/0029-lugares-y-monitos.md))
+
+- **Hoy** tiene un lugar cada día: jiu jitsu en Japón, Brasil o California; gym en la playa, Miami o una azotea;
+  descanso en el lago o la hamaca. Encima, tu monito en pixel art (el de kimono con tu cinta) y lo que toca en letra de
+  póster. Deslizar cambia el monito por el de la otra opción.
+- **Tú > Cómo se ve:** Lugares (por defecto), Atardecer o Emblema, los tres con el monito nuevo. En claro, la app es de papel.
+- **Probado:** Vitest (la escena del día y los monitos), la app en el navegador con una Supabase de mentira y el
+  **recorrido en el emulador** (workflow «Recorrido», en cada PR de la app): días de jiu jitsu, gym y descanso, un entreno
+  de punta a punta, los tres estilos y el modo oscuro, con fotos.
+- **Tu parte:** instalar el APK nuevo cuando salga (se compila solo al entrar a main) y decir qué lugar o qué monito
+  cambiarías.
+- **Después, en otras actualizaciones:** los sellos de la semana en pixel art; una pose por ejercicio; que el monito
+  respire en guardia (dos cuadros); escoger tu academia (Japón, Brasil o EUA) y el tono de piel del monito; la vista web
+  con la nube de verdad (hoy solo abre con los dobles: falta esperar a que abra la base, como `dobles/entrada-web.js`).
+
 ## 28 de noviembre, noche: el nombre es Rolar ([decisión 0028](docs/decisions/0028-el-nombre-rolar.md))
 
 - Repo `GERARDOBR01/rolar-app`, paquete `com.gerardobr01.rolar`, esquema `rolar://`, páginas legales en
@@ -39,7 +54,7 @@ Todo pasó por el recorrido completo en el emulador antes de entrar a main.
     solo; hoy falla con «Invalid access token».
   - Google Play pide una prueba cerrada con 12 personas durante 14 días antes de publicar: la ficha, las capturas y la
     cuenta del revisor están en `Documents\Palestra-Play`.
-- **Después:** el widget «Hoy toca» en Android, una pose por ejercicio y arreglar la vista web (expo-sqlite).
+- **Después:** el widget «Hoy toca» en Android (una pose por ejercicio y la vista web pasaron al 1 de diciembre).
 
 **28 de noviembre (#35, #36 y #37, en ese orden):**
 - **#35:** el estilo atardecer en todas partes (Tú > Cómo se ve) y, sin señal, el buzón nunca se rinde: espera y

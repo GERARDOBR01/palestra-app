@@ -53,8 +53,12 @@ export interface Prefs {
   onboarded: boolean;
   /** La hora del aviso de tus días de gym (0-23), o null: sin aviso. Se ofrece al terminar la bienvenida. */
   reminder: number | null;
-  /** Cómo se pintan las personas (decisión 0023): atardecer (siluetas contra el sol) o emblema (blanco en el disco). */
-  art: Art;
+  /**
+   * Cómo se ve Rolar (decisión 0029): lugares (una escena impresa que cambia cada día, el monito parado en ella),
+   * atardecer (el monito en un disco con el sol) o emblema (en el disco con el color del tapete). Antes se llamó `art`
+   * y tenía solo los dos últimos: con el nombre nuevo, todos empiezan en lugares.
+   */
+  look: Look;
   /** Qué bienvenida viste: quien vio una anterior a `WELCOME_VERSION` la ve una vez más (las preguntas cambiaron). */
   welcome: number;
   /** Tu foto de perfil: un archivo en la carpeta de la app (lib/avatar.ts). Solo en este teléfono. */
@@ -85,7 +89,7 @@ export const DEFAULT_PREFS: Prefs = {
   belt: 'white',
   onboarded: false,
   reminder: null,
-  art: 'atardecer',
+  look: 'lugares',
   welcome: 0,
   avatar: null,
   name: '',
@@ -103,7 +107,7 @@ export function routineProfile(p: Prefs): { style?: TrainingStyle; goal?: Traini
   return { ...(style ? { style } : {}), ...(p.goal ? { goal: p.goal } : {}), fit: fitFor(p.experience, p.place) };
 }
 
-export type Art = 'atardecer' | 'emblema';
+export type Look = 'lugares' | 'atardecer' | 'emblema';
 
 let pushTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -156,12 +160,12 @@ export function usePrefs(): [Prefs, (patch: Partial<Prefs>) => void] {
 }
 
 /**
- * El estilo de los dibujos, al momento: si lo cambias en Tú, cada persona en pantalla se vuelve a pintar (escucha la
- * llave de tus preferencias en la memoria del teléfono). Sin sesión, el de siempre.
+ * Cómo se ve Rolar, al momento: si lo cambias en Tú, cada monito en pantalla se vuelve a pintar (escucha la llave de tus
+ * preferencias en la memoria del teléfono). Sin sesión, lugares.
  */
-export function useArt(): Art {
+export function useLook(): Look {
   const userId = useSession().session?.user.id;
   // useSyncExternalStore: React lee el valor de afuera (la memoria del teléfono) y se vuelve a pintar cuando avisa.
   const listen = useCallback((notify: () => void) => (userId ? subscribe(key(userId), notify) : () => {}), [userId]);
-  return useSyncExternalStore(listen, () => readPrefs(userId).art);
+  return useSyncExternalStore(listen, () => readPrefs(userId).look);
 }

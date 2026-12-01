@@ -1,6 +1,6 @@
 # 0023. Pictogramas en dos estilos: atardecer y emblema
 
-**Fecha:** 2026-11-28. **Estado:** aceptada. Reemplaza a las personas de la decisión 0015.
+**Fecha:** 2026-11-28. **Estado:** aceptada; las personas pasaron a la [decisión 0029](0029-lugares-y-monitos.md) (los sellos siguen aquí). Reemplaza a las personas de la decisión 0015.
 
 **Contexto.**
 - Las personas salían de un cuerpo 3D (MakeHuman) puesto en pose y trazado. El dueño: «los dibujos de color se ven un

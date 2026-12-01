@@ -421,7 +421,7 @@ export default function Entreno() {
     <View style={styles.screen}>
       {sheet ? (
         <View style={[styles.sheetHead, { paddingTop: insets.top }]}>
-          <Persona pose={draft.focus ?? 'push'} tone={tone} width={144} shadow={false} style={styles.sheetPersona} />
+          <Persona pose={draft.focus ?? 'push'} tone={tone} width={144} style={styles.sheetPersona} />
           <View style={styles.sheetTitles}>
             <Text accessibilityRole="header" style={styles.sheetTitle}>
               {draft.focus ? title : (sessionTitle(draft.log.exercises) ?? title)}

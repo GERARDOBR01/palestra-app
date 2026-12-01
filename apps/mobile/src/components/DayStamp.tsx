@@ -8,7 +8,7 @@ import Svg, { Circle, Defs, G, LinearGradient, Stop } from 'react-native-svg';
 import { type Pose } from '@/figures';
 import { makeStyles, toneOf, type, useTheme } from '@/theme';
 
-import { lightFigure } from './Persona';
+import { lightFigure } from './Picto';
 
 /** La pose del sello: lo que hiciste. Gym sin día claro (todo mezclado) va como empuje. */
 export const stampPose = (d: Pick<Day, 'done' | 'focus'>): Pose => (d.done === 'bjj' ? 'bjj' : (d.focus ?? 'push'));
