@@ -1,0 +1,79 @@
+# El recorrido en el emulador (tools/prueba/recorrido.sh): la app compilada con la Supabase de mentira se abre en
+# varios días, se toca y se fotografía. Las fotos y el registro del teléfono quedan como artefacto «recorrido».
+# Corre en cada pull request que toque la app, a mano (Run workflow) o con un commit que diga [recorrido] en una rama
+# de trabajo. Tarda unos 35 minutos. El APK de prueba no se sube: solo las fotos.
+name: Recorrido
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'apps/mobile/**'
+      - 'packages/core/**'
+      - 'packages/catalog/**'
+      - 'tools/prueba/**'
+      - '.github/workflows/recorrido.yml'
+  push:
+    branches: ['ccr-**']
+
+jobs:
+  recorrido:
+    if: github.event_name != 'push' || contains(github.event.head_commit.message, '[recorrido]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    concurrency:
+      group: recorrido-${{ github.head_ref || github.ref }}
+      cancel-in-progress: true
+    env:
+      # La Supabase de mentira (apps/mobile/dobles): nada de esta prueba toca datos reales.
+      ROLAR_DOBLES: '1'
+      EXPO_PUBLIC_SUPABASE_URL: https://prueba.supabase.co
+      EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_prueba
+    steps:
+      # El disco del runner no alcanza para la compilación y la imagen del emulador juntas: se quita lo que no se usa.
+      - name: Liberar espacio
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost /usr/local/lib/node_modules /opt/hostedtoolcache/CodeQL /usr/share/swift /usr/local/share/powershell /usr/local/share/chromium
+          sudo docker image prune --all --force || true
+          df -h /
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - run: npm ci
+      - run: npx expo prebuild --platform android --no-install
+        working-directory: apps/mobile
+      - run: ./gradlew assembleRelease -PreactNativeArchitectures=x86_64
+        working-directory: apps/mobile/android
+      - name: Dejar solo el APK
+        run: |
+          cp apps/mobile/android/app/build/outputs/apk/release/app-release.apk prueba.apk
+          rm -rf apps/mobile/android/app/build apps/mobile/android/build apps/mobile/android/app/.cxx node_modules/*/android/build node_modules/*/*/android/build
+          df -h /
+      - name: Permitir KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Recorrer la app en el emulador
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          emulator-boot-timeout: 900
+          script: OUT=recorrido tools/prueba/recorrido.sh prueba.apk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: recorrido
+          path: recorrido/
+          retention-days: 14

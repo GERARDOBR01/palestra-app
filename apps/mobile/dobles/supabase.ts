@@ -1,0 +1,296 @@
+// Una Supabase de mentira, en memoria, para probar la app sin tocar datos reales: el recorrido en el emulador
+// (tools/prueba/) y la vista en el navegador. Solo entra con ROLAR_DOBLES=1 (metro.config.js la pone en el lugar de
+// src/lib/supabase.ts); la app de verdad nunca la incluye.
+//
+// Trae una cuenta con datos inventados, relativos al día del teléfono: tres semanas de gym (lunes, miércoles y
+// viernes) y de jiu jitsu (martes y jueves, cinta azul). Cambiar la fecha del emulador cambia qué toca hoy.
+// Responde lo que la app usa: auth, consultas con filtros simples, upsert/insert/update/delete, rpc, storage y funciones.
+import { addDays, localDate } from '@rolar/core';
+
+type Row = Record<string, unknown>;
+type Result = { data: unknown; error: { message: string; code?: string } | null; count?: number | null };
+
+export const supabaseConfigured = true;
+
+// ── Los datos inventados ─────────────────────────────────────────────────────
+const today = localDate(new Date());
+const at = (date: string, hour: number) => `${date}T${String(hour).padStart(2, '0')}:00:00.000Z`;
+const weekday = (date: string) => new Date(`${date}T12:00:00Z`).getUTCDay();
+let ids = 0;
+const id = (prefix: string) => `${prefix}-${++ids}`;
+
+const DAYS: Record<'push' | 'pull' | 'legs', [string, number, number][]> = {
+  push: [['bench_press', 8, 70], ['overhead_press', 8, 40], ['incline_dumbbell_press', 10, 24]],
+  pull: [['pull_up', 8, 0], ['barbell_row', 8, 60], ['dumbbell_curl', 12, 12]],
+  legs: [['back_squat', 6, 90], ['romanian_deadlift', 8, 80], ['leg_curl', 12, 40]],
+};
+
+function gymSession(date: string, focus: keyof typeof DAYS): Row {
+  return {
+    id: id('gym'),
+    parse_id: null,
+    performed_at: at(date, 18),
+    duration_min: 55,
+    session_rpe: 7,
+    source: 'manual',
+    gym_exercises: DAYS[focus].map(([exercise_id, reps, weight], position) => ({
+      position,
+      exercise_id,
+      superset_group: null,
+      gym_sets: [0, 1, 2].map((p) => ({ position: p, reps, weight, unit: 'kg', per_side: false, duration_s: null, to_failure: false, rpe: null, rir: null, set_type: 'working' })),
+    })),
+  };
+}
+
+function seed(): Record<string, Row[]> {
+  const gym: Row[] = [];
+  const bjj: Row[] = [];
+  const focus = ['push', 'pull', 'legs'] as const;
+  let k = 0;
+  for (let back = 21; back >= 1; back--) {
+    const date = addDays(today, -back);
+    const day = weekday(date);
+    if (day === 1 || day === 3 || day === 5) gym.push(gymSession(date, focus[k++ % 3]!));
+    if (day === 2 || day === 4) bjj.push({ id: id('bjj'), performed_at: at(date, 20), kind: 'mixed', duration_min: 75, rpe: 7, note: null });
+  }
+  return {
+    gym_sessions: gym.reverse(),
+    bjj_sessions: bjj.reverse(),
+    parses: [],
+    profiles: [{ user_id: USER_ID, next_bjj_on: null, next_bjj_kind: null, tournament_on: null }],
+    checkins: [],
+    pains: [],
+    user_exercises: [],
+    user_routines: [],
+    recordings: [],
+  };
+}
+
+const USER_ID = '00000000-0000-4000-8000-000000000001';
+const tables = seed();
+
+let user = {
+  id: USER_ID,
+  aud: 'authenticated',
+  role: 'authenticated',
+  email: 'prueba@ejemplo.com',
+  app_metadata: {},
+  created_at: at(addDays(today, -60), 12),
+  user_metadata: {
+    health_consent_at: at(addDays(today, -60), 12),
+    health_consent_version: 1,
+    prefs: {
+      at: Date.now(),
+      prefs: { onboarded: true, welcome: 2, belt: 'blue', mode: 'sheet', gymDays: [1, 3, 5], bjj: { days: [2, 4], kind: 'mixed' } },
+    },
+  } as Row,
+};
+const session = () => ({ access_token: 'doble', refresh_token: 'doble', token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, user });
+
+// ── Consultas ────────────────────────────────────────────────────────────────
+type Filter = (r: Row) => boolean;
+
+/** Lo que la app encadena: `from(t).select().eq().order().limit()` y después `await`. */
+class Query implements PromiseLike<Result> {
+  private filters: Filter[] = [];
+  private sort: { column: string; ascending: boolean } | null = null;
+  private max: number | null = null;
+  private one: 'single' | 'maybe' | null = null;
+  private action: { kind: 'select' } | { kind: 'insert' | 'upsert'; rows: Row[]; onConflict?: string } | { kind: 'update'; patch: Row } | { kind: 'delete' } = { kind: 'select' };
+
+  constructor(private table: string) {}
+
+  select() {
+    return this;
+  }
+  insert(rows: Row | Row[]) {
+    this.action = { kind: 'insert', rows: Array.isArray(rows) ? rows : [rows] };
+    return this;
+  }
+  upsert(rows: Row | Row[], opts?: { onConflict?: string }) {
+    this.action = { kind: 'upsert', rows: Array.isArray(rows) ? rows : [rows], onConflict: opts?.onConflict };
+    return this;
+  }
+  update(patch: Row) {
+    this.action = { kind: 'update', patch };
+    return this;
+  }
+  delete() {
+    this.action = { kind: 'delete' };
+    return this;
+  }
+  eq(column: string, value: unknown) {
+    this.filters.push((r) => r[column] === value);
+    return this;
+  }
+  neq(column: string, value: unknown) {
+    this.filters.push((r) => r[column] !== value);
+    return this;
+  }
+  gte(column: string, value: string | number) {
+    this.filters.push((r) => (r[column] as string | number) >= value);
+    return this;
+  }
+  lte(column: string, value: string | number) {
+    this.filters.push((r) => (r[column] as string | number) <= value);
+    return this;
+  }
+  is(column: string, value: null) {
+    this.filters.push((r) => (r[column] ?? null) === value);
+    return this;
+  }
+  in(column: string, values: unknown[]) {
+    this.filters.push((r) => values.includes(r[column]));
+    return this;
+  }
+  order(column: string, opts?: { ascending?: boolean }) {
+    this.sort = { column, ascending: opts?.ascending ?? true };
+    return this;
+  }
+  limit(n: number) {
+    this.max = n;
+    return this;
+  }
+  abortSignal() {
+    return this;
+  }
+  single() {
+    this.one = 'single';
+    return this;
+  }
+  maybeSingle() {
+    this.one = 'maybe';
+    return this;
+  }
+
+  private run(): Result {
+    const rows = (tables[this.table] ??= []);
+    const match = (r: Row) => this.filters.every((f) => f(r));
+    const a = this.action;
+    if (a.kind === 'insert' || a.kind === 'upsert') {
+      const keys = a.onConflict?.split(',') ?? ['id'];
+      for (const row of a.rows) {
+        const found = a.kind === 'upsert' ? rows.findIndex((r) => keys.every((k) => r[k] === row[k])) : -1;
+        if (found >= 0) rows[found] = { ...rows[found], ...row };
+        else rows.push({ id: id(this.table), ...row });
+      }
+      return { data: null, error: null };
+    }
+    if (a.kind === 'update') {
+      for (const r of rows) if (match(r)) Object.assign(r, a.patch);
+      return { data: null, error: null };
+    }
+    if (a.kind === 'delete') {
+      tables[this.table] = rows.filter((r) => !match(r));
+      return { data: null, error: null };
+    }
+    let out = rows.filter(match);
+    if (this.sort) {
+      const { column, ascending } = this.sort;
+      out = [...out].sort((x, y) => (String(x[column]) < String(y[column]) ? -1 : String(x[column]) > String(y[column]) ? 1 : 0) * (ascending ? 1 : -1));
+    }
+    if (this.max !== null) out = out.slice(0, this.max);
+    // Una copia: la app no debe poder cambiar lo guardado sin pasar por aquí.
+    const copy = JSON.parse(JSON.stringify(out)) as Row[];
+    if (this.one) return copy.length || this.one === 'maybe' ? { data: copy[0] ?? null, error: null } : { data: null, error: { message: 'Sin filas', code: 'PGRST116' } };
+    return { data: copy, error: null, count: copy.length };
+  }
+
+  then<A = Result, B = never>(ok?: ((v: Result) => A | PromiseLike<A>) | null, fail?: ((e: unknown) => B | PromiseLike<B>) | null): PromiseLike<A | B> {
+    // Un respiro, como la red: así se ven los estados de carga y el orden de las cosas es el de verdad.
+    return new Promise<Result>((resolve) => setTimeout(() => resolve(this.run()), 60)).then(ok, fail);
+  }
+}
+
+/** La sesión de gym que guarda `save_gym_session`, como la deja la base. */
+function savedSession(p: { p_id: string; p_log: { exercises: Row[]; session_rpe?: number | null; duration_min?: number | null }; p_performed_at: string; p_source: string }): Row {
+  return {
+    id: p.p_id,
+    parse_id: null,
+    performed_at: p.p_performed_at,
+    duration_min: p.p_log.duration_min ?? null,
+    session_rpe: p.p_log.session_rpe ?? null,
+    source: p.p_source,
+    gym_exercises: p.p_log.exercises.map((e, position) => ({
+      position,
+      exercise_id: e.exercise_id,
+      superset_group: e.superset_group ?? null,
+      gym_sets: ((e.sets as Row[]) ?? []).map((s, k) => ({ position: k, per_side: false, to_failure: false, ...s })),
+    })),
+  };
+}
+
+// ── Auth ─────────────────────────────────────────────────────────────────────
+type Listener = (event: string, s: ReturnType<typeof session> | null) => void;
+const listeners = new Set<Listener>();
+let signedIn = true;
+const ok = <T,>(data: T) => Promise.resolve({ data, error: null });
+
+export const supabase = {
+  auth: {
+    getSession: () => ok({ session: signedIn ? session() : null }),
+    getUser: () => ok({ user: signedIn ? user : null }),
+    onAuthStateChange(fn: Listener) {
+      listeners.add(fn);
+      return { data: { subscription: { unsubscribe: () => listeners.delete(fn) } } };
+    },
+    async updateUser(attrs: { data?: Row }) {
+      user = { ...user, user_metadata: { ...user.user_metadata, ...(attrs.data ?? {}) } };
+      // Como Supabase: el aviso llega después, nunca dentro de la llamada.
+      setTimeout(() => listeners.forEach((fn) => fn('USER_UPDATED', session())), 0);
+      return { data: { user }, error: null };
+    },
+    async signOut() {
+      signedIn = false;
+      setTimeout(() => listeners.forEach((fn) => fn('SIGNED_OUT', null)), 0);
+      return { error: null };
+    },
+    async signInWithPassword() {
+      signedIn = true;
+      setTimeout(() => listeners.forEach((fn) => fn('SIGNED_IN', session())), 0);
+      return { data: { session: session(), user }, error: null };
+    },
+    signUp: () => ok({ session: null, user: null }),
+    setSession: () => ok({ session: session(), user }),
+    resend: () => ok({}),
+    resetPasswordForEmail: () => ok({}),
+    startAutoRefresh: () => {},
+    stopAutoRefresh: () => {},
+  },
+  from: (table: string) => new Query(table),
+  async rpc(name: string, args: Row): Promise<Result> {
+    if (name === 'save_gym_session') {
+      const row = savedSession(args as Parameters<typeof savedSession>[0]);
+      const rows = (tables.gym_sessions ??= []);
+      const found = rows.findIndex((r) => r.id === row.id);
+      if (found >= 0) rows[found] = row;
+      else rows.unshift(row);
+    }
+    if (name === 'confirm_parse') for (const p of tables.parses ?? []) if (p.id === args.p_parse_id) p.status = 'confirmed';
+    return { data: null, error: null };
+  },
+  storage: {
+    from: () => ({
+      upload: () => ok({ path: 'doble' }),
+      remove: () => ok([]),
+      createSignedUrl: () => ok({ signedUrl: 'https://ejemplo.com/audio.m4a' }),
+    }),
+  },
+  functions: {
+    // El entrenador sin red responde con las reglas (lectura sin IA): aquí, como si la nube no contestara.
+    invoke: () => Promise.resolve({ data: null, error: { message: 'Sin nube en la prueba.' } }),
+  },
+};
+
+/** Como en src/lib/supabase.ts. */
+export function timeoutSignal(ms = 12_000): AbortSignal {
+  const c = new AbortController();
+  setTimeout(() => c.abort(), ms);
+  return c.signal;
+}
+
+export async function errorMessage(e: unknown): Promise<string> {
+  if (e instanceof Error) return e.message;
+  if (e && typeof e === 'object' && 'message' in e) return String((e as { message: unknown }).message);
+  return String(e);
+}
